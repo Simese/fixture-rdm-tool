@@ -9,11 +9,23 @@ GitHub release with the GitHub CLI (gh). Needs: git, gh (signed in with `gh auth
 
 import os
 import re
+import shutil
 import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 VERSION_FILE = os.path.join(HERE, "version.py")
+
+
+def find_gh():
+    found = shutil.which("gh")
+    if found:
+        return found
+    for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("LOCALAPPDATA", "")):
+        path = os.path.join(base, "GitHub CLI", "gh.exe")
+        if base and os.path.exists(path):
+            return path
+    return None
 
 
 def run(*cmd, check=True):
@@ -37,6 +49,10 @@ def main(argv):
     if not updater.is_newer(new, version.VERSION):
         print(f"{new} isn't newer than the current {version.VERSION}.")
         return 2
+    gh = find_gh()
+    if not gh:
+        print("The GitHub CLI (gh) isn't installed: https://cli.github.com/")
+        return 2
     if output("git", "tag", "--list", f"v{new}"):
         print(f"Tag v{new} already exists.")
         return 2
@@ -56,7 +72,7 @@ def main(argv):
     run("git", "tag", "-a", f"v{new}", "-m", f"v{new}")
     run("git", "push")
     run("git", "push", "origin", f"v{new}")
-    run("gh", "release", "create", f"v{new}", "--title", f"v{new}", "--notes", notes)
+    run(gh, "release", "create", f"v{new}", "--title", f"v{new}", "--notes", notes)
     print(f"\nReleased v{new}. Running copies will offer the update the next time they start.")
     return 0
 
