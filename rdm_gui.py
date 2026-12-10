@@ -24,6 +24,21 @@ import updater
 import version
 import rdm_reset as core
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+APP_ID = "FixtureRDMTool.App"  # Windows groups the taskbar button by this, and then shows our icon
+
+
+def set_icon(root: tk.Tk):
+    """The black-and-white PT icon, for this window, its dialogs and the taskbar."""
+    try:
+        if sys.platform == "win32":
+            root.iconbitmap(default=os.path.join(HERE, "icon.ico"))
+        else:
+            root.iconphoto(True, tk.PhotoImage(file=os.path.join(HERE, "icon.png")))
+    except tk.TclError:
+        pass  # icon file missing: keep the default
+
+
 KIND_TAGS = {"ok": "ok", "change": "change", "failed": "failed", "skip": "skip"}
 
 
@@ -82,6 +97,7 @@ class App:
         self.updating = False
 
         theme.apply(root)
+        set_icon(root)
         root.title(f"Fixture RDM reset and DMX test  v{version.VERSION}")
         root.geometry("1320x860")
         root.minsize(1000, 640)
@@ -834,6 +850,11 @@ def main():
         try:  # sharp text on high-DPI screens
             import ctypes
             ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            pass
+        try:  # its own taskbar button with the PT icon, not Python's
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
         except (AttributeError, OSError):
             pass
     root = tk.Tk()
