@@ -1,6 +1,7 @@
 """Smoke tests for the desktop window, driven against the simulated node."""
 
 import os
+import shutil
 import sys
 import tempfile
 import time
@@ -41,10 +42,12 @@ class GuiTests(unittest.TestCase):
         messagebox.askyesnocancel = lambda *a, **k: True
         self.errors = []
         messagebox.showerror = lambda *a, **k: self.errors.append(a)
-        self.profiles = os.path.join(self.tmp.name, "profiles")
+        # a copy of the library, so editing tests never touch the real one
+        self.library = os.path.join(self.tmp.name, "library")
+        shutil.copytree(os.path.join(os.path.dirname(HERE), "library"), self.library)
         self.app = rdm_gui.App(self.root, self.csv, self.settings,
                                ["--node", self.node.target, "--bind", "127.0.0.1", "--listen-port", "0",
-                                "--test-timing"], profiles_path=self.profiles)
+                                "--test-timing"], library_path=self.library, editor=True)
 
     def tearDown(self):
         from tkinter import messagebox
@@ -94,16 +97,46 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(statuses, ["OK (at standard)"])
 
     def test_update_button_offers_a_newer_release(self):
+        import standards
         import updater
         self.assertEqual(self.app.update_button.cget("text"), "Check for updates")
-        self.app.update_checked(None, "Can't reach GitHub: offline", True)  # quiet: log only
+        self.app.update_checked(None, None, "Can't reach GitHub: offline", True)  # quiet: log only
         self.assertEqual(self.errors, [])
-        self.app.update_checked(updater.Release("9.0.0", "notes", "https://example/zip", ""), None, True)
+        self.app.update_checked(updater.Release("9.0.0", "notes", "https://example/zip", ""), None, None, True)
         self.assertEqual(self.app.update_button.cget("text"), "Update to v9.0.0")
-        self.app.update_installed(None, "Download failed: offline")
+        self.app.update_installed("", "Download failed: offline", False, False)
         self.assertEqual(len(self.errors), 1)
         self.assertEqual(self.app.update_button.cget("text"), "Update to v9.0.0")
         self.assertFalse(self.app.busy)
+        data = standards.DataUpdate(files={"library/x.json": b"{}"}, added=["library/x.json"])
+        self.app.update_checked(None, data, None, True)
+        self.assertEqual(self.app.update_button.cget("text"), "Update standards")
+        self.assertIn("1 fixture file(s) new", data.describe())
+
+    def test_read_only_without_repository_access(self):
+        self.app.set_editor(False, "installed from a download")
+        self.assertIn("Read-only", self.app.access_var.get())
+        for b in [self.app.save_button, self.app.publish_button, self.app.remove_button, self.app.buttons[1]]:
+            self.assertEqual(str(b.cget("state")), "disabled")
+        self.app.run("learn")
+        self.assertFalse(self.app.busy, "Learn writes the standards: not offered")
+        self.assertEqual(self.run_and_wait("list"), 0)
+        self.assertEqual(str(self.app.buttons[1].cget("state")), "disabled", "still locked after a command")
+        self.assertEqual(str(self.app.buttons[0].cget("state")), "normal")
+        tab = self.app.dmx
+        self.assertFalse(tab.editable)
+        self.assertEqual(str(tab.add_file_button.cget("state")), "disabled")
+        self.assertEqual(str(tab.remove_button.cget("state")), "disabled")
+        from tkinter import messagebox
+        saved, messagebox.showinfo = messagebox.showinfo, lambda *a, **k: None
+        try:
+            self.assertIsNone(tab.edit_channel(tab.profile.channel(1)))
+            tab.save_profile()
+        finally:
+            messagebox.showinfo = saved
+        self.app.set_editor(True, "test")
+        self.assertEqual(str(self.app.save_button.cget("state")), "normal")
+        self.assertTrue(tab.editable)
 
     def test_rename_setting_and_options(self):
         self.run_and_wait("learn")
@@ -164,13 +197,11 @@ class GuiTests(unittest.TestCase):
         win, ok, text, name_var, role_var = tab.edit_channel(tab.profile.channel(14))
         name_var.set("Cell 2 blue")
         ok()
-        self.assertFalse(tab.profile.builtin, "editing a library fixture makes your copy")
-        self.assertIn("[your copy]", tab.fixture_var.get())
-        (saved,) = fp.load_profiles(self.profiles)
-        self.assertEqual(saved.channel(14).name, "Cell 2 blue")
-        library_file = os.path.join(tab.library_dir, fp.profile_filename(saved))
+        self.assertEqual(tab.library_dir, self.library)
+        library_file = os.path.join(self.library, fp.profile_filename(tab.profile))
         with open(library_file, encoding="utf-8") as f:
-            self.assertNotIn("Cell 2 blue", f.read(), "library unchanged")
+            self.assertIn("Cell 2 blue", f.read(), "an editor's change goes into the library file")
+        self.assertEqual(tab.profile.channel(14).name, "Cell 2 blue")
 
         tab.strips[3].set(200)  # dimmer
         self.assertEqual(tab.strips[3].desc_var.get(), "78%")
@@ -194,9 +225,12 @@ class GuiTests(unittest.TestCase):
         self.assertGreater(min(heights), 10, "and is big enough to click")
         for s_, e_, y0, y1, r in special.bands:
             self.assertTrue(s_ <= special.value_at((y0 + y1) / 2) <= e_)
-        tab.revert_or_remove()
-        self.assertTrue(tab.profile.builtin, "revert goes back to the library fixture")
-        self.assertEqual(fp.load_profiles(self.profiles), [])
+        before, name = len(tab.all_choices), fp.profile_filename(tab.profile)
+        tab.remove_fixture()
+        self.assertFalse(os.path.exists(library_file), "remove deletes the library file")
+        self.assertEqual(len(tab.all_choices), before - 1)
+        shutil.copy(os.path.join(os.path.dirname(HERE), "library", name), library_file)
+        tab.load_profiles(select=name)
 
         rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         rx.bind(("127.0.0.1", 0))

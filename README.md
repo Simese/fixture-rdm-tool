@@ -14,7 +14,7 @@ Windows only. Plain Python 3: nothing else to install.
 2. **Get the app**, either way:
    - **Download:** on the [Releases page](https://github.com/Simese/fixture-rdm-tool/releases/latest), click
      **Source code (zip)** and unzip it to a folder you can write to, e.g. `C:\RDM Tool`
-     (not `C:\Program Files`: the app saves your standards and updates itself in its own folder).
+     (not `C:\Program Files`: the app updates itself in its own folder).
    - **Git:** `git clone https://github.com/Simese/fixture-rdm-tool.git "C:\RDM Tool"`
 3. **Start it:** double-click **`RDM Tool.bat`**. For a desktop icon, right-click `RDM Tool.bat` >
    **Send to** > **Desktop (create shortcut)**.
@@ -23,20 +23,37 @@ Windows only. Plain Python 3: nothing else to install.
 
 Then do the network setup below once per PC.
 
+## Standards and fixture library
+
+The standards (`personalities.csv`, `settings.csv`) and the fixture library (`library\`) live in this GitHub
+repository. Every PC uses the same ones:
+
+- **On a PC installed from the download**, they are read-only. The Standards tab and the DMX tab show them
+  but offer no editing, Learn is greyed out, and the files are marked read-only. To change them, change the
+  repository (see below); the PCs get the change with their next update.
+- **Editing** is switched on only where the app folder is a `git clone` and the GitHub CLI is signed in to an
+  account that can change the repository (`gh auth login`). The Standards tab says which one applies and why.
+  There you can Learn models, edit settings and modes, and add, edit or remove library fixtures. Then:
+  1. **Save changes** on the Standards tab (library edits are saved as you make them),
+  2. **Publish to GitHub...**, with a line on what changed. It commits only the standards and library files
+     and pushes them. No new version is needed.
+
+  To let someone else edit, add them as a collaborator on the GitHub repository.
+
 ## Updates
 
-The app checks for a newer version each time it starts (a quick request to GitHub; nothing happens if the
-PC is offline). If there is one, the button at the top right turns orange: **Update to vX.Y.Z**.
-Click it, read what changed, and click **Yes**. The app downloads the new version, installs it and restarts.
-With no update waiting, the same button reads **Check for updates**.
+The app checks GitHub each time it starts (a quick request; nothing happens if the PC is offline). If there
+is something new, the button at the top right turns orange:
+- **Update to vX.Y.Z**: a new version of the app,
+- **Update standards**: newer standards or library fixtures (or this PC's copies were changed by hand),
+- **Update to vX.Y.Z + standards**: both.
 
-An update never overwrites this PC's own data:
-- `personalities.csv` and `settings.csv` (your standards),
-- `_config.bat` (your network settings),
-- `profiles\` (your edited fixture profiles).
+Click it, read what changes, and click **Yes**. New standards load straight away; a new app version
+restarts the app. With nothing waiting, the same button reads **Check for updates**.
 
-The files it replaces are copied to `backup\<old version>-<date>\` first, so you can put one back by hand.
-If you installed with `git clone`, the update runs `git pull` instead.
+An update never overwrites `_config.bat` (this PC's network settings). The files it replaces are copied to
+`backup\` first, so you can look at the old ones. If you installed with `git clone`, the update runs
+`git pull` instead.
 
 The version you have is shown next to the button and in the window title.
 
@@ -51,7 +68,7 @@ release.bat 1.1.0 "Faster scan; new fixture: Robe Spiider"
 
 It runs the tests (and stops if any fail), sets the version in `version.py`, commits, tags `v1.1.0`,
 pushes and creates the GitHub release with your notes. Every copy of the app offers the update the next
-time it starts. Version numbers must go up: `1.0.0` < `1.0.1` < `1.1.0` < `2.0.0`.
+time it starts. (Standards and library changes don't need a release: use **Publish to GitHub...**.) Version numbers must go up: `1.0.0` < `1.0.1` < `1.1.0` < `2.0.0`.
 
 The repository the app checks is set in `version.py` (`REPO = "owner/name"`). Updates only work while the
 repository is public: a private one answers "No releases found" to the app.
@@ -84,7 +101,8 @@ Double-click **`RDM Tool.bat`**.
   then the ship-default mode, address 1, and each setting's standard value. Every change is read back.
 - **Standards tab**: pick a model, choose its ship-default mode, and for each setting choose
   **Apply on reset** and the **standard value** (it starts out equal to the factory value; values you
-  changed are shown in blue). Click **Save changes**.
+  changed are shown in blue). Click **Save changes**, then **Publish to GitHub...**. Editing is only
+  offered where the standards may be changed (see [Standards and fixture library](#standards-and-fixture-library)).
 
 The standards live in `personalities.csv` (modes) and `settings.csv` (settings), next to the app.
 
@@ -95,7 +113,7 @@ The standards live in `personalities.csv` (modes) and `settings.csv` (settings),
 | `list.bat` | Shows every fixture: where it is, its mode, its address, and whether it needs a reset. Changes nothing. |
 | `reset_dry_run.bat` | Shows exactly what `reset` would change. Changes nothing. |
 | `reset.bat` | Shows the plan, asks you to type `YES`, then sets each fixture to its default mode and address 1, and checks the result. |
-| `learn.bat` | Adds fixture models it doesn't know yet to `personalities.csv`. |
+| `learn.bat` | Adds fixture models it doesn't know yet to `personalities.csv` (only where the standards may be edited). |
 
 A fixture is only touched if its model is in `personalities.csv` with exactly one `ship_default=Y`.
 Everything else is listed as SKIP. The mode is changed first and the address second, because some
@@ -176,7 +194,7 @@ After a reset, test the fixture from the **DMX test** tab, with ONYX closed.
 
 ### Fixture library
 
-`library/` ships with the app and is read-only. It holds the truss fixtures, with every mode their manuals list:
+`library/` comes from GitHub with the standards (read-only unless this PC may edit them). It holds the truss fixtures, with every mode their manuals list:
 
 | Fixture | Modes | Channel chart from |
 |---|---|---|
@@ -196,9 +214,9 @@ Modes other than the one in the show get the show's macros carried across by cha
 
 **Default modes only** (ticked at start) lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH). A fixture a scan finds is listed in whatever mode it is set to. Untick it to pick any mode.
 
-To fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Your changes are saved as **your copy** in `profiles/`, and the library file stays as it was. **Revert to library** deletes your copy.
+Where the library may be edited: to fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Changes are saved to its file in `library/`; **Remove fixture** deletes it. **Publish to GitHub...** on the Standards tab sends the changes to every PC.
 
-To add a fixture that isn't in the library:
+To add a fixture that isn't in the library (also editors only):
 - **Add from Open Fixture Library...**: paste the fixture's page address (e.g. `https://open-fixture-library.org/robe/robin-t1-profile`) or type `robe/robin-t1-profile`.
 - **Add fixture from a file...**: an OFL JSON download, or a profile saved by this app.
 

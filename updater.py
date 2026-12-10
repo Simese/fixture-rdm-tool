@@ -1,9 +1,9 @@
 """Checks GitHub for a newer release of the app and installs it in place.
 
 A release is a git tag like v1.2.0 with a GitHub release on it. Installing downloads the
-release's source zip, keeps a backup of the files it replaces, and never overwrites the
-files that hold this PC's own data (KEEP), so your standards and fixture profiles survive.
-If the app folder is a git clone, it runs `git pull` instead.
+release's source zip and keeps a backup of the files it replaces. It never overwrites this
+PC's settings (KEEP), nor the standards and fixture library: those come from the main branch
+through standards.py. If the app folder is a git clone, it runs `git pull` instead.
 """
 
 from __future__ import annotations
@@ -26,9 +26,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.github.com/repos/{repo}/releases/latest"
 TIMEOUT = 6
 
-# This PC's data: added from the release if missing, never overwritten.
-KEEP = {"personalities.csv", "settings.csv", "_config.bat"}
-KEEP_DIRS = {"profiles"}
+# This PC's settings: added from the release if missing, never overwritten.
+KEEP = {"_config.bat"}
 # Never copied from a release.
 SKIP_DIRS = {".git", ".github", "__pycache__", "backup"}
 BACKUP_DIR = "backup"
@@ -105,12 +104,12 @@ def is_git_clone(app_dir: str = HERE) -> bool:
 
 
 def _is_kept(rel_path: str) -> bool:
-    parts = rel_path.replace("\\", "/").split("/")
-    return parts[0] in KEEP_DIRS or (len(parts) == 1 and parts[0] in KEEP)
+    import standards  # the standards and library are updated from the main branch, not from releases
+    return rel_path in KEEP or standards.is_data(rel_path)
 
 
-def install_zip(data: bytes, app_dir: str = HERE, old_version: str = None) -> list:
-    """Copies the release in `data` (a GitHub source zip) over app_dir. Returns the files written."""
+def read_zip(data: bytes):
+    """(ZipFile, {relative path: name in the zip}) for a GitHub source zip, without its top folder."""
     try:
         zf = zipfile.ZipFile(io.BytesIO(data))
     except zipfile.BadZipFile as e:
@@ -126,6 +125,12 @@ def install_zip(data: bytes, app_dir: str = HERE, old_version: str = None) -> li
         if not rel or ".." in parts or rel.startswith("/") or ":" in parts[0] or parts[0] in SKIP_DIRS:
             continue
         files[rel] = n
+    return zf, files
+
+
+def install_zip(data: bytes, app_dir: str = HERE, old_version: str = None) -> list:
+    """Copies the release in `data` (a GitHub source zip) over app_dir. Returns the files written."""
+    zf, files = read_zip(data)
     if MARKER not in files:
         raise UpdateError("The download doesn't contain the app; nothing was changed.")
 

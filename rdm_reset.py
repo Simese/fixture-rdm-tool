@@ -1325,6 +1325,10 @@ def merge_settings(old_rows, new_rows):
 
 
 def cmd_learn(args, timing, ui):
+    for path in (args.csv, args.settings):  # check before any fixture is factory-reset
+        if os.path.exists(path) and not os.access(path, os.W_OK):
+            raise ToolError(f"{os.path.basename(path)} is read-only: the standards come from GitHub, and only "
+                            f"someone who can change the repository can learn new models.")
     table = load_table(args.csv)
     settings = load_settings(args.settings)
     known_modes, known_settings = {r.key for r in table}, {r.key for r in settings}

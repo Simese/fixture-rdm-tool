@@ -80,7 +80,7 @@ class InstallTests(unittest.TestCase):
         self.write("dmx_tab.py", "same")
         self.write("settings.csv", "my standards")
         self.write("_config.bat", "set RDM_OPTS=--bind 2.0.0.10")
-        self.write("profiles/my_fixture.json", "my profile")
+        self.write("library/old.json", "standards from main")
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -95,7 +95,7 @@ class InstallTests(unittest.TestCase):
         with open(os.path.join(self.dir, *rel.split("/")), encoding="utf-8") as f:
             return f.read()
 
-    def test_replaces_app_files_and_keeps_this_pcs_data(self):
+    def test_replaces_app_files_and_leaves_the_standards(self):
         data = make_zip({
             "rdm_gui.py": "new gui",
             "dmx_tab.py": "same",
@@ -104,7 +104,7 @@ class InstallTests(unittest.TestCase):
             "settings.csv": "shipped standards",
             "personalities.csv": "shipped modes",
             "_config.bat": "set RDM_OPTS=",
-            "profiles/my_fixture.json": "shipped",
+            "library/old.json": "standards in the release",
             ".github/workflows/x.yml": "ci",
             "../escape.txt": "nope",
         })
@@ -113,7 +113,8 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(self.read("rdm_gui.py"), "new gui")
         self.assertEqual(self.read("settings.csv"), "my standards")
         self.assertEqual(self.read("_config.bat"), "set RDM_OPTS=--bind 2.0.0.10")
-        self.assertEqual(self.read("profiles/my_fixture.json"), "my profile")
+        self.assertEqual(self.read("library/old.json"), "standards from main",
+                         "the standards and library come from the main branch, not releases")
         self.assertEqual(self.read("personalities.csv"), "shipped modes")  # was missing, so added
         self.assertFalse(os.path.exists(os.path.join(self.dir, ".github")))
         self.assertFalse(os.path.exists(os.path.join(os.path.dirname(self.dir), "escape.txt")))

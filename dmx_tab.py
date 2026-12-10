@@ -1,10 +1,9 @@
 """DMX tab of the desktop window: a vertical fader per channel of the fixture on the truss, each showing what its
 values do, plus the test macros from the ONYX show.
 
-Fixtures come from two folders:
-- library/ (ships with the app, read-only): the truss fixtures in their default modes;
-- profiles/ (yours): fixtures added from Open Fixture Library files, and your copies of library fixtures. Editing a
-  library fixture (channel names, ranges, macro source) saves your copy there; 'Revert to library' deletes it.
+Fixtures come from library/, which lives on GitHub with the standards (see standards.py). On most PCs it is
+read-only. Where the standards may be edited (editable), adding a fixture, editing its channels or its macro source,
+and removing it change the library files here; Publish on the Standards tab sends them to everyone.
 """
 
 from __future__ import annotations
@@ -344,10 +343,10 @@ def display_groups(profile: fp.Profile, grouped: bool):
 
 
 class DmxTab:
-    def __init__(self, app, notebook: ttk.Notebook, profiles_dir: str, show_path=None, library_dir=None):
+    def __init__(self, app, notebook: ttk.Notebook, library_dir=None, show_path=None, editable=False):
         self.app = app
         self.root = app.root
-        self.profiles_dir = profiles_dir
+        self.editable = editable
         self.library_dir = library_dir or os.path.join(HERE, "library")
         try:
             self.show = onyx_macros.load_show(show_path or os.path.join(HERE, "onyx_test_macros.json"))
@@ -375,7 +374,7 @@ class DmxTab:
         self.frame = ttk.Frame(notebook, padding=6)
         notebook.add(self.frame, text="DMX test")
         self._build()
-        self.load_profiles()
+        self.set_editable(editable)  # also loads the fixtures
 
     # --- layout ---------------------------------------------------------------
 
@@ -407,11 +406,13 @@ class DmxTab:
 
         tools = ttk.Frame(self.frame)
         tools.pack(fill="x", pady=(6, 0))
-        ttk.Button(tools, text="Add fixture from a file...", command=self.import_file).pack(side="left")
-        ttk.Button(tools, text="Add from Open Fixture Library...", command=self.import_from_ofl_site).pack(
-            side="left", padx=6)
-        self.revert_button = ttk.Button(tools, text="Revert to library", command=self.revert_or_remove)
-        self.revert_button.pack(side="left")
+        self.add_file_button = ttk.Button(tools, text="Add fixture from a file...", command=self.import_file)
+        self.add_file_button.pack(side="left")
+        self.add_ofl_button = ttk.Button(tools, text="Add from Open Fixture Library...",
+                                         command=self.import_from_ofl_site)
+        self.add_ofl_button.pack(side="left", padx=6)
+        self.remove_button = ttk.Button(tools, text="Remove fixture", command=self.remove_fixture)
+        self.remove_button.pack(side="left")
         self.group_check = ttk.Checkbutton(tools, text="Move all cells together", variable=self.group_var,
                                            command=self.on_group_toggled)
         self.group_check.pack(side="left", padx=(18, 0))
@@ -572,17 +573,20 @@ class DmxTab:
     def _filename(self, p):
         return fp.profile_filename(p)
 
-    def is_copy(self, p):
-        """A profile of yours that stands in for a library fixture."""
-        return p is not None and not p.builtin and any(self._filename(q) == self._filename(p) for q in self.library)
+    def set_editable(self, editable: bool):
+        self.editable = editable
+        state = "normal" if editable else "disabled"
+        self.add_file_button.configure(state=state)
+        self.add_ofl_button.configure(state=state)
+        self.load_profiles()
+
+    def _read_only(self):
+        messagebox.showinfo("Fixture library", "The fixture library comes from GitHub and is read-only on this "
+                                               "PC. Only someone who can change the repository can edit it.")
 
     def load_profiles(self, select=None):
         self.library = fp.load_profiles(self.library_dir, builtin=True)
-        mine = {self._filename(p): p for p in fp.load_profiles(self.profiles_dir)}
-        lib = [mine.pop(self._filename(p), p) for p in self.library]
-        lib.sort(key=lambda p: (p.manufacturer.lower(), p.model.lower()))
-        added = sorted(mine.values(), key=lambda p: (p.manufacturer.lower(), p.model.lower()))
-        self.all_choices = lib + added
+        self.all_choices = sorted(self.library, key=lambda p: (p.manufacturer.lower(), p.model.lower()))
         target = select or (self.profile and self._filename(self.profile))
         if self.found and not any(self._filename(p) == target for p in self.all_choices):
             best = self._match_found()
@@ -603,8 +607,7 @@ class DmxTab:
             self.set_profile(None)
 
     def _choice_text(self, p: fp.Profile):
-        tag = "library" if p.builtin else ("your copy" if self.is_copy(p) else "added")
-        return f"{p.title} ({p.footprint} ch)  [{tag}]"
+        return f"{p.title} ({p.footprint} ch)"
 
     def on_fixture_chosen(self):
         i = self.fixture_combo.current()
@@ -623,13 +626,8 @@ class DmxTab:
                       style="Muted.TLabel").grid(padx=10, pady=20)
             self.source_var.set("")
         else:
-            where = "library" if profile.builtin else ("your copy of the library fixture" if self.is_copy(profile)
-                                                       else "added by you")
-            self.source_var.set(f"{where} - {profile.source or 'unknown source'}")
-        self.revert_button.configure(
-            text="Remove fixture" if profile is not None and not profile.builtin and not self.is_copy(profile)
-            else "Revert to library",
-            state="normal" if profile is not None and not profile.builtin else "disabled")
+            self.source_var.set(f"source: {profile.source or 'unknown'}")
+        self.remove_button.configure(state="normal" if profile is not None and self.editable else "disabled")
         self.update_macro_buttons()
         self.fill_targets()
 
@@ -672,15 +670,15 @@ class DmxTab:
         self.build_strips()
 
     def save_profile(self, profile=None):
-        """Save to your profiles folder. A library fixture becomes your copy; the library file is never changed."""
+        """Writes the fixture to the library folder (only where the library may be edited)."""
         p = profile or self.profile
         if p is None:
             return
-        if p.builtin:
-            p.builtin = False
-            if "your copy" not in p.source:
-                p.source = (p.source + " - your copy").strip(" -")
-        fp.save_profile(self.profiles_dir, p)
+        if not self.editable:
+            self._read_only()
+            return
+        p.builtin = True
+        fp.save_profile(self.library_dir, p)
         levels = dict(self.engine.levels)
         self.load_profiles(select=self._filename(p))
         for offset, v in levels.items():   # keep the faders where they were
@@ -689,25 +687,21 @@ class DmxTab:
         for strip in self.strips:
             strip.show(self.engine.levels.get(strip.ch.offset, strip.ch.default))
 
-    def revert_or_remove(self):
+    def remove_fixture(self):
         p = self.profile
-        if p is None or p.builtin:
+        if p is None or not self.editable:
             return
-        path = os.path.join(self.profiles_dir, self._filename(p))
-        if self.is_copy(p):
-            question = (f"Go back to the library version of {p.model}?\n\nYour channel edits for it will be "
-                        "deleted.")
-        else:
-            question = f"Remove {p.title} from the fixture list?\n\nIts file in the profiles folder is deleted."
-        if not messagebox.askyesno("Fixture", question):
+        path = os.path.join(self.library_dir, self._filename(p))
+        if not messagebox.askyesno("Remove fixture", f"Remove {p.title} ({p.footprint} ch) from the library?\n\n"
+                                                     "Its file is deleted. Publish sends the change to everyone."):
             return
         try:
             os.remove(path)
         except OSError as e:
-            messagebox.showerror("Fixture", f"Couldn't delete {path}: {e}")
+            messagebox.showerror("Remove fixture", f"Couldn't delete {path}: {e}")
             return
         self.profile = None
-        self.load_profiles(select=self._filename(p))
+        self.load_profiles()
 
     # --- macros: buttons and where they come from ------------------------------------------------
 
@@ -737,7 +731,7 @@ class DmxTab:
             self.copy_combo.configure(state="disabled")
         else:
             self.copy_var.set(p.macros_from or NO_SOURCE)
-            self.copy_combo.configure(state="readonly" if self.show else "disabled")
+            self.copy_combo.configure(state="readonly" if self.show and self.editable else "disabled")
 
     def _macro_hint(self, number):
         m, source = self.macros.get(number, (None, ""))
@@ -918,6 +912,9 @@ class DmxTab:
     # --- adding fixtures -----------------------------------------------------------------
 
     def import_file(self):
+        if not self.editable:
+            self._read_only()
+            return
         path = filedialog.askopenfilename(
             title="Fixture file: Open Fixture Library JSON (open-fixture-library.org > fixture > Download > OFL), "
                   "or a profile saved by this app",
@@ -935,6 +932,9 @@ class DmxTab:
         self.open_import_dialog(profiles, os.path.basename(path))
 
     def import_from_ofl_site(self):
+        if not self.editable:
+            self._read_only()
+            return
         win = tk.Toplevel(self.root, bg=theme.BG)
         win.title("Add from Open Fixture Library")
         win.transient(self.root)
@@ -1013,7 +1013,7 @@ class DmxTab:
                 maker, _, model = text.partition(" ")
                 p.manufacturer, p.model = (maker, model) if model else (p.manufacturer, text)
             p.match = [w.strip() for w in match_var.get().split(",") if w.strip()]
-            p.builtin = False
+            p.builtin = True
             if unmatched is not None:
                 p.manufacturer_id, p.model_id = unmatched.key
             else:
@@ -1023,11 +1023,11 @@ class DmxTab:
             p.macros_from = "" if choice == NO_SOURCE else choice
             p.source = (p.source or source_name) if source_name in (p.source or "") else \
                 f"{p.source} ({source_name})".strip()
-            if os.path.exists(os.path.join(self.profiles_dir, self._filename(p))) and not messagebox.askyesno(
-                    "Add fixture", f"{p.title} is already in your list. Replace it?", parent=win):
+            if os.path.exists(os.path.join(self.library_dir, self._filename(p))) and not messagebox.askyesno(
+                    "Add fixture", f"{p.title} is already in the library. Replace it?", parent=win):
                 return
             fp.apply_known_controls(p)
-            fp.save_profile(self.profiles_dir, p)
+            fp.save_profile(self.library_dir, p)
             win.destroy()
             self.load_profiles(select=self._filename(p))
             self.app.write_log(f"Added {p.title} ({p.footprint} ch) from {source_name}.")
@@ -1040,6 +1040,9 @@ class DmxTab:
         return win, ok, mode_combo, copy_combo
 
     def edit_channel(self, ch: fp.Channel):
+        if not self.editable:
+            self._read_only()
+            return None
         win = tk.Toplevel(self.root, bg=theme.BG)
         win.title(f"Channel {ch.offset}")
         win.transient(self.root)
@@ -1062,8 +1065,7 @@ class DmxTab:
             widget.grid(row=i, column=1, sticky="w", pady=2)
         note = "Value ranges, one per line:  start-end  what it does  [action]\nactions: " + \
             ", ".join(f"[{a}] {fp.ACTION_NAMES[a]}" for a in fp.ACTIONS if a)
-        if self.profile and self.profile.builtin:
-            note = "This is a library fixture: saving keeps your changes as your own copy.\n\n" + note
+        note = "Saving changes the library on this PC; Publish (Standards tab) sends it to everyone.\n\n" + note
         ttk.Label(frm, text=note, style="Muted.TLabel", wraplength=520, justify="left").grid(
             row=5, column=0, columnspan=2, sticky="w", pady=(10, 2))
         text = tk.Text(frm, width=70, height=14, font=("Consolas", 9))

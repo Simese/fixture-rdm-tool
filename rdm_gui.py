@@ -3,6 +3,9 @@
 
 Fixtures tab   what's on the truss and whether each fixture is at the standard
 Standards tab  per model: ship-default mode, and for each setting whether to enforce it and its value
+
+The standards and the fixture library come from GitHub (standards.py): read-only unless this PC may change the
+repository, where they can be edited and published.
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 import dmx_tab
+import standards
 import theme
 import updater
 import version
@@ -53,11 +57,14 @@ def model_key_text(key):
 
 
 class App:
-    def __init__(self, root: tk.Tk, csv_path: str, settings_path: str, extra_args=(), profiles_path=None):
+    def __init__(self, root: tk.Tk, csv_path: str, settings_path: str, extra_args=(), library_path=None,
+                 editor=False):
         self.root = root
         self.csv_path = csv_path
         self.settings_path = settings_path
-        self.profiles_path = profiles_path or core.default_path("profiles")
+        self.library_path = library_path or core.default_path("library")
+        self.editor = editor  # may change the standards and library (see standards.can_edit)
+        self.editor_reason = ""
         self.extra_args = list(extra_args)  # tests point the tool at a simulator
         self.events = queue.Queue()
         self.busy = False
@@ -71,6 +78,7 @@ class App:
         self.known_nodes = []      # node(s) the last scan used; the next scan asks them first
         self.known_bind = None
         self.update_release = None  # a newer release, once the check finds one
+        self.update_data = None     # newer standards / library on GitHub
         self.updating = False
 
         theme.apply(root)
@@ -91,6 +99,7 @@ class App:
         self.bind_var = tk.StringVar()
         ttk.Entry(top, textvariable=self.bind_var, width=16).pack(side="left", padx=(4, 16))
         self.buttons = []
+        self.edit_buttons = []  # only where the standards may be edited
         for text, cmd in [("Scan", lambda: self.run("list")),
                           ("Learn new models", lambda: self.run("learn")),
                           ("Preview reset", lambda: self.run("reset", "--dry-run")),
@@ -98,6 +107,7 @@ class App:
             b = ttk.Button(top, text=text, command=cmd)
             b.pack(side="left", padx=3)
             self.buttons.append(b)
+        self.edit_buttons.append(self.buttons[1])
         self.update_button = ttk.Button(top, text="Check for updates", command=self.on_update_button)
         self.update_button.pack(side="right")
         ttk.Label(top, text=f"v{version.VERSION}", style="Muted.TLabel").pack(side="right", padx=8)
@@ -110,7 +120,7 @@ class App:
         panes.add(self.notebook, weight=3)
         self._build_fixtures_tab()
         self._build_standards_tab()
-        self.dmx = dmx_tab.DmxTab(self, self.notebook, self.profiles_path)
+        self.dmx = dmx_tab.DmxTab(self, self.notebook, self.library_path, editable=self.editor)
 
         log_frame = ttk.Frame(panes)
         panes.add(log_frame, weight=1)
@@ -158,6 +168,8 @@ class App:
 
         right = ttk.Frame(tab, padding=(12, 0, 0, 0))
         right.pack(side="left", fill="both", expand=True)
+        self.access_var = tk.StringVar()
+        ttk.Label(right, textvariable=self.access_var, style="Muted.TLabel").pack(anchor="w", pady=(0, 6))
         row = ttk.Frame(right)
         row.pack(fill="x")
         ttk.Label(row, text="Ship-default DMX mode:").pack(side="left")
@@ -201,14 +213,43 @@ class App:
         bottom.pack(fill="x", pady=(8, 0))
         self.save_button = ttk.Button(bottom, text="Save changes", command=self.save)
         self.save_button.pack(side="left")
-        ttk.Button(bottom, text="Discard changes", command=self.discard).pack(side="left", padx=6)
-        ttk.Button(bottom, text="Remove model...", command=self.remove_model).pack(side="right")
+        self.discard_button = ttk.Button(bottom, text="Discard changes", command=self.discard)
+        self.discard_button.pack(side="left", padx=6)
+        self.publish_button = ttk.Button(bottom, text="Publish to GitHub...", command=self.publish)
+        self.publish_button.pack(side="left", padx=(12, 0))
+        self.remove_button = ttk.Button(bottom, text="Remove model...", command=self.remove_model)
+        self.remove_button.pack(side="right")
         self.relearn_button = ttk.Button(bottom, text="Re-learn model...", command=self.relearn_model)
         self.relearn_button.pack(side="right", padx=6)
-        self.buttons.append(self.relearn_button)
+        self.buttons += [self.relearn_button, self.publish_button]
+        self.edit_buttons += [self.save_button, self.discard_button, self.publish_button, self.remove_button,
+                              self.relearn_button]
         self.dirty_var = tk.StringVar()
         ttk.Label(bottom, textvariable=self.dirty_var, foreground=theme.WARN).pack(side="left", padx=10)
+        self.set_editor(self.editor)
+
+    # --- who may edit ---------------------------------------------------------
+
+    def set_editor(self, editor: bool, reason: str = ""):
+        self.editor, self.editor_reason = editor, reason
+        for b in self.edit_buttons:
+            b.configure(state="normal" if editor and not self.busy else "disabled")
+        self.mode_combo.configure(state="readonly" if editor and self.model_modes() else "disabled")
+        if editor:
+            self.access_var.set("You can edit the standards and fixture library (" + (reason or "editor") +
+                                "). Save, then Publish to send them to every PC.")
+        else:
+            self.access_var.set("Read-only: the standards and fixture library come from GitHub"
+                                + (f" ({reason})" if reason else "") + ". Update gets the latest.")
+        if hasattr(self, "dmx") and self.dmx.editable != editor:
+            self.dmx.set_editable(editor)
         self._set_editor_enabled(False)
+
+    def start_editor_check(self):
+        """Asks GitHub (through gh) whether this PC may change the repository; locked until it answers."""
+        def work():
+            self.events.put(("editor", *standards.can_edit()))
+        threading.Thread(target=work, daemon=True).start()
 
     # --- files ----------------------------------------------------------------
 
@@ -225,6 +266,8 @@ class App:
             self.dmx.load_profiles()
 
     def save(self):
+        if not self.editor:
+            return False
         try:
             core.save_table(self.csv_path, self.modes)
             core.save_settings(self.settings_path, self.settings)
@@ -297,7 +340,7 @@ class App:
         self.mode_combo["values"] = [self.mode_text(r) for r in modes]
         defaults = [r for r in modes if r.ship_default]
         self.mode_var.set(self.mode_text(defaults[0]) if len(defaults) == 1 else "")
-        self.mode_combo.configure(state="readonly" if modes else "disabled")
+        self.mode_combo.configure(state="readonly" if modes and self.editor else "disabled")
         self.setting_tree.delete(*self.setting_tree.get_children())
         for i, r in enumerate(self.model_settings()):
             if r.is_factory_reset:
@@ -313,6 +356,8 @@ class App:
         self._set_editor_enabled(False)
 
     def on_mode_chosen(self):
+        if not self.editor:
+            return
         text = self.mode_var.get()
         if not text:
             return
@@ -358,7 +403,7 @@ class App:
 
     def on_editor_changed(self):
         row = self.current_setting
-        if row is None:
+        if row is None or not self.editor:
             return
         changed = row.apply != self.apply_var.get()
         row.apply = self.apply_var.get()
@@ -392,6 +437,7 @@ class App:
         self.on_editor_changed()
 
     def _set_editor_enabled(self, enabled: bool, value: bool = True):
+        enabled = enabled and self.editor
         self.apply_check.configure(state="normal" if enabled else "disabled")
         self.value_combo.configure(state="normal" if enabled and value else "disabled")
         self.factory_button.configure(state="normal" if enabled and value else "disabled")
@@ -426,7 +472,7 @@ class App:
 
     def open_rename_dialog(self):
         row = self.current_setting
-        if row is None or row.is_factory_reset:
+        if row is None or row.is_factory_reset or not self.editor:
             return
         win = tk.Toplevel(self.root)
         win.title("Rename setting")
@@ -474,7 +520,7 @@ class App:
         win.grab_set()
 
     def relearn_model(self):
-        if self.current_model is None or self.busy:
+        if self.current_model is None or self.busy or not self.editor:
             return
         name = dict(self.models()).get(self.current_model, "")
         if not messagebox.askyesno(
@@ -486,7 +532,7 @@ class App:
         self.run("learn", "--relearn", model_key_text(self.current_model), "--yes")
 
     def remove_model(self):
-        if self.current_model is None:
+        if self.current_model is None or not self.editor:
             return
         name = dict(self.models()).get(self.current_model, "")
         if not messagebox.askyesno("Remove model", f"Remove {name} from both tables? Run Learn again to add "
@@ -501,7 +547,7 @@ class App:
     # --- running the tool -----------------------------------------------------
 
     def run(self, command: str, *extra):
-        if self.busy:
+        if self.busy or (command == "learn" and not self.editor):
             return
         if self.dirty:
             answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes to the standards first?")
@@ -530,7 +576,7 @@ class App:
     def _set_busy(self, busy: bool, text: str = ""):
         self.busy = busy
         for b in self.buttons:
-            b.configure(state="disabled" if busy else "normal")
+            b.configure(state="disabled" if busy or (b in self.edit_buttons and not self.editor) else "normal")
         self.root.configure(cursor="watch" if busy else "")
         if text:
             self.status_var.set(text)
@@ -554,6 +600,10 @@ class App:
                 self.dmx.fixtures_found(event[1])
             elif kind == "nodes":
                 self.known_nodes, self.known_bind = event[1], self.bind_var.get().strip()
+            elif kind == "editor":
+                self.set_editor(*event[1:])
+            elif kind == "published":
+                self.published(*event[1:])
             elif kind == "update":
                 self.update_checked(*event[1:])
             elif kind == "updated":
@@ -601,72 +651,163 @@ class App:
     # --- updates --------------------------------------------------------------
 
     def start_update_check(self, quiet: bool = True):
-        """Asks GitHub for a newer release on a worker thread. quiet: say nothing unless there is one."""
+        """Asks GitHub for a newer release and newer standards on a worker thread.
+        quiet: say nothing unless there is something new."""
         if quiet and not version.REPO:
             return
         self.update_button.configure(state="disabled")
 
         def work():
+            release = data = None
+            errors = []
             try:
-                self.events.put(("update", updater.check(), None, quiet))
+                release = updater.check()
             except updater.UpdateError as e:
-                self.events.put(("update", None, str(e), quiet))
+                errors.append(str(e))
+            if not updater.is_git_clone():  # a clone gets the standards with git pull, along with the app
+                try:
+                    data = standards.check() or None
+                except updater.UpdateError as e:
+                    errors.append(str(e))
+            self.events.put(("update", release, data, "; ".join(dict.fromkeys(errors)) or None, quiet))
 
         threading.Thread(target=work, daemon=True).start()
 
-    def update_checked(self, release, error, quiet):
+    def _update_text(self):
+        rel, data = self.update_release, self.update_data
+        if rel and data:
+            return f"Update to v{rel.version} + standards"
+        return f"Update to v{rel.version}" if rel else ("Update standards" if data else "Check for updates")
+
+    def update_checked(self, release, data, error, quiet):
         self.update_button.configure(state="normal")
-        self.update_release = release
+        self.update_release, self.update_data = release, data
+        if release or data:
+            self.update_button.configure(text=self._update_text(), style="Accent.TButton")
         if release:
-            self.update_button.configure(text=f"Update to v{release.version}", style="Accent.TButton")
             self.write_log(f"Version {release.version} is available (this is {version.VERSION}).")
-        elif error:
+        if data:
+            self.write_log(f"Newer standards on GitHub: {data.describe()}.")
+        if error:
             self.write_log(f"Update check: {error}")
-            if not quiet:
+            if not quiet and not (release or data):
                 messagebox.showwarning("Check for updates", error)
-        elif not quiet:
-            messagebox.showinfo("Check for updates", f"You have the latest version ({version.VERSION}).")
+        elif not quiet and not (release or data):
+            messagebox.showinfo("Check for updates", f"You have the latest version ({version.VERSION}) "
+                                                     "and the latest standards and fixture library.")
 
     def on_update_button(self):
-        if not self.update_release:
+        if not (self.update_release or self.update_data):
             self.start_update_check(quiet=False)
             return
         if self.busy or self.updating:
             return
-        rel = self.update_release
-        notes = rel.notes if len(rel.notes) < 1500 else rel.notes[:1500] + "..."
-        if not messagebox.askyesno(
-                f"Update to v{rel.version}",
-                f"Install version {rel.version}? You have {version.VERSION}.\n\n{notes}\n\n"
-                "Your standards (personalities.csv, settings.csv), _config.bat and your profiles are kept. "
-                "The app restarts afterwards."):
+        rel, data = self.update_release, self.update_data
+        parts = []
+        if rel:
+            notes = rel.notes if len(rel.notes) < 1500 else rel.notes[:1500] + "..."
+            parts.append(f"Install version {rel.version}? You have {version.VERSION}.\n\n{notes}\n\n"
+                         "_config.bat is kept. The app restarts afterwards.")
+        if data:
+            parts.append(f"Get the standards and fixture library from GitHub: {data.describe()}. "
+                         "The files they replace are kept in the backup folder.")
+        if not messagebox.askyesno(self._update_text(), "\n\n".join(parts)):
             return
         self.updating = True
         self.update_button.configure(state="disabled", text="Updating...")
-        self._set_busy(True, f"Installing v{rel.version}...")
+        self._set_busy(True, "Updating...")
 
         def work():
-            try:
-                self.events.put(("updated", updater.install(rel), None))
-            except updater.UpdateError as e:
-                self.events.put(("updated", None, str(e)))
+            done, errors = [], []
+            if data:
+                try:
+                    done.append(standards.install(data))
+                except (updater.UpdateError, OSError) as e:
+                    errors.append(f"Standards: {e}")
+            app_updated = False
+            if rel:
+                try:
+                    done.append(updater.install(rel))
+                    app_updated = True
+                except updater.UpdateError as e:
+                    errors.append(str(e))
+            self.events.put(("updated", " ".join(done), "\n".join(errors) or None, bool(data), app_updated))
 
         threading.Thread(target=work, daemon=True).start()
 
-    def update_installed(self, summary, error):
+    def update_installed(self, summary, error, data_tried, app_updated):
         self.updating = False
         self._set_busy(False, "")
+        if summary:
+            self.write_log(summary)
+        if data_tried:
+            self.update_data = None
+            self.load_files()
+        if app_updated:
+            self.status_var.set("Updated - restart to use the new version.")
+            self.update_button.configure(text="Restart to finish update", state="normal", command=self.restart)
+        else:
+            self.update_button.configure(state="normal", text=self._update_text(),
+                                         style="Accent.TButton" if self.update_release else "TButton")
         if error:
-            self.update_button.configure(state="normal", text=f"Update to v{self.update_release.version}")
             self.write_log(f"Update failed: {error}")
             messagebox.showerror("Update failed", error)
-            return
-        self.write_log(summary)
-        self.status_var.set("Updated - restart to use the new version.")
-        self.update_button.configure(text="Restart to finish update", state="normal",
-                                     command=self.restart)
-        if messagebox.askyesno("Updated", f"{summary}\n\nRestart the app now?"):
+        if app_updated and messagebox.askyesno("Updated", f"{summary}\n\nRestart the app now?"):
             self.restart()
+        elif summary and not app_updated and not error:
+            messagebox.showinfo("Updated", summary)
+
+    # --- publishing the standards -------------------------------------------------
+
+    def publish(self):
+        if not self.editor or self.busy:
+            return
+        if self.dirty:
+            answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes before publishing?")
+            if answer is None or (answer and not self.save()):
+                return
+        win = tk.Toplevel(self.root)
+        win.title("Publish to GitHub")
+        win.transient(self.root)
+        frm = ttk.Frame(win, padding=14)
+        frm.pack(fill="both")
+        ttk.Label(frm, text="Sends personalities.csv, settings.csv and the fixture library to GitHub.\n"
+                            "Every PC gets them at its next update. What changed?").pack(anchor="w")
+        var = tk.StringVar()
+        entry = ttk.Entry(frm, textvariable=var, width=60)
+        entry.pack(fill="x", pady=8)
+        entry.focus_set()
+
+        def ok():
+            message = var.get().strip() or "Update standards"
+            win.destroy()
+            self._set_busy(True, "Publishing...")
+
+            def work():
+                try:
+                    self.events.put(("published", standards.publish(message), None))
+                except updater.UpdateError as e:
+                    self.events.put(("published", None, str(e)))
+
+            threading.Thread(target=work, daemon=True).start()
+
+        buttons = ttk.Frame(frm)
+        buttons.pack(anchor="e")
+        ttk.Button(buttons, text="Publish", command=ok).pack(side="left", padx=4)
+        ttk.Button(buttons, text="Cancel", command=win.destroy).pack(side="left")
+        win.bind("<Return>", lambda e: ok())
+        win.bind("<Escape>", lambda e: win.destroy())
+        win.grab_set()
+        return win, var, ok
+
+    def published(self, summary, error):
+        self._set_busy(False, "Published." if summary else "Publish failed - see log.")
+        if error:
+            self.write_log(f"Publish failed: {error}")
+            messagebox.showerror("Publish failed", error)
+        else:
+            self.write_log(summary)
+            messagebox.showinfo("Publish to GitHub", summary)
 
     def restart(self):
         if not self.on_close():
@@ -697,6 +838,11 @@ def main():
             pass
     root = tk.Tk()
     app = App(root, core.default_path("personalities.csv"), core.default_path("settings.csv"), sys.argv[1:])
+    if updater.is_git_clone():
+        app.start_editor_check()
+    else:
+        standards.protect()  # a downloaded copy: the standards and library are read-only here
+        app.set_editor(False, "installed from a download")
     root.after(1500, app.start_update_check)
     if sys.platform == "win32":
         root.state("zoomed")  # the faders use all the room they get

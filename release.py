@@ -9,7 +9,6 @@ GitHub release with the GitHub CLI (gh). Needs: git, gh (signed in with `gh auth
 
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -18,14 +17,9 @@ VERSION_FILE = os.path.join(HERE, "version.py")
 
 
 def find_gh():
-    found = shutil.which("gh")
-    if found:
-        return found
-    for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("LOCALAPPDATA", "")):
-        path = os.path.join(base, "GitHub CLI", "gh.exe")
-        if base and os.path.exists(path):
-            return path
-    return None
+    sys.path.insert(0, HERE)
+    import standards
+    return standards.find_gh()
 
 
 def run(*cmd, check=True):
