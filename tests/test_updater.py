@@ -64,8 +64,12 @@ class CheckTests(unittest.TestCase):
             self.assertIn(words, str(cm.exception))
 
     def test_no_repo_set(self):
-        with self.assertRaises(updater.UpdateError):
-            updater.check("1.0.0", "", fetch=lambda url, **k: release_json("v9"))
+        saved, updater.version.REPO = updater.version.REPO, ""
+        try:
+            with self.assertRaises(updater.UpdateError):
+                updater.check("1.0.0", "", fetch=lambda url, **k: release_json("v9"))
+        finally:
+            updater.version.REPO = saved
 
 
 class InstallTests(unittest.TestCase):
