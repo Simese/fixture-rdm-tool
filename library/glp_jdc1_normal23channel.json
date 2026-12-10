@@ -1,0 +1,1549 @@
+{
+ "manufacturer": "GLP",
+ "model": "JDC1",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 0,
+ "mode": "Normal 23-channel",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 127,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Tilt 0deg to 185deg",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 2,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 1,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Beam Intensity",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Dimmer",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Beam Duration",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "StrobeDuration 7ms to 650ms",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Beam Rate",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "StrobeSpeed 0.289Hz to 16.67Hz",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Beam FX Shutter",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     36,
+     "no function",
+     ""
+    ],
+    [
+     37,
+     40,
+     "RampUp",
+     "strobe"
+    ],
+    [
+     41,
+     44,
+     "RampUp random",
+     "strobe"
+    ],
+    [
+     45,
+     48,
+     "RampDown",
+     "strobe"
+    ],
+    [
+     49,
+     52,
+     "RampDown random",
+     "strobe"
+    ],
+    [
+     53,
+     56,
+     "RampUpDown",
+     "strobe"
+    ],
+    [
+     57,
+     60,
+     "RampUpDown random",
+     "strobe"
+    ],
+    [
+     61,
+     64,
+     "Strobe random Random white beam",
+     "strobe"
+    ],
+    [
+     65,
+     68,
+     "Strobe random Random single pixel of the white beam",
+     "strobe"
+    ],
+    [
+     69,
+     72,
+     "Lightning",
+     "strobe"
+    ],
+    [
+     73,
+     76,
+     "Spikes flash over low light",
+     "strobe"
+    ],
+    [
+     77,
+     80,
+     "Strobe White beam, left to right",
+     "strobe"
+    ],
+    [
+     81,
+     84,
+     "Strobe White beam, left to right, random",
+     "strobe"
+    ],
+    [
+     85,
+     88,
+     "Strobe White beam, right to left",
+     "strobe"
+    ],
+    [
+     89,
+     92,
+     "Strobe White beam, right to left, random",
+     "strobe"
+    ],
+    [
+     93,
+     96,
+     "Strobe White beam, left to right, bounce",
+     "strobe"
+    ],
+    [
+     97,
+     100,
+     "Strobe White beam, left to right, bounce, random",
+     "strobe"
+    ],
+    [
+     101,
+     104,
+     "Strobe White beam, right to left, bounce",
+     "strobe"
+    ],
+    [
+     105,
+     108,
+     "Strobe White beam, right to left, bounce, random",
+     "strobe"
+    ],
+    [
+     109,
+     112,
+     "Strobe Zig, 6 steps",
+     "strobe"
+    ],
+    [
+     113,
+     116,
+     "Strobe Zig, 6 steps, random",
+     "strobe"
+    ],
+    [
+     117,
+     120,
+     "Strobe Zig, 6 steps, outer to center pixel",
+     "strobe"
+    ],
+    [
+     121,
+     124,
+     "Strobe Zig, 6 steps, outer to center pixel, random",
+     "strobe"
+    ],
+    [
+     125,
+     128,
+     "Strobe Zigzag, 10 steps",
+     "strobe"
+    ],
+    [
+     129,
+     132,
+     "Strobe Zigzag, 10 steps, random",
+     "strobe"
+    ],
+    [
+     133,
+     179,
+     "no function",
+     ""
+    ],
+    [
+     180,
+     183,
+     "Strobe Double flash",
+     "strobe"
+    ],
+    [
+     184,
+     187,
+     "Strobe Double flash, random",
+     "strobe"
+    ],
+    [
+     188,
+     191,
+     "Strobe Double flash, beam-color",
+     "strobe"
+    ],
+    [
+     192,
+     195,
+     "Strobe Double flash, beam-color, random",
+     "strobe"
+    ],
+    [
+     196,
+     199,
+     "Strobe Double flash, color-beam",
+     "strobe"
+    ],
+    [
+     200,
+     203,
+     "Strobe Double flash, color-beam, random",
+     "strobe"
+    ],
+    [
+     204,
+     207,
+     "Strobe Triple flash",
+     "strobe"
+    ],
+    [
+     208,
+     211,
+     "Strobe Triple flash, random",
+     "strobe"
+    ],
+    [
+     212,
+     215,
+     "Strobe Triple flash, beam-color-beam",
+     "strobe"
+    ],
+    [
+     216,
+     219,
+     "Strobe Triple flash, beam-color-beam, random",
+     "strobe"
+    ],
+    [
+     220,
+     223,
+     "Strobe Triple flash, color-beam-color",
+     "strobe"
+    ],
+    [
+     224,
+     227,
+     "Strobe Triple flash, color-beam-color, random",
+     "strobe"
+    ],
+    [
+     228,
+     231,
+     "Strobe Quad flash",
+     "strobe"
+    ],
+    [
+     232,
+     235,
+     "Strobe Quad flash, random",
+     "strobe"
+    ],
+    [
+     236,
+     239,
+     "Strobe Quad flash, beam-color-beam-color",
+     "strobe"
+    ],
+    [
+     240,
+     243,
+     "Strobe Quad flash, beam-color-beam-color, random",
+     "strobe"
+    ],
+    [
+     244,
+     247,
+     "Strobe Quad flash, color-beam-color-beam",
+     "strobe"
+    ],
+    [
+     248,
+     251,
+     "Strobe Quad flash, color-beam-color-beam, random",
+     "strobe"
+    ],
+    [
+     252,
+     255,
+     "no function",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "Special / Control",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "no function",
+     ""
+    ],
+    [
+     1,
+     1,
+     "Channel 4-6 Offset 10\u00b0",
+     ""
+    ],
+    [
+     2,
+     2,
+     "Channel 4-6 Offset 20\u00b0",
+     ""
+    ],
+    [
+     3,
+     3,
+     "Channel 4-6 Offset 30\u00b0",
+     ""
+    ],
+    [
+     4,
+     4,
+     "Channel 4-6 Offset 40\u00b0",
+     ""
+    ],
+    [
+     5,
+     5,
+     "Channel 4-6 Offset 50\u00b0",
+     ""
+    ],
+    [
+     6,
+     6,
+     "Channel 4-6 Offset 60\u00b0",
+     ""
+    ],
+    [
+     7,
+     7,
+     "Channel 4-6 Offset 70\u00b0",
+     ""
+    ],
+    [
+     8,
+     8,
+     "Channel 4-6 Offset 80\u00b0",
+     ""
+    ],
+    [
+     9,
+     9,
+     "Channel 4-6 Offset 90\u00b0",
+     ""
+    ],
+    [
+     10,
+     10,
+     "Channel 4-6 Offset 100\u00b0",
+     ""
+    ],
+    [
+     11,
+     11,
+     "Channel 4-6 Offset 110\u00b0",
+     ""
+    ],
+    [
+     12,
+     12,
+     "Channel 4-6 Offset 120\u00b0",
+     ""
+    ],
+    [
+     13,
+     13,
+     "Channel 4-6 Offset 130\u00b0",
+     ""
+    ],
+    [
+     14,
+     14,
+     "Channel 4-6 Offset 140\u00b0",
+     ""
+    ],
+    [
+     15,
+     15,
+     "Channel 4-6 Offset 150\u00b0",
+     ""
+    ],
+    [
+     16,
+     16,
+     "Channel 4-6 Offset 160\u00b0",
+     ""
+    ],
+    [
+     17,
+     17,
+     "Channel 4-6 Offset 170\u00b0",
+     ""
+    ],
+    [
+     18,
+     18,
+     "Channel 4-6 Offset 180\u00b0",
+     ""
+    ],
+    [
+     19,
+     19,
+     "Channel 4-6 Offset 190\u00b0",
+     ""
+    ],
+    [
+     20,
+     20,
+     "Channel 4-6 Offset 200\u00b0",
+     ""
+    ],
+    [
+     21,
+     21,
+     "Channel 4-6 Offset 210\u00b0",
+     ""
+    ],
+    [
+     22,
+     22,
+     "Channel 4-6 Offset 220\u00b0",
+     ""
+    ],
+    [
+     23,
+     23,
+     "Channel 4-6 Offset 230\u00b0",
+     ""
+    ],
+    [
+     24,
+     24,
+     "Channel 4-6 Offset 240\u00b0",
+     ""
+    ],
+    [
+     25,
+     25,
+     "Channel 4-6 Offset 250\u00b0",
+     ""
+    ],
+    [
+     26,
+     26,
+     "Channel 4-6 Offset 260\u00b0",
+     ""
+    ],
+    [
+     27,
+     27,
+     "Channel 4-6 Offset 270\u00b0",
+     ""
+    ],
+    [
+     28,
+     28,
+     "Channel 4-6 Offset 280\u00b0",
+     ""
+    ],
+    [
+     29,
+     29,
+     "Channel 4-6 Offset 290\u00b0",
+     ""
+    ],
+    [
+     30,
+     30,
+     "Channel 4-6 Offset 300\u00b0",
+     ""
+    ],
+    [
+     31,
+     31,
+     "Channel 4-6 Offset 310\u00b0",
+     ""
+    ],
+    [
+     32,
+     32,
+     "Channel 4-6 Offset 320\u00b0",
+     ""
+    ],
+    [
+     33,
+     33,
+     "Channel 4-6 Offset 330\u00b0",
+     ""
+    ],
+    [
+     34,
+     34,
+     "Channel 4-6 Offset 340\u00b0",
+     ""
+    ],
+    [
+     35,
+     35,
+     "Channel 4-6 Offset 350\u00b0",
+     ""
+    ],
+    [
+     36,
+     36,
+     "Channel 4-6 Offset 360\u00b0",
+     ""
+    ],
+    [
+     37,
+     39,
+     "no function",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Position Feedback On",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Position Feedback Off",
+     ""
+    ],
+    [
+     50,
+     54,
+     "FX/Pattern Color Priority On",
+     ""
+    ],
+    [
+     55,
+     59,
+     "FX/Pattern Control Priority Off",
+     ""
+    ],
+    [
+     60,
+     64,
+     "Pixel H",
+     ""
+    ],
+    [
+     65,
+     69,
+     "Pixel V",
+     ""
+    ],
+    [
+     70,
+     74,
+     "Normal Tilt Control",
+     ""
+    ],
+    [
+     75,
+     79,
+     "Inverse Tilt Control",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Normal Pixel Orientation",
+     ""
+    ],
+    [
+     85,
+     89,
+     "Inverse Pixel Orientation",
+     ""
+    ],
+    [
+     90,
+     94,
+     "Normal Orientation, 2nd Pixel Line",
+     ""
+    ],
+    [
+     95,
+     99,
+     "Inverse Orientation, 2nd Pixel Line",
+     ""
+    ],
+    [
+     100,
+     102,
+     "PWM Frequency 582Hz",
+     ""
+    ],
+    [
+     103,
+     105,
+     "PWM Frequency 583Hz",
+     ""
+    ],
+    [
+     106,
+     107,
+     "PWM Frequency 584Hz",
+     ""
+    ],
+    [
+     108,
+     110,
+     "PWM Frequency 585Hz",
+     ""
+    ],
+    [
+     111,
+     112,
+     "PWM Frequency 586Hz",
+     ""
+    ],
+    [
+     113,
+     115,
+     "PWM Frequency 587Hz",
+     ""
+    ],
+    [
+     116,
+     118,
+     "PWM Frequency 588Hz",
+     ""
+    ],
+    [
+     119,
+     120,
+     "PWM Frequency 589Hz",
+     ""
+    ],
+    [
+     121,
+     123,
+     "PWM Frequency 590Hz",
+     ""
+    ],
+    [
+     124,
+     125,
+     "PWM Frequency 591Hz",
+     ""
+    ],
+    [
+     126,
+     128,
+     "PWM Frequency 592Hz",
+     ""
+    ],
+    [
+     129,
+     131,
+     "PWM Frequency 593Hz",
+     ""
+    ],
+    [
+     132,
+     133,
+     "PWM Frequency 594Hz",
+     ""
+    ],
+    [
+     134,
+     136,
+     "PWM Frequency 595Hz",
+     ""
+    ],
+    [
+     137,
+     138,
+     "PWM Frequency 596Hz",
+     ""
+    ],
+    [
+     139,
+     141,
+     "PWM Frequency 597Hz",
+     ""
+    ],
+    [
+     142,
+     144,
+     "PWM Frequency 598Hz",
+     ""
+    ],
+    [
+     145,
+     146,
+     "PWM Frequency 599Hz",
+     ""
+    ],
+    [
+     147,
+     149,
+     "PWM Frequency 600Hz",
+     ""
+    ],
+    [
+     150,
+     151,
+     "PWM Frequency 601Hz",
+     ""
+    ],
+    [
+     152,
+     154,
+     "PWM Frequency 602Hz",
+     ""
+    ],
+    [
+     155,
+     157,
+     "PWM Frequency 603Hz",
+     ""
+    ],
+    [
+     158,
+     159,
+     "PWM Frequency 604Hz",
+     ""
+    ],
+    [
+     160,
+     162,
+     "PWM Frequency 605Hz",
+     ""
+    ],
+    [
+     163,
+     164,
+     "PWM Frequency 606Hz",
+     ""
+    ],
+    [
+     165,
+     167,
+     "PWM Frequency 607Hz",
+     ""
+    ],
+    [
+     168,
+     170,
+     "PWM Frequency 608Hz",
+     ""
+    ],
+    [
+     171,
+     172,
+     "PWM Frequency 609Hz",
+     ""
+    ],
+    [
+     173,
+     175,
+     "PWM Frequency 610Hz",
+     ""
+    ],
+    [
+     176,
+     177,
+     "PWM Frequency 611Hz",
+     ""
+    ],
+    [
+     178,
+     180,
+     "PWM Frequency 612Hz",
+     ""
+    ],
+    [
+     181,
+     183,
+     "PWM Frequency 613Hz",
+     ""
+    ],
+    [
+     184,
+     185,
+     "PWM Frequency 614Hz",
+     ""
+    ],
+    [
+     186,
+     188,
+     "PWM Frequency 615Hz",
+     ""
+    ],
+    [
+     189,
+     190,
+     "PWM Frequency 616Hz",
+     ""
+    ],
+    [
+     191,
+     193,
+     "PWM Frequency 617Hz",
+     ""
+    ],
+    [
+     194,
+     194,
+     "PWM Frequency 618Hz",
+     ""
+    ],
+    [
+     195,
+     197,
+     "PWM Frequency 1200Hz",
+     ""
+    ],
+    [
+     198,
+     200,
+     "PWM Frequency 2400Hz",
+     ""
+    ],
+    [
+     201,
+     209,
+     "no function",
+     ""
+    ],
+    [
+     210,
+     214,
+     "Duration Percentage Mode On",
+     ""
+    ],
+    [
+     215,
+     219,
+     "Duration Percentage Mode Off",
+     ""
+    ],
+    [
+     220,
+     224,
+     "Dimmer Flash On",
+     ""
+    ],
+    [
+     225,
+     229,
+     "Dimmer Flash Off",
+     ""
+    ],
+    [
+     230,
+     234,
+     "FX/Plate Color Priority On",
+     ""
+    ],
+    [
+     235,
+     239,
+     "FX/Plate Color Priority Off",
+     ""
+    ],
+    [
+     240,
+     247,
+     "no function",
+     ""
+    ],
+    [
+     248,
+     255,
+     "Reset",
+     "reset"
+    ]
+   ]
+  },
+  {
+   "offset": 8,
+   "name": "Color Plate Intensity",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Dimmer",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Color Flash Duration",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "StrobeDuration 7ms to 650ms",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 10,
+   "name": "Color Flash Rate",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "StrobeSpeed 0.289Hz to 16.67Hz",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "Color FX Shutter",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "no function",
+     ""
+    ],
+    [
+     1,
+     1,
+     "Color Plate Offset 10\u00b0",
+     ""
+    ],
+    [
+     2,
+     2,
+     "Color Plate Offset 20\u00b0",
+     ""
+    ],
+    [
+     3,
+     3,
+     "Color Plate Offset 30\u00b0",
+     ""
+    ],
+    [
+     4,
+     4,
+     "Color Plate Offset 40\u00b0",
+     ""
+    ],
+    [
+     5,
+     5,
+     "Color Plate Offset 50\u00b0",
+     ""
+    ],
+    [
+     6,
+     6,
+     "Color Plate Offset 60\u00b0",
+     ""
+    ],
+    [
+     7,
+     7,
+     "Color Plate Offset 70\u00b0",
+     ""
+    ],
+    [
+     8,
+     8,
+     "Color Plate Offset 80\u00b0",
+     ""
+    ],
+    [
+     9,
+     9,
+     "Color Plate Offset 90\u00b0",
+     ""
+    ],
+    [
+     10,
+     10,
+     "Color Plate Offset 100\u00b0",
+     ""
+    ],
+    [
+     11,
+     11,
+     "Color Plate Offset 110\u00b0",
+     ""
+    ],
+    [
+     12,
+     12,
+     "Color Plate Offset 120\u00b0",
+     ""
+    ],
+    [
+     13,
+     13,
+     "Color Plate Offset 130\u00b0",
+     ""
+    ],
+    [
+     14,
+     14,
+     "Color Plate Offset 140\u00b0",
+     ""
+    ],
+    [
+     15,
+     15,
+     "Color Plate Offset 150\u00b0",
+     ""
+    ],
+    [
+     16,
+     16,
+     "Color Plate Offset 160\u00b0",
+     ""
+    ],
+    [
+     17,
+     17,
+     "Color Plate Offset 170\u00b0",
+     ""
+    ],
+    [
+     18,
+     18,
+     "Color Plate Offset 180\u00b0",
+     ""
+    ],
+    [
+     19,
+     19,
+     "Color Plate Offset 190\u00b0",
+     ""
+    ],
+    [
+     20,
+     20,
+     "Color Plate Offset 200\u00b0",
+     ""
+    ],
+    [
+     21,
+     21,
+     "Color Plate Offset 210\u00b0",
+     ""
+    ],
+    [
+     22,
+     22,
+     "Color Plate Offset 220\u00b0",
+     ""
+    ],
+    [
+     23,
+     23,
+     "Color Plate Offset 230\u00b0",
+     ""
+    ],
+    [
+     24,
+     24,
+     "Color Plate Offset 240\u00b0",
+     ""
+    ],
+    [
+     25,
+     25,
+     "Color Plate Offset 250\u00b0",
+     ""
+    ],
+    [
+     26,
+     26,
+     "Color Plate Offset 260\u00b0",
+     ""
+    ],
+    [
+     27,
+     27,
+     "Color Plate Offset 270\u00b0",
+     ""
+    ],
+    [
+     28,
+     28,
+     "Color Plate Offset 280\u00b0",
+     ""
+    ],
+    [
+     29,
+     29,
+     "Color Plate Offset 290\u00b0",
+     ""
+    ],
+    [
+     30,
+     30,
+     "Color Plate Offset 300\u00b0",
+     ""
+    ],
+    [
+     31,
+     31,
+     "Color Plate Offset 310\u00b0",
+     ""
+    ],
+    [
+     32,
+     32,
+     "Color Plate Offset 320\u00b0",
+     ""
+    ],
+    [
+     33,
+     33,
+     "Color Plate Offset 330\u00b0",
+     ""
+    ],
+    [
+     34,
+     34,
+     "Color Plate Offset 340\u00b0",
+     ""
+    ],
+    [
+     35,
+     35,
+     "Color Plate Offset 350\u00b0",
+     ""
+    ],
+    [
+     36,
+     36,
+     "Color Plate Offset 360\u00b0",
+     ""
+    ],
+    [
+     37,
+     40,
+     "RampUp",
+     "strobe"
+    ],
+    [
+     41,
+     44,
+     "RampUp random",
+     "strobe"
+    ],
+    [
+     45,
+     48,
+     "RampDown",
+     "strobe"
+    ],
+    [
+     49,
+     52,
+     "RampDown random",
+     "strobe"
+    ],
+    [
+     53,
+     56,
+     "RampUpDown",
+     "strobe"
+    ],
+    [
+     57,
+     60,
+     "RampUpDown random",
+     "strobe"
+    ],
+    [
+     61,
+     64,
+     "Strobe Random white beam",
+     "strobe"
+    ],
+    [
+     65,
+     68,
+     "Strobe Random single pixel of the white beam",
+     "strobe"
+    ],
+    [
+     69,
+     72,
+     "Lightning",
+     "strobe"
+    ],
+    [
+     73,
+     76,
+     "Spikes flash over low light",
+     "strobe"
+    ],
+    [
+     77,
+     179,
+     "no function",
+     ""
+    ],
+    [
+     180,
+     191,
+     "Strobe Double flash",
+     "strobe"
+    ],
+    [
+     192,
+     203,
+     "Strobe Double flash, random",
+     "strobe"
+    ],
+    [
+     204,
+     215,
+     "Strobe Trriple flash",
+     "strobe"
+    ],
+    [
+     216,
+     227,
+     "Strobe Trriple flash, random",
+     "strobe"
+    ],
+    [
+     228,
+     239,
+     "Strobe Quad flash",
+     "strobe"
+    ],
+    [
+     240,
+     251,
+     "Strobe Quad flash, random",
+     "strobe"
+    ],
+    [
+     252,
+     255,
+     "No effect",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 12,
+   "name": "Plate Red Intensity",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Red",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 13,
+   "name": "Plate Green Intensity",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Green",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Plate Blue Intensity",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Blue",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 15,
+   "name": "FX Crossfade",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Generic",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 16,
+   "name": "Pattern Color Movement",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Generic",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 17,
+   "name": "Pattern Select Color",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Generic",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 18,
+   "name": "Pattern Beam Movement",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Generic",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 19,
+   "name": "Pattern Select Beam",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Generic",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 20,
+   "name": "Color Set 2 Master Intensity",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Dimmer",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 21,
+   "name": "Color Set 2 Red Intensity",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Red",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 22,
+   "name": "Color Set 2 Green Intensity",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Green",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 23,
+   "name": "Color Set 2 Blue Intensity",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Blue",
+     ""
+    ]
+   ]
+  }
+ ],
+ "source": "Open Fixture Library (jdc1.json, mode 'Normal 23-channel')",
+ "notes": "",
+ "onyx_model": "GLP JDC1 (219/Normal)",
+ "macros_from": "",
+ "match": [
+  "jdc1"
+ ],
+ "macros": {}
+}

@@ -1,0 +1,3 @@
+﻿manufacturer_id,model_id,manufacturer,model,personality,footprint,description,ship_default,notes
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,1,55,55CH,Y,learned 2026-12-09 from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,2,14,14CH,,learned 2026-12-09 from 3806:06A08E2E fw 0x07E60011

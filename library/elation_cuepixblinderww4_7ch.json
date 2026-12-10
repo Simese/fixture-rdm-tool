@@ -1,0 +1,167 @@
+{
+ "manufacturer": "Elation",
+ "model": "Cuepix Blinder WW4",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 5,
+ "mode": "7CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "COB 1",
+   "role": "dimmer",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "COB 2",
+   "role": "dimmer",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "COB 3",
+   "role": "dimmer",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "COB 4",
+   "role": "dimmer",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Master dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 255,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "Flash / strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 32,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "COBs off",
+     ""
+    ],
+    [
+     32,
+     63,
+     "COBs on",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Flash strobe slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "COBs on",
+     "open"
+    ],
+    [
+     128,
+     159,
+     "Pulse strobe slow to fast",
+     "strobe"
+    ],
+    [
+     160,
+     191,
+     "COBs on",
+     "open"
+    ],
+    [
+     192,
+     223,
+     "Random strobe slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     255,
+     "COBs on",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "Dimming curve",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     20,
+     "Standard",
+     ""
+    ],
+    [
+     21,
+     40,
+     "Stage",
+     ""
+    ],
+    [
+     41,
+     60,
+     "TV",
+     ""
+    ],
+    [
+     61,
+     80,
+     "Architectural",
+     ""
+    ],
+    [
+     81,
+     100,
+     "Theatre",
+     ""
+    ],
+    [
+     101,
+     255,
+     "Fixture setting",
+     ""
+    ]
+   ]
+  }
+ ],
+ "source": "Elation Cuepix Blinder WW4 user manual v1.21",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "Elation Cuepix Blinder WW4 (331/Main)",
+ "match": [
+  "ww4",
+  "Cuepix Blinder WW4"
+ ]
+}

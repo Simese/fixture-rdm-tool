@@ -1,0 +1,614 @@
+{
+ "manufacturer": "ACME",
+ "model": "Pixel Line IP",
+ "manufacturer_id": "0x3806",
+ "model_id": "0x0000",
+ "personality": 3,
+ "mode": "21CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Red",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Green",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Blue",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "White",
+   "role": "white",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Dimmer (RGB)",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "Off",
+     ""
+    ],
+    [
+     6,
+     255,
+     "Dimmer 0-100%",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Dimmer fine (RGB)",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 5,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Strobe duration (RGB)",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Strobe rate (RGB)",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     6,
+     "Blackout",
+     ""
+    ],
+    [
+     7,
+     255,
+     "Strobe slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Strobe (RGB)",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "No strobe",
+     "open"
+    ],
+    [
+     6,
+     50,
+     "Ramp up",
+     "strobe"
+    ],
+    [
+     51,
+     100,
+     "Ramp down",
+     "strobe"
+    ],
+    [
+     101,
+     150,
+     "Ramp up-down",
+     "strobe"
+    ],
+    [
+     151,
+     200,
+     "Lightning",
+     "strobe"
+    ],
+    [
+     201,
+     255,
+     "Random",
+     "strobe"
+    ]
+   ]
+  },
+  {
+   "offset": 10,
+   "name": "Macro (RGB)",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     23,
+     "Null",
+     ""
+    ],
+    [
+     24,
+     31,
+     "Macro 1",
+     ""
+    ],
+    [
+     32,
+     39,
+     "Macro 2",
+     ""
+    ],
+    [
+     40,
+     47,
+     "Macro 3",
+     ""
+    ],
+    [
+     48,
+     55,
+     "Macro 4",
+     ""
+    ],
+    [
+     56,
+     63,
+     "Macro 5",
+     ""
+    ],
+    [
+     64,
+     71,
+     "Macro 6",
+     ""
+    ],
+    [
+     72,
+     79,
+     "Macro 7",
+     ""
+    ],
+    [
+     80,
+     87,
+     "Macro 8",
+     ""
+    ],
+    [
+     88,
+     95,
+     "Macro 9",
+     ""
+    ],
+    [
+     96,
+     103,
+     "Macro 10",
+     ""
+    ],
+    [
+     104,
+     111,
+     "Macro 11",
+     ""
+    ],
+    [
+     112,
+     119,
+     "Macro 12",
+     ""
+    ],
+    [
+     120,
+     127,
+     "Macro 13",
+     ""
+    ],
+    [
+     128,
+     135,
+     "Macro 14",
+     ""
+    ],
+    [
+     136,
+     143,
+     "Macro 15",
+     ""
+    ],
+    [
+     144,
+     151,
+     "Macro 16",
+     ""
+    ],
+    [
+     152,
+     159,
+     "Macro 17",
+     ""
+    ],
+    [
+     160,
+     167,
+     "Macro 18",
+     ""
+    ],
+    [
+     168,
+     175,
+     "Macro 19",
+     ""
+    ],
+    [
+     176,
+     183,
+     "Macro 20",
+     ""
+    ],
+    [
+     184,
+     191,
+     "Macro 21",
+     ""
+    ],
+    [
+     192,
+     199,
+     "Macro 22",
+     ""
+    ],
+    [
+     200,
+     207,
+     "Macro 23",
+     ""
+    ],
+    [
+     208,
+     215,
+     "Macro 24",
+     ""
+    ],
+    [
+     216,
+     223,
+     "Macro 25",
+     ""
+    ],
+    [
+     224,
+     231,
+     "Macro 26",
+     ""
+    ],
+    [
+     232,
+     239,
+     "Macro 27",
+     ""
+    ],
+    [
+     240,
+     247,
+     "Macro 28",
+     ""
+    ],
+    [
+     248,
+     255,
+     "Macro 29",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "Macro speed (RGB)",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Normal, slow to fast",
+     ""
+    ],
+    [
+     128,
+     255,
+     "Inverted, slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 12,
+   "name": "Fade (RGB)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Dimmer (W)",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "Off",
+     ""
+    ],
+    [
+     6,
+     255,
+     "Dimmer 0-100%",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Dimmer fine (W)",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 13,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Strobe duration (W)",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Strobe rate (W)",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     6,
+     "Blackout",
+     ""
+    ],
+    [
+     7,
+     255,
+     "Strobe slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 17,
+   "name": "Strobe (W)",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "No strobe",
+     "open"
+    ],
+    [
+     6,
+     50,
+     "Ramp up",
+     "strobe"
+    ],
+    [
+     51,
+     100,
+     "Ramp down",
+     "strobe"
+    ],
+    [
+     101,
+     150,
+     "Ramp up-down",
+     "strobe"
+    ],
+    [
+     151,
+     200,
+     "Lightning",
+     "strobe"
+    ],
+    [
+     201,
+     255,
+     "Random",
+     "strobe"
+    ]
+   ]
+  },
+  {
+   "offset": 18,
+   "name": "Macro (W)",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     90,
+     "Null",
+     ""
+    ],
+    [
+     91,
+     105,
+     "Macro 1",
+     ""
+    ],
+    [
+     106,
+     120,
+     "Macro 2",
+     ""
+    ],
+    [
+     121,
+     135,
+     "Macro 3",
+     ""
+    ],
+    [
+     136,
+     150,
+     "Macro 4",
+     ""
+    ],
+    [
+     151,
+     165,
+     "Macro 5",
+     ""
+    ],
+    [
+     166,
+     180,
+     "Macro 6",
+     ""
+    ],
+    [
+     181,
+     195,
+     "Macro 7",
+     ""
+    ],
+    [
+     196,
+     210,
+     "Macro 8",
+     ""
+    ],
+    [
+     211,
+     225,
+     "Macro 9",
+     ""
+    ],
+    [
+     226,
+     240,
+     "Macro 10",
+     ""
+    ],
+    [
+     241,
+     255,
+     "Macro 11",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 19,
+   "name": "Macro speed (W)",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Normal, slow to fast",
+     ""
+    ],
+    [
+     128,
+     255,
+     "Inverted, slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 20,
+   "name": "Fade (W)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "ACME Pixel Line IP manual rev N (firmware V2.6+)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "ACME BlinderLine10-IP (247/Mode2)",
+ "match": [
+  "Pixel Line",
+  "PixelLine",
+  "PXL"
+ ]
+}

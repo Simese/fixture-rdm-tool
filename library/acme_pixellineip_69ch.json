@@ -1,0 +1,715 @@
+{
+ "manufacturer": "ACME",
+ "model": "Pixel Line IP",
+ "manufacturer_id": "0x3806",
+ "model_id": "0x0000",
+ "personality": 15,
+ "mode": "69CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "Off",
+     ""
+    ],
+    [
+     6,
+     255,
+     "Dimmer 0-100%",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 2,
+   "name": "Dimmer fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 1,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Strobe (RGB)",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     7,
+     "No strobe",
+     "open"
+    ],
+    [
+     8,
+     127,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     128,
+     130,
+     "No strobe",
+     "open"
+    ],
+    [
+     131,
+     250,
+     "Random strobe",
+     "strobe"
+    ],
+    [
+     251,
+     255,
+     "No strobe",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Strobe (W)",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     7,
+     "No strobe",
+     "open"
+    ],
+    [
+     8,
+     127,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     128,
+     130,
+     "No strobe",
+     "open"
+    ],
+    [
+     131,
+     250,
+     "Random strobe",
+     "strobe"
+    ],
+    [
+     251,
+     255,
+     "No strobe",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "Red 1",
+   "role": "red",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Green 1",
+   "role": "green",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Blue 1",
+   "role": "blue",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "Red 2",
+   "role": "red",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Green 2",
+   "role": "green",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "Blue 2",
+   "role": "blue",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Red 3",
+   "role": "red",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Green 3",
+   "role": "green",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "Blue 3",
+   "role": "blue",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Red 4",
+   "role": "red",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Green 4",
+   "role": "green",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Blue 4",
+   "role": "blue",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Red 5",
+   "role": "red",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 19,
+   "name": "Green 5",
+   "role": "green",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 20,
+   "name": "Blue 5",
+   "role": "blue",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "Red 6",
+   "role": "red",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 22,
+   "name": "Green 6",
+   "role": "green",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 23,
+   "name": "Blue 6",
+   "role": "blue",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 24,
+   "name": "Red 7",
+   "role": "red",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 25,
+   "name": "Green 7",
+   "role": "green",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 26,
+   "name": "Blue 7",
+   "role": "blue",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 27,
+   "name": "Red 8",
+   "role": "red",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 28,
+   "name": "Green 8",
+   "role": "green",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 29,
+   "name": "Blue 8",
+   "role": "blue",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 30,
+   "name": "Red 9",
+   "role": "red",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 31,
+   "name": "Green 9",
+   "role": "green",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 32,
+   "name": "Blue 9",
+   "role": "blue",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 33,
+   "name": "Red 10",
+   "role": "red",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 34,
+   "name": "Green 10",
+   "role": "green",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 35,
+   "name": "Blue 10",
+   "role": "blue",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 36,
+   "name": "Red 11",
+   "role": "red",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 37,
+   "name": "Green 11",
+   "role": "green",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 38,
+   "name": "Blue 11",
+   "role": "blue",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 39,
+   "name": "Red 12",
+   "role": "red",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 40,
+   "name": "Green 12",
+   "role": "green",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 41,
+   "name": "Blue 12",
+   "role": "blue",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 42,
+   "name": "Red 13",
+   "role": "red",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 43,
+   "name": "Green 13",
+   "role": "green",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 44,
+   "name": "Blue 13",
+   "role": "blue",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 45,
+   "name": "Red 14",
+   "role": "red",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 46,
+   "name": "Green 14",
+   "role": "green",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 47,
+   "name": "Blue 14",
+   "role": "blue",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 48,
+   "name": "Red 15",
+   "role": "red",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 49,
+   "name": "Green 15",
+   "role": "green",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 50,
+   "name": "Blue 15",
+   "role": "blue",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 51,
+   "name": "Red 16",
+   "role": "red",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 52,
+   "name": "Green 16",
+   "role": "green",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 53,
+   "name": "Blue 16",
+   "role": "blue",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 54,
+   "name": "White 1",
+   "role": "white",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 55,
+   "name": "White 2",
+   "role": "white",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 56,
+   "name": "White 3",
+   "role": "white",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 57,
+   "name": "White 4",
+   "role": "white",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 58,
+   "name": "White 5",
+   "role": "white",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 59,
+   "name": "White 6",
+   "role": "white",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 60,
+   "name": "White 7",
+   "role": "white",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 61,
+   "name": "White 8",
+   "role": "white",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 62,
+   "name": "White 9",
+   "role": "white",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 63,
+   "name": "White 10",
+   "role": "white",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 64,
+   "name": "White 11",
+   "role": "white",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 65,
+   "name": "White 12",
+   "role": "white",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 66,
+   "name": "White 13",
+   "role": "white",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 67,
+   "name": "White 14",
+   "role": "white",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 68,
+   "name": "White 15",
+   "role": "white",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 69,
+   "name": "White 16",
+   "role": "white",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "ACME Pixel Line IP manual rev N (firmware V2.6+)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "ACME BlinderLine10-IP (247/Mode2)",
+ "match": [
+  "Pixel Line",
+  "PixelLine",
+  "PXL"
+ ]
+}

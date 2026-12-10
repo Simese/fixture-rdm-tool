@@ -1,0 +1,205 @@
+# Fixture RDM reset tool
+
+Puts the fixtures on the test truss back to their **ship-default DMX mode** and **DMX address 1**
+over RDM, through an Art-Net node (an Obsidian NETRON EN6 IP here). Then you can patch them in ONYX and test.
+It also has a **DMX test** tab with faders and the ONYX test show's macros, so you can check a fixture
+without opening ONYX.
+
+Windows only. Plain Python 3: nothing else to install.
+
+## Install
+
+1. **Install Python 3** from https://www.python.org/downloads/. In the installer, tick
+   **"Add python.exe to PATH"**. (Without it, the launchers fall back to the Python that ships with FreeCAD.)
+2. **Get the app**, either way:
+   - **Download:** on the [Releases page](https://github.com/Simese/fixture-rdm-tool/releases/latest), click
+     **Source code (zip)** and unzip it to a folder you can write to, e.g. `C:\RDM Tool`
+     (not `C:\Program Files`: the app saves your standards and updates itself in its own folder).
+   - **Git:** `git clone https://github.com/Simese/fixture-rdm-tool.git "C:\RDM Tool"`
+3. **Start it:** double-click **`RDM Tool.bat`**. For a desktop icon, right-click `RDM Tool.bat` >
+   **Send to** > **Desktop (create shortcut)**.
+4. **Check it works without hardware (optional):** double-click `run_tests.bat`. It drives a simulated node;
+   every test should say `ok`.
+
+Then do the network setup below once per PC.
+
+## Updates
+
+The app checks for a newer version each time it starts (a quick request to GitHub; nothing happens if the
+PC is offline). If there is one, the button at the top right turns orange: **Update to vX.Y.Z**.
+Click it, read what changed, and click **Yes**. The app downloads the new version, installs it and restarts.
+With no update waiting, the same button reads **Check for updates**.
+
+An update never overwrites this PC's own data:
+- `personalities.csv` and `settings.csv` (your standards),
+- `_config.bat` (your network settings),
+- `profiles\` (your edited fixture profiles).
+
+The files it replaces are copied to `backup\<old version>-<date>\` first, so you can put one back by hand.
+If you installed with `git clone`, the update runs `git pull` instead.
+
+The version you have is shown next to the button and in the window title.
+
+### Publishing an update (for whoever maintains the app)
+
+Needs [git](https://git-scm.com/download/win) and the [GitHub CLI](https://cli.github.com/)
+(sign in once with `gh auth login`). Make your changes in a git clone, then run:
+
+```
+release.bat 1.1.0 "Faster scan; new fixture: Robe Spiider"
+```
+
+It runs the tests (and stops if any fail), sets the version in `version.py`, commits, tags `v1.1.0`,
+pushes and creates the GitHub release with your notes. Every copy of the app offers the update the next
+time it starts. Version numbers must go up: `1.0.0` < `1.0.1` < `1.1.0` < `2.0.0`.
+
+The repository the app checks is set in `version.py` (`REPO = "owner/name"`). Updates only work while the
+repository is public: a private one answers "No releases found" to the app.
+
+## Network setup (once per PC)
+
+1. **Close ONYX.** ONYX and this tool both use UDP port 6454, so they can't run at the same time.
+2. **Network:** the PC's Ethernet port that goes to the EN6 IP needs an address on the node's network
+   (the EN6 IP is at `2.144.182.10`). Either:
+   - **DHCP (easiest):** turn on the EN6 IP's DHCP *server* and leave the PC's adapter on "Obtain an IP
+     address automatically". Check with `ipconfig` that the adapter gets a `2.x.x.x` address
+     (`169.254.x.x` means it got nothing). Leave `_config.bat` as it is. Only do this when the node is on
+     its own network, not plugged into the office LAN, so it doesn't hand out addresses there.
+   - **Fixed IP:** set the adapter to e.g. `2.0.0.10`, mask `255.0.0.0`, then in `_config.bat` set
+     `set "RDM_OPTS=--bind 2.0.0.10"`.
+
+   If the PC has no address on the node's network, `list` prints a warning under the node.
+3. **RDM must be on** for each EN6 output (in the node's web page or settings). The tool prints a warning
+   for any output where it's off.
+
+## Desktop app
+
+Double-click **`RDM Tool.bat`**.
+
+- **Scan**: lists every fixture and whether it's at your standard (changes nothing).
+- **Learn new models**: for each model not in the tables yet, factory-resets one fixture (after you
+  confirm), then records its modes and every adjustable RDM setting with its factory value.
+- **Preview reset**: shows what Reset would change.
+- **Reset to standard**: for each fixture that's off-standard: factory reset (if the model allows it),
+  then the ship-default mode, address 1, and each setting's standard value. Every change is read back.
+- **Standards tab**: pick a model, choose its ship-default mode, and for each setting choose
+  **Apply on reset** and the **standard value** (it starts out equal to the factory value; values you
+  changed are shown in blue). Click **Save changes**.
+
+The standards live in `personalities.csv` (modes) and `settings.csv` (settings), next to the app.
+
+## Command line (double-click)
+
+| File | What it does |
+|---|---|
+| `list.bat` | Shows every fixture: where it is, its mode, its address, and whether it needs a reset. Changes nothing. |
+| `reset_dry_run.bat` | Shows exactly what `reset` would change. Changes nothing. |
+| `reset.bat` | Shows the plan, asks you to type `YES`, then sets each fixture to its default mode and address 1, and checks the result. |
+| `learn.bat` | Adds fixture models it doesn't know yet to `personalities.csv`. |
+
+A fixture is only touched if its model is in `personalities.csv` with exactly one `ship_default=Y`.
+Everything else is listed as SKIP. The mode is changed first and the address second, because some
+fixtures move their address when the mode changes.
+
+## Adding a new fixture model
+
+1. Put **one** fixture of that model in its ship-default mode (factory reset from its menu, or check the manual).
+2. Run `learn.bat`. It reads every mode the fixture has and writes them to `personalities.csv`,
+   marking the mode the fixture is in **now** as `ship_default=Y`.
+3. Open `personalities.csv` (Excel is fine) and check the `Y` is on the right mode. Move it if not.
+   Only one `Y` per model.
+
+`learn` never changes models that are already in the file.
+
+### personalities.csv columns
+
+| Column | Meaning |
+|---|---|
+| `manufacturer_id`, `model_id` | RDM IDs, in hex (`0x5253`). These identify the model, not the names. |
+| `manufacturer`, `model` | Names reported by the fixture (for reading only). |
+| `personality` | Mode number on the fixture (1 = first). |
+| `footprint` | DMX channels in that mode. |
+| `description` | Mode name reported by the fixture. |
+| `ship_default` | `Y` on the one mode to reset to. |
+| `notes` | Anything you like. `learn` records the date, the fixture's UID and its firmware. |
+
+If a firmware update renumbers the modes, `reset` finds the default mode by its **name** and uses the
+new number (it prints a note). If the name is gone too, that fixture is reported as FAILED and left alone.
+
+## Command line
+
+```
+python rdm_reset.py list  [--bind IP] [--node IP] [-v]
+python rdm_reset.py learn [--dry-run]
+python rdm_reset.py reset [--dry-run] [--yes]
+```
+
+- `--bind IP` this PC's IP on the lighting network.
+- `--node IP` talk to one node instead of broadcasting (repeatable).
+- `--no-flush` use the node's existing fixture list instead of running a fresh RDM discovery (faster).
+- `--discovery-wait SEC` how long to let the node run RDM discovery (default 6 s). Raise it if fixtures are missed.
+- `-v` print every Art-Net packet (useful when something doesn't answer).
+
+Exit code: 0 = OK, 1 = at least one fixture failed, 2 = setup problem (network, CSV, port busy).
+
+## Troubleshooting
+
+- **Scan is quick after the first time**: the app remembers the node it found and asks it directly. If that node
+  doesn't answer, or you change "This PC's IP", it searches the network again.
+- **"UDP port 6454 is already in use"**: ONYX (or another Art-Net program) is still running.
+- **"No Art-Net node answered"**: check the cable and the PC's IP, then use `--bind`.
+- **Node found, 0 fixtures**: usually the PC has no 2.x.x.x address (see step 2), RDM is off on that
+  output, or the fixtures' DMX cable/termination is bad. Try `--discovery-wait 15`.
+- **A fixture is "no response"**: it answered discovery but not commands. Check DMX termination and run with `-v`.
+- **Still wrong after reset**: some fixtures need a power cycle after a mode change. Run `list` again.
+
+## Tests
+
+`run_tests.bat` runs the automated tests against a simulated node (no hardware needed).
+
+## DMX test tab
+
+After a reset, test the fixture from the **DMX test** tab, with ONYX closed.
+
+- **Fixture / Address / Send to**: Scan fills these in from the fixture on the truss: its profile (matched by its RDM name), its address (1 after a reset), and the node and universe it sits on.
+- **Start output**: sends Art-Net DMX 40 times a second. **Stop output** sends a blackout, so the node doesn't hold the last look.
+- **Channel sections**: the buttons above the faders (Intensity, Colour, Position, Beam, Effects, Control, each with its fader count) choose which faders are shown. Light up several at once, or click **All**. The choice is kept when you switch fixtures.
+- **Faders**: one vertical fader per channel. As many as fit go across the window; the rest wrap onto more rows. They grow with Windows display scaling and fill the window's height. The window opens maximised.
+  - The fader shows what each value range does, with labels beside it. Short ranges get a minimum height, so each setting on channels like Special function can be clicked on its own.
+  - Hover to read a range. The ▾ menu under a fader jumps to any range.
+  - **Move all cells together** (on by default for fixtures with cells): one fader per colour drives that colour in every cell. Untick it for a fader per cell.
+  - Double-click a channel's name to edit its name, function, cell, home value and ranges.
+- **Test macros**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Use **Go**, **Back**, **Release** and **Release all** to step and stop them. Each button shows where its cues come from:
+  - ★ the show's own cues for this fixture: exact DMX values, ONYX tracking, follow times and releases. FX are drawn as sine waves, so the rainbow and dimmer waves play at roughly ONYX's speed.
+  - ◇ another show fixture's cues, carried across by channel function (**Copy show macros from**). Dimmer, colour, pan/tilt, zoom, focus, frost and iris are copied; shutter values go open to open and strobe to strobe. Wheel, gobo and control values differ on every fixture and are never copied.
+  - Greyed out: there are no cues for this fixture. Hover to see why.
+
+### Fixture library
+
+`library/` ships with the app and is read-only. It holds the truss fixtures, with every mode their manuals list:
+
+| Fixture | Modes | Channel chart from |
+|---|---|---|
+| ACME Blinder Line 10 IP | 55CH | the manual (rev H): every range labelled |
+| ACME Pixel Line IP | all 15 (7CH to 125CH) | the manual (rev N). Not in the show: the Blinder Line's macros are carried across (◇) |
+| Robe iForte | Mode 1 (54 ch, in the show), Mode 2 (56 ch) | the user manual's DMX protocol v1.4 |
+| Robe iForte LTX | Mode 1 (54 ch) | the user manual's DMX protocol v1.7. Not in the show, and laid out differently from the iForte on channels 23-31, so the iForte's macros are carried across by function (◇) |
+| Elation Rayzor Blade L | Standard 28CH (in the show), Pixel 76CH, Pixel Plus 140CH, Extended 188CH | the user manual |
+| Ayrton MagicPanel FX | Standard 22CH (in the show), Basic 19CH, Extended 118CH | `MagicPanel-FX_Manual.pdf`, a generic manual that names no maker; its Standard mode matches the show channel for channel |
+| Elation Cuepix Blinder WW4 | 1, 2, 4, 5, 7 and 9CH (the show uses 9CH) | the user manual v1.21 |
+| Martin MAC Axiom Hybrid | Standard, 23 ch | Open Fixture Library (no manual yet) |
+| Elation ZW19 | 14 ch | Open Fixture Library (no manual yet) |
+| GLP JDC1 | Normal, 23 ch | Open Fixture Library (no manual yet) |
+| Robe MegaPointe, Martin MAC Quantum Wash | as in the show | the ONYX show: only the channels the show uses are named (no DMX chart yet) |
+
+Modes other than the one in the show get the show's macros carried across by channel function (◇). A scan picks the mode the fixture is set to.
+
+**Default modes only** (ticked at start) lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH). A fixture a scan finds is listed in whatever mode it is set to. Untick it to pick any mode.
+
+To fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Your changes are saved as **your copy** in `profiles/`, and the library file stays as it was. **Revert to library** deletes your copy.
+
+To add a fixture that isn't in the library:
+- **Add from Open Fixture Library...**: paste the fixture's page address (e.g. `https://open-fixture-library.org/robe/robin-t1-profile`) or type `robe/robin-t1-profile`.
+- **Add fixture from a file...**: an OFL JSON download, or a profile saved by this app.
+
+Either way, pick the mode and the words of its RDM name that identify it. Then pick a similar show fixture to carry its macros across.

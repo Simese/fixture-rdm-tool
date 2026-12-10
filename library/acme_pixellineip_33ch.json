@@ -1,0 +1,316 @@
+{
+ "manufacturer": "ACME",
+ "model": "Pixel Line IP",
+ "manufacturer_id": "0x3806",
+ "model_id": "0x0000",
+ "personality": 7,
+ "mode": "33CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Red 1",
+   "role": "red",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Green 1",
+   "role": "green",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Blue 1",
+   "role": "blue",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Red 2",
+   "role": "red",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Green 2",
+   "role": "green",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "Blue 2",
+   "role": "blue",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Red 3",
+   "role": "red",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Green 3",
+   "role": "green",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "Blue 3",
+   "role": "blue",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Red 4",
+   "role": "red",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "Green 4",
+   "role": "green",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Blue 4",
+   "role": "blue",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Red 5",
+   "role": "red",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "Green 5",
+   "role": "green",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Blue 5",
+   "role": "blue",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Red 6",
+   "role": "red",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Green 6",
+   "role": "green",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Blue 6",
+   "role": "blue",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 19,
+   "name": "Red 7",
+   "role": "red",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 20,
+   "name": "Green 7",
+   "role": "green",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "Blue 7",
+   "role": "blue",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 22,
+   "name": "Red 8",
+   "role": "red",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 23,
+   "name": "Green 8",
+   "role": "green",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 24,
+   "name": "Blue 8",
+   "role": "blue",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 25,
+   "name": "White 1",
+   "role": "white",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 26,
+   "name": "White 2",
+   "role": "white",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 27,
+   "name": "White 3",
+   "role": "white",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 28,
+   "name": "White 4",
+   "role": "white",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 29,
+   "name": "White 5",
+   "role": "white",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 30,
+   "name": "White 6",
+   "role": "white",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 31,
+   "name": "White 7",
+   "role": "white",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 32,
+   "name": "White 8",
+   "role": "white",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 33,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "ACME Pixel Line IP manual rev N (firmware V2.6+)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "ACME BlinderLine10-IP (247/Mode2)",
+ "match": [
+  "Pixel Line",
+  "PixelLine",
+  "PXL"
+ ]
+}

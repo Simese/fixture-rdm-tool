@@ -1,0 +1,1239 @@
+{
+ "manufacturer": "Martin",
+ "model": "MAC Axiom Hybrid",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 0,
+ "mode": "Standard",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 30,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     19,
+     "Closed",
+     "closed"
+    ],
+    [
+     20,
+     49,
+     "Open",
+     "open"
+    ],
+    [
+     50,
+     180,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     181,
+     190,
+     "RampUp slow to fast",
+     "strobe"
+    ],
+    [
+     191,
+     200,
+     "RampDown slow to fast",
+     "strobe"
+    ],
+    [
+     201,
+     210,
+     "Open",
+     "open"
+    ],
+    [
+     211,
+     255,
+     "Strobe slow to fast random",
+     "strobe"
+    ]
+   ]
+  },
+  {
+   "offset": 2,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Dimmer",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 3,
+   "name": "Cyan",
+   "role": "cyan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Cyan",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Magenta",
+   "role": "magenta",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Magenta",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Yellow",
+   "role": "yellow",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Yellow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "CTO",
+   "role": "cto",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "ColorTemperature default to warm",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "Color Wheel",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Open",
+     "slot"
+    ],
+    [
+     1,
+     8,
+     "Open / Blue",
+     "slot"
+    ],
+    [
+     9,
+     9,
+     "Blue",
+     "slot"
+    ],
+    [
+     10,
+     17,
+     "Blue / Light green",
+     "slot"
+    ],
+    [
+     18,
+     18,
+     "Light green",
+     "slot"
+    ],
+    [
+     19,
+     26,
+     "Light green / Half CTB",
+     "slot"
+    ],
+    [
+     27,
+     27,
+     "Half CTB",
+     "slot"
+    ],
+    [
+     28,
+     35,
+     "Half CTB / Orange",
+     "slot"
+    ],
+    [
+     36,
+     36,
+     "Orange",
+     "slot"
+    ],
+    [
+     37,
+     44,
+     "Orange / Magenta",
+     "slot"
+    ],
+    [
+     45,
+     45,
+     "Magenta",
+     "slot"
+    ],
+    [
+     46,
+     53,
+     "Magenta / Full CTB",
+     "slot"
+    ],
+    [
+     54,
+     54,
+     "Full CTB",
+     "slot"
+    ],
+    [
+     55,
+     62,
+     "Full CTB / Yellow 2",
+     "slot"
+    ],
+    [
+     63,
+     63,
+     "Yellow 2",
+     "slot"
+    ],
+    [
+     64,
+     71,
+     "Yellow 2 / Light blue",
+     "slot"
+    ],
+    [
+     72,
+     72,
+     "Light blue",
+     "slot"
+    ],
+    [
+     73,
+     80,
+     "Light blue / Light red",
+     "slot"
+    ],
+    [
+     81,
+     81,
+     "Light red",
+     "slot"
+    ],
+    [
+     82,
+     89,
+     "Light red / Lavender",
+     "slot"
+    ],
+    [
+     90,
+     90,
+     "Lavender",
+     "slot"
+    ],
+    [
+     91,
+     98,
+     "Lavender / Dark green",
+     "slot"
+    ],
+    [
+     99,
+     99,
+     "Dark green",
+     "slot"
+    ],
+    [
+     100,
+     107,
+     "Dark green / Purple",
+     "slot"
+    ],
+    [
+     108,
+     108,
+     "Purple",
+     "slot"
+    ],
+    [
+     109,
+     116,
+     "Purple / Pink",
+     "slot"
+    ],
+    [
+     117,
+     117,
+     "Pink",
+     "slot"
+    ],
+    [
+     118,
+     125,
+     "Pink / Yellow 1",
+     "slot"
+    ],
+    [
+     126,
+     126,
+     "Yellow 1",
+     "slot"
+    ],
+    [
+     127,
+     134,
+     "Yellow 1 / Blue 101",
+     "slot"
+    ],
+    [
+     135,
+     135,
+     "Blue 101",
+     "slot"
+    ],
+    [
+     136,
+     143,
+     "Blue 101 / Red",
+     "slot"
+    ],
+    [
+     144,
+     144,
+     "Red",
+     "slot"
+    ],
+    [
+     145,
+     152,
+     "Open",
+     "slot"
+    ],
+    [
+     153,
+     162,
+     "Open",
+     "slot"
+    ],
+    [
+     163,
+     163,
+     "Blue",
+     "slot"
+    ],
+    [
+     164,
+     164,
+     "Light green",
+     "slot"
+    ],
+    [
+     165,
+     165,
+     "Half CTB",
+     "slot"
+    ],
+    [
+     166,
+     166,
+     "Orange",
+     "slot"
+    ],
+    [
+     167,
+     167,
+     "Magenta",
+     "slot"
+    ],
+    [
+     168,
+     168,
+     "Full CTB",
+     "slot"
+    ],
+    [
+     169,
+     169,
+     "Yellow 2",
+     "slot"
+    ],
+    [
+     170,
+     170,
+     "Light blue",
+     "slot"
+    ],
+    [
+     171,
+     171,
+     "Light red",
+     "slot"
+    ],
+    [
+     172,
+     172,
+     "Lavender",
+     "slot"
+    ],
+    [
+     173,
+     173,
+     "Dark green",
+     "slot"
+    ],
+    [
+     174,
+     174,
+     "Purple",
+     "slot"
+    ],
+    [
+     175,
+     175,
+     "Pink",
+     "slot"
+    ],
+    [
+     176,
+     176,
+     "Yellow 1",
+     "slot"
+    ],
+    [
+     177,
+     177,
+     "Blue 101",
+     "slot"
+    ],
+    [
+     178,
+     178,
+     "Red",
+     "slot"
+    ],
+    [
+     179,
+     192,
+     "Open",
+     "slot"
+    ],
+    [
+     193,
+     214,
+     "WheelRotation fast CW to slow CW",
+     "spin"
+    ],
+    [
+     215,
+     221,
+     "WheelRotation stop",
+     "spin"
+    ],
+    [
+     222,
+     243,
+     "WheelRotation slow CCW to fast CCW",
+     "spin"
+    ],
+    [
+     244,
+     247,
+     "Effect fast Random color",
+     ""
+    ],
+    [
+     248,
+     251,
+     "Effect 50% Random color",
+     ""
+    ],
+    [
+     252,
+     255,
+     "Effect slow Random color",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 8,
+   "name": "Rotating Gobo Wheel",
+   "role": "gobo_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     2,
+     "Open",
+     "slot"
+    ],
+    [
+     3,
+     6,
+     "indexing",
+     "slot"
+    ],
+    [
+     7,
+     10,
+     "indexing",
+     "slot"
+    ],
+    [
+     11,
+     14,
+     "indexing",
+     "slot"
+    ],
+    [
+     15,
+     19,
+     "indexing",
+     "slot"
+    ],
+    [
+     20,
+     23,
+     "indexing",
+     "slot"
+    ],
+    [
+     24,
+     27,
+     "indexing",
+     "slot"
+    ],
+    [
+     28,
+     31,
+     "indexing",
+     "slot"
+    ],
+    [
+     32,
+     35,
+     "indexing",
+     "slot"
+    ],
+    [
+     36,
+     40,
+     "indexing",
+     "slot"
+    ],
+    [
+     41,
+     44,
+     "rotation",
+     "slot"
+    ],
+    [
+     45,
+     48,
+     "rotation",
+     "slot"
+    ],
+    [
+     49,
+     52,
+     "rotation",
+     "slot"
+    ],
+    [
+     53,
+     56,
+     "rotation",
+     "slot"
+    ],
+    [
+     57,
+     60,
+     "rotation",
+     "slot"
+    ],
+    [
+     61,
+     64,
+     "rotation",
+     "slot"
+    ],
+    [
+     65,
+     68,
+     "rotation",
+     "slot"
+    ],
+    [
+     69,
+     71,
+     "rotation",
+     "slot"
+    ],
+    [
+     72,
+     80,
+     "rotation",
+     "slot"
+    ],
+    [
+     81,
+     90,
+     "Damped Wave shake",
+     "slot"
+    ],
+    [
+     91,
+     100,
+     "Luck Stakes shake",
+     "slot"
+    ],
+    [
+     101,
+     110,
+     "Bite Me shake",
+     "slot"
+    ],
+    [
+     111,
+     120,
+     "Laser Squares shake",
+     "slot"
+    ],
+    [
+     121,
+     130,
+     "Kite Surf shake",
+     "slot"
+    ],
+    [
+     131,
+     140,
+     "Dots in Space shake",
+     "slot"
+    ],
+    [
+     141,
+     150,
+     "Organic Delight shake",
+     "slot"
+    ],
+    [
+     151,
+     160,
+     "Slice It shake",
+     "slot"
+    ],
+    [
+     161,
+     170,
+     "Circles shake",
+     "slot"
+    ],
+    [
+     171,
+     200,
+     "Open",
+     "slot"
+    ],
+    [
+     201,
+     228,
+     "WheelRotation fast CW to slow CW",
+     "spin"
+    ],
+    [
+     229,
+     255,
+     "WheelRotation slow CCW to fast CCW",
+     "spin"
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Gobo indexing angle / rotation",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Gobo indexing angle / rotation fine",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "Fixed Gobo Wheel",
+   "role": "gobo_wheel2",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     20,
+     "Open",
+     "slot"
+    ],
+    [
+     21,
+     30,
+     "Iris",
+     "slot"
+    ],
+    [
+     31,
+     40,
+     "Iris",
+     "slot"
+    ],
+    [
+     41,
+     50,
+     "Iris",
+     "slot"
+    ],
+    [
+     51,
+     60,
+     "Iris",
+     "slot"
+    ],
+    [
+     61,
+     70,
+     "Gobo",
+     "slot"
+    ],
+    [
+     71,
+     80,
+     "Gobo",
+     "slot"
+    ],
+    [
+     81,
+     90,
+     "Gobo",
+     "slot"
+    ],
+    [
+     91,
+     100,
+     "Gobo",
+     "slot"
+    ],
+    [
+     101,
+     110,
+     "Gobo",
+     "slot"
+    ],
+    [
+     111,
+     120,
+     "Gobo",
+     "slot"
+    ],
+    [
+     121,
+     130,
+     "Gobo",
+     "slot"
+    ],
+    [
+     131,
+     140,
+     "Gobo",
+     "slot"
+    ],
+    [
+     141,
+     150,
+     "Gobo",
+     "slot"
+    ],
+    [
+     151,
+     160,
+     "Gobo",
+     "slot"
+    ],
+    [
+     161,
+     170,
+     "Gobo",
+     "slot"
+    ],
+    [
+     171,
+     180,
+     "Gobo",
+     "slot"
+    ],
+    [
+     181,
+     190,
+     "Frost",
+     "slot"
+    ],
+    [
+     191,
+     200,
+     "AnimationGoboStart / AnimationGoboEnd",
+     "slot"
+    ],
+    [
+     201,
+     201,
+     "slot 19.5 shake",
+     "slot"
+    ],
+    [
+     202,
+     202,
+     "slot 19.5 shake",
+     "slot"
+    ],
+    [
+     203,
+     203,
+     "slot 19.5 shake",
+     "slot"
+    ],
+    [
+     204,
+     220,
+     "WheelRotation fast CW to slow CW",
+     "spin"
+    ],
+    [
+     221,
+     226,
+     "WheelRotation stop",
+     "spin"
+    ],
+    [
+     227,
+     243,
+     "WheelRotation slow CCW to fast CCW",
+     "spin"
+    ],
+    [
+     244,
+     247,
+     "Effect fast Random gobo",
+     ""
+    ],
+    [
+     248,
+     251,
+     "Effect 50% Random gobo",
+     ""
+    ],
+    [
+     252,
+     255,
+     "Effect slow Random gobo",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 12,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Frost off",
+     ""
+    ],
+    [
+     128,
+     255,
+     "Frost high",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 13,
+   "name": "Prism deployment",
+   "role": "prism",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     10,
+     "no function",
+     ""
+    ],
+    [
+     11,
+     20,
+     "3-facet, between zoom and focus",
+     "slot"
+    ],
+    [
+     21,
+     30,
+     "8-facet, between zoom and focus",
+     "slot"
+    ],
+    [
+     31,
+     40,
+     "3-facet, in front of zoom",
+     "slot"
+    ],
+    [
+     41,
+     255,
+     "8-facet, in front of zoom",
+     "slot"
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Prism rotation",
+   "role": "prism_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     2,
+     "PrismRotation stop",
+     "spin"
+    ],
+    [
+     3,
+     126,
+     "PrismRotation fast CW to slow CW",
+     "spin"
+    ],
+    [
+     127,
+     129,
+     "PrismRotation stop",
+     "spin"
+    ],
+    [
+     130,
+     253,
+     "PrismRotation slow CCW to fast CCW",
+     "spin"
+    ],
+    [
+     254,
+     255,
+     "PrismRotation stop",
+     "spin"
+    ]
+   ]
+  },
+  {
+   "offset": 15,
+   "name": "Prism lineator",
+   "role": "zoom",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "BeamAngle wide to narrow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 16,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Zoom wide to narrow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 17,
+   "name": "Focus",
+   "role": "focus",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Focus far to near",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 18,
+   "name": "Focus fine",
+   "role": "focus",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 17,
+   "ranges": []
+  },
+  {
+   "offset": 19,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Pan 0deg to 540deg",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 20,
+   "name": "Pan fine",
+   "role": "pan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 19,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Tilt 0deg to 260deg",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 22,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 21,
+   "ranges": []
+  },
+  {
+   "offset": 23,
+   "name": "Fixture control settings",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     9,
+     "no function",
+     ""
+    ],
+    [
+     10,
+     14,
+     "Reset fixture",
+     "reset"
+    ],
+    [
+     15,
+     15,
+     "no function",
+     ""
+    ],
+    [
+     16,
+     17,
+     "Reset head motors only",
+     "reset"
+    ],
+    [
+     18,
+     18,
+     "Reset pan and tilt",
+     "reset"
+    ],
+    [
+     19,
+     27,
+     "no function",
+     ""
+    ],
+    [
+     28,
+     28,
+     "Pan and tilt speed = fast",
+     ""
+    ],
+    [
+     29,
+     29,
+     "Pan and tilt speed = smooth",
+     ""
+    ],
+    [
+     30,
+     30,
+     "Parameter shortcuts = on",
+     ""
+    ],
+    [
+     31,
+     31,
+     "Parameter shortcuts = off",
+     ""
+    ],
+    [
+     32,
+     32,
+     "Disable focus tracking",
+     ""
+    ],
+    [
+     33,
+     33,
+     "Enable focus tracking",
+     ""
+    ],
+    [
+     34,
+     34,
+     "CMY Snap mode (default)",
+     ""
+    ],
+    [
+     35,
+     35,
+     "CMY Fade mode",
+     ""
+    ],
+    [
+     36,
+     39,
+     "no function",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Lamp = on",
+     "lamp_on"
+    ],
+    [
+     45,
+     51,
+     "Lamp = off",
+     "lamp_off"
+    ],
+    [
+     52,
+     52,
+     "Turn on onboard display",
+     ""
+    ],
+    [
+     53,
+     53,
+     "Turn off onboard display",
+     ""
+    ],
+    [
+     54,
+     255,
+     "no function",
+     ""
+    ]
+   ]
+  }
+ ],
+ "source": "Open Fixture Library (mac-axiom-hybrid.json, mode 'Standard')",
+ "notes": "",
+ "onyx_model": "MAC Axiom (451/none)",
+ "macros_from": "",
+ "match": [
+  "axiom"
+ ],
+ "macros": {}
+}

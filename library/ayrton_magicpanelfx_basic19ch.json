@@ -1,0 +1,1308 @@
+{
+ "manufacturer": "Ayrton",
+ "model": "MagicPanel FX",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 2,
+ "mode": "Basic 19CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Pan/tilt speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     225,
+     "Max to min speed",
+     ""
+    ],
+    [
+     226,
+     235,
+     "Blackout while moving",
+     ""
+    ],
+    [
+     236,
+     255,
+     "No function",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Pan continuous rotation",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "No function",
+     ""
+    ],
+    [
+     128,
+     189,
+     "Forwards rotation fast to slow",
+     ""
+    ],
+    [
+     190,
+     193,
+     "No rotation",
+     ""
+    ],
+    [
+     194,
+     255,
+     "Backwards rotation slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Tilt continuous rotation",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "No function",
+     ""
+    ],
+    [
+     128,
+     189,
+     "Forwards rotation fast to slow",
+     ""
+    ],
+    [
+     190,
+     193,
+     "No rotation",
+     ""
+    ],
+    [
+     194,
+     255,
+     "Backwards rotation slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Red",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Green",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Blue",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "White",
+   "role": "white",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 32,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "LEDs off",
+     ""
+    ],
+    [
+     32,
+     63,
+     "LEDs on",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "LEDs on",
+     "open"
+    ],
+    [
+     128,
+     159,
+     "Pulse in sequences",
+     "strobe"
+    ],
+    [
+     160,
+     191,
+     "LEDs on",
+     "open"
+    ],
+    [
+     192,
+     223,
+     "Random strobe slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     255,
+     "LEDs on",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Colour macro",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     7,
+     "No function",
+     ""
+    ],
+    [
+     8,
+     39,
+     "Red to yellow",
+     ""
+    ],
+    [
+     40,
+     71,
+     "Yellow to green",
+     ""
+    ],
+    [
+     72,
+     103,
+     "Green to cyan",
+     ""
+    ],
+    [
+     104,
+     135,
+     "Cyan to blue",
+     ""
+    ],
+    [
+     136,
+     167,
+     "Blue to magenta",
+     ""
+    ],
+    [
+     168,
+     199,
+     "Magenta to red",
+     ""
+    ],
+    [
+     200,
+     231,
+     "Red to white",
+     ""
+    ],
+    [
+     232,
+     255,
+     "Colour crossfade slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 13,
+   "name": "Colour presets",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     4,
+     "No function",
+     ""
+    ],
+    [
+     5,
+     9,
+     "White 2700K",
+     ""
+    ],
+    [
+     10,
+     14,
+     "White 3200K",
+     ""
+    ],
+    [
+     15,
+     19,
+     "White 4200K",
+     ""
+    ],
+    [
+     20,
+     24,
+     "White 5600K",
+     ""
+    ],
+    [
+     25,
+     29,
+     "White 6500K",
+     ""
+    ],
+    [
+     30,
+     34,
+     "White 8000K",
+     ""
+    ],
+    [
+     35,
+     39,
+     "Yellow",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Magenta",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Cyan",
+     ""
+    ],
+    [
+     50,
+     54,
+     "Salmon",
+     ""
+    ],
+    [
+     55,
+     59,
+     "Turquoise",
+     ""
+    ],
+    [
+     60,
+     64,
+     "Light green",
+     ""
+    ],
+    [
+     65,
+     69,
+     "Steel blue",
+     ""
+    ],
+    [
+     70,
+     74,
+     "Orange",
+     ""
+    ],
+    [
+     75,
+     79,
+     "Straw",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Pale lavender",
+     ""
+    ],
+    [
+     85,
+     89,
+     "Pink",
+     ""
+    ],
+    [
+     90,
+     94,
+     "Red",
+     ""
+    ],
+    [
+     95,
+     99,
+     "Green",
+     ""
+    ],
+    [
+     100,
+     104,
+     "Blue",
+     ""
+    ],
+    [
+     105,
+     109,
+     "White",
+     ""
+    ],
+    [
+     110,
+     114,
+     "Rainbow 1",
+     ""
+    ],
+    [
+     115,
+     119,
+     "Rainbow 2",
+     ""
+    ],
+    [
+     120,
+     124,
+     "Rainbow 3",
+     ""
+    ],
+    [
+     125,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Colour preset dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Chase pattern",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     9,
+     "LEDs off",
+     ""
+    ],
+    [
+     10,
+     11,
+     "Chase 1",
+     ""
+    ],
+    [
+     12,
+     13,
+     "Chase 2",
+     ""
+    ],
+    [
+     14,
+     15,
+     "Chase 3",
+     ""
+    ],
+    [
+     16,
+     17,
+     "Chase 4",
+     ""
+    ],
+    [
+     18,
+     19,
+     "Chase 5",
+     ""
+    ],
+    [
+     20,
+     21,
+     "Chase 6",
+     ""
+    ],
+    [
+     22,
+     23,
+     "Chase 7",
+     ""
+    ],
+    [
+     24,
+     25,
+     "Chase 8",
+     ""
+    ],
+    [
+     26,
+     27,
+     "Chase 9",
+     ""
+    ],
+    [
+     28,
+     29,
+     "Chase 10",
+     ""
+    ],
+    [
+     30,
+     31,
+     "Chase 11",
+     ""
+    ],
+    [
+     32,
+     33,
+     "Chase 12",
+     ""
+    ],
+    [
+     34,
+     35,
+     "Chase 13",
+     ""
+    ],
+    [
+     36,
+     37,
+     "Chase 14",
+     ""
+    ],
+    [
+     38,
+     39,
+     "Chase 15",
+     ""
+    ],
+    [
+     40,
+     41,
+     "Chase 16",
+     ""
+    ],
+    [
+     42,
+     43,
+     "Chase 17",
+     ""
+    ],
+    [
+     44,
+     45,
+     "Chase 18",
+     ""
+    ],
+    [
+     46,
+     47,
+     "Chase 19",
+     ""
+    ],
+    [
+     48,
+     49,
+     "Chase 20",
+     ""
+    ],
+    [
+     50,
+     51,
+     "Chase 21",
+     ""
+    ],
+    [
+     52,
+     53,
+     "Chase 22",
+     ""
+    ],
+    [
+     54,
+     55,
+     "Chase 23",
+     ""
+    ],
+    [
+     56,
+     57,
+     "Chase 24",
+     ""
+    ],
+    [
+     58,
+     59,
+     "Chase 25",
+     ""
+    ],
+    [
+     60,
+     61,
+     "Chase 26",
+     ""
+    ],
+    [
+     62,
+     63,
+     "Chase 27",
+     ""
+    ],
+    [
+     64,
+     65,
+     "Chase 28",
+     ""
+    ],
+    [
+     66,
+     67,
+     "Chase 29",
+     ""
+    ],
+    [
+     68,
+     69,
+     "Chase 30",
+     ""
+    ],
+    [
+     70,
+     71,
+     "Chase 31",
+     ""
+    ],
+    [
+     72,
+     73,
+     "Chase 32",
+     ""
+    ],
+    [
+     74,
+     75,
+     "Chase 33",
+     ""
+    ],
+    [
+     76,
+     77,
+     "Chase 34",
+     ""
+    ],
+    [
+     78,
+     79,
+     "Chase 35",
+     ""
+    ],
+    [
+     80,
+     81,
+     "Chase 36",
+     ""
+    ],
+    [
+     82,
+     83,
+     "Chase 37",
+     ""
+    ],
+    [
+     84,
+     85,
+     "Chase 38",
+     ""
+    ],
+    [
+     86,
+     87,
+     "Chase 39",
+     ""
+    ],
+    [
+     88,
+     89,
+     "Chase 40",
+     ""
+    ],
+    [
+     90,
+     91,
+     "Chase 41",
+     ""
+    ],
+    [
+     92,
+     93,
+     "Chase 42",
+     ""
+    ],
+    [
+     94,
+     95,
+     "Chase 43",
+     ""
+    ],
+    [
+     96,
+     97,
+     "Chase 44",
+     ""
+    ],
+    [
+     98,
+     99,
+     "Chase 45",
+     ""
+    ],
+    [
+     100,
+     101,
+     "Chase 46",
+     ""
+    ],
+    [
+     102,
+     103,
+     "Chase 47",
+     ""
+    ],
+    [
+     104,
+     105,
+     "Chase 48",
+     ""
+    ],
+    [
+     106,
+     107,
+     "Chase 49",
+     ""
+    ],
+    [
+     108,
+     109,
+     "Chase 50",
+     ""
+    ],
+    [
+     110,
+     111,
+     "Chase 51",
+     ""
+    ],
+    [
+     112,
+     113,
+     "Chase 52",
+     ""
+    ],
+    [
+     114,
+     115,
+     "Chase 53",
+     ""
+    ],
+    [
+     116,
+     117,
+     "Chase 54",
+     ""
+    ],
+    [
+     118,
+     119,
+     "Chase 55",
+     ""
+    ],
+    [
+     120,
+     121,
+     "Chase 56",
+     ""
+    ],
+    [
+     122,
+     123,
+     "Chase 57",
+     ""
+    ],
+    [
+     124,
+     125,
+     "Chase 58",
+     ""
+    ],
+    [
+     126,
+     127,
+     "Chase 59",
+     ""
+    ],
+    [
+     128,
+     129,
+     "Chase 60",
+     ""
+    ],
+    [
+     130,
+     131,
+     "Chase 61",
+     ""
+    ],
+    [
+     132,
+     133,
+     "Chase 62",
+     ""
+    ],
+    [
+     134,
+     135,
+     "Chase 63",
+     ""
+    ],
+    [
+     136,
+     137,
+     "Chase 64",
+     ""
+    ],
+    [
+     138,
+     139,
+     "Chase 65",
+     ""
+    ],
+    [
+     140,
+     141,
+     "Chase 66",
+     ""
+    ],
+    [
+     142,
+     143,
+     "Chase 67",
+     ""
+    ],
+    [
+     144,
+     145,
+     "Chase 68",
+     ""
+    ],
+    [
+     146,
+     147,
+     "Chase 69",
+     ""
+    ],
+    [
+     148,
+     149,
+     "Chase 70",
+     ""
+    ],
+    [
+     150,
+     151,
+     "Chase 71",
+     ""
+    ],
+    [
+     152,
+     153,
+     "Chase 72",
+     ""
+    ],
+    [
+     154,
+     155,
+     "Chase 73",
+     ""
+    ],
+    [
+     156,
+     157,
+     "Chase 74",
+     ""
+    ],
+    [
+     158,
+     159,
+     "Chase 75",
+     ""
+    ],
+    [
+     160,
+     161,
+     "Chase 76",
+     ""
+    ],
+    [
+     162,
+     163,
+     "Chase 77",
+     ""
+    ],
+    [
+     164,
+     165,
+     "Chase 78",
+     ""
+    ],
+    [
+     166,
+     167,
+     "Chase 79",
+     ""
+    ],
+    [
+     168,
+     169,
+     "Chase 80",
+     ""
+    ],
+    [
+     170,
+     171,
+     "Chase 81",
+     ""
+    ],
+    [
+     172,
+     173,
+     "Chase 82",
+     ""
+    ],
+    [
+     174,
+     175,
+     "Chase 83",
+     ""
+    ],
+    [
+     176,
+     177,
+     "Chase 84",
+     ""
+    ],
+    [
+     178,
+     179,
+     "Chase 85",
+     ""
+    ],
+    [
+     180,
+     181,
+     "Chase 86",
+     ""
+    ],
+    [
+     182,
+     183,
+     "Chase 87",
+     ""
+    ],
+    [
+     184,
+     185,
+     "Chase 88",
+     ""
+    ],
+    [
+     186,
+     187,
+     "Chase 89",
+     ""
+    ],
+    [
+     188,
+     189,
+     "Chase 90",
+     ""
+    ],
+    [
+     190,
+     191,
+     "Chase 91",
+     ""
+    ],
+    [
+     192,
+     193,
+     "Chase 92",
+     ""
+    ],
+    [
+     194,
+     195,
+     "Chase 93",
+     ""
+    ],
+    [
+     196,
+     197,
+     "Chase 94",
+     ""
+    ],
+    [
+     198,
+     199,
+     "Chase 95",
+     ""
+    ],
+    [
+     200,
+     201,
+     "Chase 96",
+     ""
+    ],
+    [
+     202,
+     203,
+     "Chase 97",
+     ""
+    ],
+    [
+     204,
+     205,
+     "Chase 98",
+     ""
+    ],
+    [
+     206,
+     207,
+     "Chase 99",
+     ""
+    ],
+    [
+     208,
+     209,
+     "Chase 100",
+     ""
+    ],
+    [
+     210,
+     211,
+     "Chase 101",
+     ""
+    ],
+    [
+     212,
+     213,
+     "Chase 102",
+     ""
+    ],
+    [
+     214,
+     215,
+     "Chase 103",
+     ""
+    ],
+    [
+     216,
+     217,
+     "Chase 104",
+     ""
+    ],
+    [
+     218,
+     219,
+     "Chase 105",
+     ""
+    ],
+    [
+     220,
+     221,
+     "Chase 106",
+     ""
+    ],
+    [
+     222,
+     223,
+     "Chase 107",
+     ""
+    ],
+    [
+     224,
+     225,
+     "Chase 108",
+     ""
+    ],
+    [
+     226,
+     227,
+     "Chase 109",
+     ""
+    ],
+    [
+     228,
+     229,
+     "Chase 110",
+     ""
+    ],
+    [
+     230,
+     231,
+     "Chase 111",
+     ""
+    ],
+    [
+     232,
+     233,
+     "Chase 112",
+     ""
+    ],
+    [
+     234,
+     235,
+     "Chase 113",
+     ""
+    ],
+    [
+     236,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 16,
+   "name": "Chase speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     125,
+     "Backward, fast to slow",
+     ""
+    ],
+    [
+     126,
+     130,
+     "Stop",
+     ""
+    ],
+    [
+     131,
+     255,
+     "Forward, slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 17,
+   "name": "Chase fade",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 19,
+   "name": "Reset / internal programs",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     79,
+     "Normal",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Reset all motors",
+     ""
+    ],
+    [
+     85,
+     87,
+     "Reset pan/tilt",
+     ""
+    ],
+    [
+     88,
+     96,
+     "No function",
+     ""
+    ],
+    [
+     97,
+     99,
+     "Reset other motors",
+     ""
+    ],
+    [
+     100,
+     119,
+     "Internal program 1",
+     ""
+    ],
+    [
+     120,
+     139,
+     "Internal program 2",
+     ""
+    ],
+    [
+     140,
+     159,
+     "Internal program 3",
+     ""
+    ],
+    [
+     160,
+     179,
+     "Internal program 4",
+     ""
+    ],
+    [
+     180,
+     199,
+     "Internal program 5",
+     ""
+    ],
+    [
+     200,
+     219,
+     "Internal program 6",
+     ""
+    ],
+    [
+     220,
+     239,
+     "Internal program 7",
+     ""
+    ],
+    [
+     240,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  }
+ ],
+ "source": "MagicPanel-FX_Manual.pdf (generic manual, no maker named; its Standard mode matches the show)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "MagicPanel-FX (175/Standard)",
+ "match": [
+  "magicpanel",
+  "MagicPanel FX"
+ ]
+}

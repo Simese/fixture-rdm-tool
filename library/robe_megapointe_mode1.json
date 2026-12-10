@@ -1,0 +1,388 @@
+{
+ "manufacturer": "Robe",
+ "model": "MegaPointe",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 0,
+ "mode": "Mode 1",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Pan fine",
+   "role": "pan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 1,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 3,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Ch 5 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "Control",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     134,
+     134,
+     "Lamp on (hold)",
+     "lamp_on"
+    ],
+    [
+     204,
+     204,
+     "Reset all (hold)",
+     "reset"
+    ],
+    [
+     234,
+     234,
+     "Lamp off (hold)",
+     "lamp_off"
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "Cyan",
+   "role": "cyan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Magenta",
+   "role": "magenta",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "Yellow",
+   "role": "yellow",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Color 1",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "Color 1 fine",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 10,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Ch 12 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Ch 13 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "Ch 14 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Ch 15 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Ch 16 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Ch 17 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Ch 18 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 19,
+   "name": "Gobo 1",
+   "role": "gobo_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 20,
+   "name": "Gobo 2",
+   "role": "gobo_wheel2",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "Gobo 2 Ind",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 22,
+   "name": "Gobo 2 Ind fine",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 21,
+   "ranges": []
+  },
+  {
+   "offset": 23,
+   "name": "Prism 1",
+   "role": "prism",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 24,
+   "name": "Ch 24 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 25,
+   "name": "Ch 25 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 26,
+   "name": "Ch 26 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 27,
+   "name": "Ch 27 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 28,
+   "name": "Ch 28 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 29,
+   "name": "Gobo 3",
+   "role": "gobo_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 30,
+   "name": "Ch 30 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 31,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 32,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 33,
+   "name": "Zoom fine",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 32,
+   "ranges": []
+  },
+  {
+   "offset": 34,
+   "name": "Focus",
+   "role": "focus",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 35,
+   "name": "Focus fine",
+   "role": "focus",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 34,
+   "ranges": []
+  },
+  {
+   "offset": 36,
+   "name": "Ch 36 (not used in the ONYX show)",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 37,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 38,
+   "name": "Intensity",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 39,
+   "name": "Intensity fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 38,
+   "ranges": []
+  }
+ ],
+ "source": "ONYX test show: only the channels the show uses are named - full chart still needed",
+ "notes": "",
+ "onyx_model": "Robin Megapointe (2.55/Mode1)",
+ "macros_from": "",
+ "match": [
+  "megapointe"
+ ],
+ "macros": {}
+}

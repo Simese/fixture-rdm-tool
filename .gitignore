@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.new
+*.tmp
+
+# Made on each PC: backups the updater keeps, and your own copies of fixture profiles
+backup/
+profiles/*
+!profiles/.gitkeep

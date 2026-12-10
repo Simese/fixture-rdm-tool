@@ -1,0 +1,1128 @@
+{
+ "manufacturer": "Elation",
+ "model": "Rayzor Blade L",
+ "manufacturer_id": "0x454C",
+ "model_id": "0x06DC",
+ "personality": 1,
+ "mode": "Standard 28CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 127,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 127,
+   "fine_of": 1,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "CTC",
+   "role": "cto",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     10,
+     "Disabled",
+     ""
+    ],
+    [
+     11,
+     171,
+     "2000K to 10000K",
+     ""
+    ],
+    [
+     172,
+     255,
+     "10000K",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Colour wheel",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     9,
+     "Open",
+     ""
+    ],
+    [
+     10,
+     14,
+     "Red",
+     ""
+    ],
+    [
+     15,
+     19,
+     "Red orange",
+     ""
+    ],
+    [
+     20,
+     24,
+     "Light amber",
+     ""
+    ],
+    [
+     25,
+     29,
+     "Yellow amber",
+     ""
+    ],
+    [
+     30,
+     34,
+     "Greenish yellow",
+     ""
+    ],
+    [
+     35,
+     39,
+     "Light yellow green",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Dark yellow green",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Green",
+     ""
+    ],
+    [
+     50,
+     54,
+     "Teal",
+     ""
+    ],
+    [
+     55,
+     59,
+     "Cyan",
+     ""
+    ],
+    [
+     60,
+     64,
+     "Light blue",
+     ""
+    ],
+    [
+     65,
+     69,
+     "Aqua",
+     ""
+    ],
+    [
+     70,
+     74,
+     "Dark aqua",
+     ""
+    ],
+    [
+     75,
+     79,
+     "Green blue",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Light lavender",
+     ""
+    ],
+    [
+     85,
+     89,
+     "Dark purple",
+     ""
+    ],
+    [
+     90,
+     94,
+     "Medium purple",
+     ""
+    ],
+    [
+     95,
+     99,
+     "Mid rose",
+     ""
+    ],
+    [
+     100,
+     104,
+     "Mauve",
+     ""
+    ],
+    [
+     105,
+     109,
+     "Nice magenta",
+     ""
+    ],
+    [
+     110,
+     114,
+     "Warm magenta",
+     ""
+    ],
+    [
+     115,
+     119,
+     "Light red",
+     ""
+    ],
+    [
+     120,
+     124,
+     "Straw",
+     ""
+    ],
+    [
+     125,
+     129,
+     "Dark CTB",
+     ""
+    ],
+    [
+     130,
+     134,
+     "Light green",
+     ""
+    ],
+    [
+     135,
+     139,
+     "Purple",
+     ""
+    ],
+    [
+     140,
+     144,
+     "Lighter purple",
+     ""
+    ],
+    [
+     145,
+     149,
+     "Pink",
+     ""
+    ],
+    [
+     150,
+     154,
+     "Rose",
+     ""
+    ],
+    [
+     155,
+     159,
+     "White",
+     ""
+    ],
+    [
+     160,
+     164,
+     "TBD",
+     ""
+    ],
+    [
+     165,
+     169,
+     "TBD",
+     ""
+    ],
+    [
+     170,
+     174,
+     "TBD",
+     ""
+    ],
+    [
+     175,
+     179,
+     "Open",
+     ""
+    ],
+    [
+     180,
+     201,
+     "Scroll CW fast to slow",
+     ""
+    ],
+    [
+     202,
+     207,
+     "Stop",
+     ""
+    ],
+    [
+     208,
+     229,
+     "Scroll CCW slow to fast",
+     ""
+    ],
+    [
+     230,
+     234,
+     "Open",
+     ""
+    ],
+    [
+     235,
+     239,
+     "Random fast",
+     ""
+    ],
+    [
+     240,
+     244,
+     "Random medium",
+     ""
+    ],
+    [
+     245,
+     249,
+     "Random slow",
+     ""
+    ],
+    [
+     250,
+     255,
+     "Open",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 50,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "Shutter closed",
+     "closed"
+    ],
+    [
+     32,
+     63,
+     "Shutter open",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "Fast close, slow open",
+     "open"
+    ],
+    [
+     128,
+     159,
+     "Fast open, slow close",
+     "open"
+    ],
+    [
+     160,
+     191,
+     "Pulse effects",
+     "strobe"
+    ],
+    [
+     192,
+     223,
+     "Random strobe slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     255,
+     "Shutter open",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Dimmer fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 6,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Dim modes / dimmer delay",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     20,
+     "Dim mode Standard",
+     ""
+    ],
+    [
+     21,
+     40,
+     "Dim mode Stage",
+     ""
+    ],
+    [
+     41,
+     60,
+     "Dim mode TV",
+     ""
+    ],
+    [
+     61,
+     80,
+     "Dim mode Architectural",
+     ""
+    ],
+    [
+     81,
+     100,
+     "Dim mode Theatre",
+     ""
+    ],
+    [
+     101,
+     120,
+     "Dim mode Stage 2",
+     ""
+    ],
+    [
+     121,
+     141,
+     "Dimmer delay 0-10 s",
+     ""
+    ],
+    [
+     142,
+     255,
+     "Idle",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     230,
+     "Wide to narrow",
+     ""
+    ],
+    [
+     231,
+     255,
+     "Overdrive min to max",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 10,
+   "name": "Control",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     9,
+     "Idle",
+     ""
+    ],
+    [
+     10,
+     19,
+     "Pixel order normal",
+     ""
+    ],
+    [
+     20,
+     39,
+     "Pixel order inverse",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Low noise: mute",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Low noise: studio",
+     ""
+    ],
+    [
+     50,
+     59,
+     "Fans low",
+     ""
+    ],
+    [
+     60,
+     69,
+     "Fans high",
+     ""
+    ],
+    [
+     70,
+     79,
+     "Fans auto",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Reset all",
+     ""
+    ],
+    [
+     85,
+     87,
+     "Reset movement",
+     ""
+    ],
+    [
+     88,
+     91,
+     "Reset zoom",
+     ""
+    ],
+    [
+     92,
+     99,
+     "Idle",
+     ""
+    ],
+    [
+     100,
+     168,
+     "LED refresh rate 900 Hz-25 kHz",
+     ""
+    ],
+    [
+     169,
+     180,
+     "Idle",
+     ""
+    ],
+    [
+     181,
+     182,
+     "StrobeLine align centre",
+     ""
+    ],
+    [
+     183,
+     184,
+     "StrobeLine align left",
+     ""
+    ],
+    [
+     185,
+     186,
+     "StrobeLine align left S-mode",
+     ""
+    ],
+    [
+     187,
+     188,
+     "StrobeLine align right",
+     ""
+    ],
+    [
+     189,
+     190,
+     "StrobeLine align right S-mode",
+     ""
+    ],
+    [
+     191,
+     192,
+     "StrobeLine fill mode",
+     ""
+    ],
+    [
+     193,
+     194,
+     "Hibernate off",
+     ""
+    ],
+    [
+     195,
+     196,
+     "Hibernate on",
+     ""
+    ],
+    [
+     197,
+     198,
+     "Sun protection on",
+     ""
+    ],
+    [
+     199,
+     200,
+     "Sun protection off",
+     ""
+    ],
+    [
+     201,
+     210,
+     "Dimmer curve linear",
+     ""
+    ],
+    [
+     211,
+     220,
+     "Dimmer curve square",
+     ""
+    ],
+    [
+     221,
+     230,
+     "Dimmer curve inverse square",
+     ""
+    ],
+    [
+     231,
+     240,
+     "Dimmer curve S-curve",
+     ""
+    ],
+    [
+     241,
+     249,
+     "Idle",
+     ""
+    ],
+    [
+     250,
+     251,
+     "Display off",
+     ""
+    ],
+    [
+     252,
+     253,
+     "Display on",
+     ""
+    ],
+    [
+     254,
+     255,
+     "Idle",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "RGBW FX",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "FX 1-255",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 12,
+   "name": "RGBW FX speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 160,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     126,
+     "Reverse, fast to slow",
+     ""
+    ],
+    [
+     127,
+     128,
+     "Stop",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Forward, slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 13,
+   "name": "FX offset",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Idle",
+     ""
+    ],
+    [
+     1,
+     35,
+     "Fixture offset 10-350\u00b0",
+     ""
+    ],
+    [
+     36,
+     36,
+     "Synchronized",
+     ""
+    ],
+    [
+     37,
+     100,
+     "No function",
+     ""
+    ],
+    [
+     101,
+     120,
+     "Random fixture offset",
+     ""
+    ],
+    [
+     121,
+     140,
+     "Random pixel order",
+     ""
+    ],
+    [
+     141,
+     255,
+     "Random steps",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Red",
+   "role": "red",
+   "cell": 0,
+   "default": 255,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Green",
+   "role": "green",
+   "cell": 0,
+   "default": 255,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Blue",
+   "role": "blue",
+   "cell": 0,
+   "default": 255,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "White",
+   "role": "white",
+   "cell": 0,
+   "default": 255,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "StrobeLine strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 50,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "Shutter closed",
+     "closed"
+    ],
+    [
+     32,
+     63,
+     "Shutter open",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "Fast close, slow open",
+     "open"
+    ],
+    [
+     128,
+     159,
+     "Fast open, slow close",
+     "open"
+    ],
+    [
+     160,
+     191,
+     "Pulse effects",
+     "strobe"
+    ],
+    [
+     192,
+     223,
+     "Random strobe all, slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     254,
+     "Random strobe pixels, slow to fast",
+     "strobe"
+    ],
+    [
+     255,
+     255,
+     "Sync with main",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 19,
+   "name": "StrobeLine dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 20,
+   "name": "StrobeLine dimmer fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 19,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "StrobeLine duration",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "7-650 ms",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 22,
+   "name": "StrobeLine FX",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     249,
+     "StrobeLine FX 1-249",
+     ""
+    ],
+    [
+     250,
+     250,
+     "Align full",
+     ""
+    ],
+    [
+     251,
+     251,
+     "Align full sync",
+     ""
+    ],
+    [
+     252,
+     252,
+     "Align split",
+     ""
+    ],
+    [
+     253,
+     253,
+     "Align left",
+     ""
+    ],
+    [
+     254,
+     254,
+     "Align right",
+     ""
+    ],
+    [
+     255,
+     255,
+     "Idle",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 23,
+   "name": "StrobeLine FX speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 160,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     126,
+     "Reverse, fast to slow",
+     ""
+    ],
+    [
+     127,
+     128,
+     "Stop",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Forward, slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 24,
+   "name": "SparkLED strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 50,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "Shutter closed",
+     "closed"
+    ],
+    [
+     32,
+     63,
+     "Shutter open",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "Fast close, slow open",
+     "open"
+    ],
+    [
+     128,
+     159,
+     "Fast open, slow close",
+     "open"
+    ],
+    [
+     160,
+     191,
+     "Pulse effects",
+     "strobe"
+    ],
+    [
+     192,
+     223,
+     "Random strobe all, slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     254,
+     "Random strobe pixels, slow to fast",
+     "strobe"
+    ],
+    [
+     255,
+     255,
+     "Idle",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 25,
+   "name": "SparkLED dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 26,
+   "name": "SparkLED dimmer fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 25,
+   "ranges": []
+  },
+  {
+   "offset": 27,
+   "name": "SparkLED FX",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "FX 1-255",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 28,
+   "name": "SparkLED FX speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 160,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     126,
+     "Reverse, fast to slow",
+     ""
+    ],
+    [
+     127,
+     128,
+     "Stop",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Forward, slow to fast",
+     ""
+    ]
+   ]
+  }
+ ],
+ "source": "Elation Proteus Rayzor Blade L user manual (DMX traits)",
+ "notes": "",
+ "onyx_model": "Elation Rayzor Blade L (423/Pixel)",
+ "macros_from": "",
+ "match": [
+  "rayzorblade",
+  "rayzor",
+  "Rayzor Blade"
+ ],
+ "default_mode": true
+}

@@ -1,0 +1,824 @@
+{
+ "manufacturer": "Elation",
+ "model": "ZW19",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 0,
+ "mode": "14-channel",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 127,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Pan 0deg to 540deg",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 2,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 127,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Tilt 0deg to 220deg",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 3,
+   "name": "Red",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Red",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Green",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Green",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Blue",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Blue",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "White",
+   "role": "white",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "White",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "Color Temperature",
+   "role": "cto",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "no function",
+     ""
+    ],
+    [
+     1,
+     255,
+     "ColorTemperature 2700K to 6000K",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 8,
+   "name": "Color Macros",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "no function",
+     ""
+    ],
+    [
+     1,
+     4,
+     "Color Macro 1",
+     ""
+    ],
+    [
+     5,
+     8,
+     "Color Macro 2",
+     ""
+    ],
+    [
+     9,
+     12,
+     "Color Macro 3",
+     ""
+    ],
+    [
+     13,
+     16,
+     "Color Macro 4",
+     ""
+    ],
+    [
+     17,
+     20,
+     "Color Macro 5",
+     ""
+    ],
+    [
+     21,
+     24,
+     "Color Macro 6",
+     ""
+    ],
+    [
+     25,
+     28,
+     "Color Macro 7",
+     ""
+    ],
+    [
+     29,
+     32,
+     "Color Macro 8",
+     ""
+    ],
+    [
+     33,
+     36,
+     "Color Macro 9",
+     ""
+    ],
+    [
+     37,
+     40,
+     "Color Macro 10",
+     ""
+    ],
+    [
+     41,
+     44,
+     "Color Macro 11",
+     ""
+    ],
+    [
+     45,
+     48,
+     "Color Macro 12",
+     ""
+    ],
+    [
+     49,
+     52,
+     "Color Macro 13",
+     ""
+    ],
+    [
+     53,
+     56,
+     "Color Macro 14",
+     ""
+    ],
+    [
+     57,
+     60,
+     "Color Macro 15",
+     ""
+    ],
+    [
+     61,
+     64,
+     "Color Macro 16",
+     ""
+    ],
+    [
+     65,
+     68,
+     "Color Macro 17",
+     ""
+    ],
+    [
+     69,
+     72,
+     "Color Macro 18",
+     ""
+    ],
+    [
+     73,
+     76,
+     "Color Macro 19",
+     ""
+    ],
+    [
+     77,
+     80,
+     "Color Macro 20",
+     ""
+    ],
+    [
+     81,
+     84,
+     "Color Macro 21",
+     ""
+    ],
+    [
+     85,
+     88,
+     "Color Macro 22",
+     ""
+    ],
+    [
+     89,
+     92,
+     "Color Macro 23",
+     ""
+    ],
+    [
+     93,
+     96,
+     "Color Macro 24",
+     ""
+    ],
+    [
+     97,
+     100,
+     "Color Macro 25",
+     ""
+    ],
+    [
+     101,
+     104,
+     "Color Macro 26",
+     ""
+    ],
+    [
+     105,
+     108,
+     "Color Macro 27",
+     ""
+    ],
+    [
+     109,
+     112,
+     "Color Macro 28",
+     ""
+    ],
+    [
+     113,
+     116,
+     "Color Macro 29",
+     ""
+    ],
+    [
+     117,
+     120,
+     "Color Macro 30",
+     ""
+    ],
+    [
+     121,
+     124,
+     "Color Macro 31",
+     ""
+    ],
+    [
+     125,
+     128,
+     "Color Macro 32",
+     ""
+    ],
+    [
+     129,
+     132,
+     "Color Macro 33",
+     ""
+    ],
+    [
+     133,
+     136,
+     "Color Macro 34",
+     ""
+    ],
+    [
+     137,
+     140,
+     "Color Macro 35",
+     ""
+    ],
+    [
+     141,
+     144,
+     "Color Macro 36",
+     ""
+    ],
+    [
+     145,
+     148,
+     "Color Macro 37",
+     ""
+    ],
+    [
+     149,
+     152,
+     "Color Macro 38",
+     ""
+    ],
+    [
+     153,
+     156,
+     "Color Macro 39",
+     ""
+    ],
+    [
+     157,
+     160,
+     "Color Macro 40",
+     ""
+    ],
+    [
+     161,
+     164,
+     "Color Macro 41",
+     ""
+    ],
+    [
+     165,
+     168,
+     "Color Macro 42",
+     ""
+    ],
+    [
+     169,
+     172,
+     "Color Macro 43",
+     ""
+    ],
+    [
+     173,
+     176,
+     "Color Macro 44",
+     ""
+    ],
+    [
+     177,
+     180,
+     "Color Macro 45",
+     ""
+    ],
+    [
+     181,
+     184,
+     "Color Macro 46",
+     ""
+    ],
+    [
+     185,
+     188,
+     "Color Macro 47",
+     ""
+    ],
+    [
+     189,
+     192,
+     "Color Macro 48",
+     ""
+    ],
+    [
+     193,
+     196,
+     "Color Macro 49",
+     ""
+    ],
+    [
+     197,
+     200,
+     "Color Macro 50",
+     ""
+    ],
+    [
+     201,
+     204,
+     "Color Macro 51",
+     ""
+    ],
+    [
+     205,
+     208,
+     "Color Macro 52",
+     ""
+    ],
+    [
+     209,
+     212,
+     "Color Macro 53",
+     ""
+    ],
+    [
+     213,
+     216,
+     "Color Macro 54",
+     ""
+    ],
+    [
+     217,
+     220,
+     "Color Macro 55",
+     ""
+    ],
+    [
+     221,
+     224,
+     "Color Macro 56",
+     ""
+    ],
+    [
+     225,
+     228,
+     "Color Macro 57",
+     ""
+    ],
+    [
+     229,
+     232,
+     "Color Macro 58",
+     ""
+    ],
+    [
+     233,
+     236,
+     "Color Macro 59",
+     ""
+    ],
+    [
+     237,
+     240,
+     "Color Macro 60",
+     ""
+    ],
+    [
+     241,
+     244,
+     "Color Macro 61",
+     ""
+    ],
+    [
+     245,
+     248,
+     "Color Macro 62",
+     ""
+    ],
+    [
+     249,
+     252,
+     "Color Macro 63",
+     ""
+    ],
+    [
+     253,
+     255,
+     "Color Macro 64",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Shutter / Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     19,
+     "Closed",
+     "closed"
+    ],
+    [
+     20,
+     24,
+     "Open",
+     "open"
+    ],
+    [
+     25,
+     64,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     65,
+     69,
+     "Open",
+     "open"
+    ],
+    [
+     70,
+     84,
+     "RampUp",
+     "strobe"
+    ],
+    [
+     85,
+     89,
+     "Open",
+     "open"
+    ],
+    [
+     90,
+     104,
+     "RampDown",
+     "strobe"
+    ],
+    [
+     105,
+     109,
+     "Open",
+     "open"
+    ],
+    [
+     110,
+     124,
+     "Strobe random",
+     "strobe"
+    ],
+    [
+     125,
+     129,
+     "Open",
+     "open"
+    ],
+    [
+     130,
+     144,
+     "RampUp random",
+     "strobe"
+    ],
+    [
+     145,
+     149,
+     "Open",
+     "open"
+    ],
+    [
+     150,
+     164,
+     "RampDown random",
+     "strobe"
+    ],
+    [
+     165,
+     169,
+     "Open",
+     "open"
+    ],
+    [
+     170,
+     184,
+     "Pulse",
+     "strobe"
+    ],
+    [
+     185,
+     189,
+     "Open",
+     "open"
+    ],
+    [
+     190,
+     204,
+     "Burst random",
+     "strobe"
+    ],
+    [
+     205,
+     209,
+     "Open",
+     "open"
+    ],
+    [
+     210,
+     224,
+     "Pulse",
+     "strobe"
+    ],
+    [
+     225,
+     229,
+     "Open",
+     "open"
+    ],
+    [
+     230,
+     244,
+     "Burst",
+     "strobe"
+    ],
+    [
+     245,
+     255,
+     "Open",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 10,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Dimmer",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "Dimming Curve Modes",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     20,
+     "Standard",
+     ""
+    ],
+    [
+     21,
+     40,
+     "Stage",
+     ""
+    ],
+    [
+     41,
+     60,
+     "TV",
+     ""
+    ],
+    [
+     61,
+     80,
+     "Architectural",
+     ""
+    ],
+    [
+     81,
+     100,
+     "Theatre",
+     ""
+    ],
+    [
+     101,
+     255,
+     "Default to unit setting",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 12,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "Zoom 10deg to 60deg",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 13,
+   "name": "Pan/Tilt Speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     255,
+     "PanTiltSpeed fast to slow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Reset / Dimming Modes",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     69,
+     "no function",
+     ""
+    ],
+    [
+     70,
+     79,
+     "Blackout While Pan/Tilt Movement",
+     ""
+    ],
+    [
+     80,
+     89,
+     "no function",
+     ""
+    ],
+    [
+     90,
+     99,
+     "Blackout When RGBW Values Change",
+     ""
+    ],
+    [
+     100,
+     199,
+     "no function",
+     ""
+    ],
+    [
+     200,
+     209,
+     "Reset All",
+     "reset"
+    ],
+    [
+     210,
+     255,
+     "no function",
+     ""
+    ]
+   ]
+  }
+ ],
+ "source": "Open Fixture Library (zw19.json, mode '14-channel')",
+ "notes": "",
+ "onyx_model": "Elation ZW19 (161/Standard)",
+ "macros_from": "",
+ "match": [
+  "zw19"
+ ],
+ "macros": {}
+}

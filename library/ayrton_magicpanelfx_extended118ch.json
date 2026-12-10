@@ -1,0 +1,2199 @@
+{
+ "manufacturer": "Ayrton",
+ "model": "MagicPanel FX",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 3,
+ "mode": "Extended 118CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Pan fine",
+   "role": "pan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 1,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 3,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Pan/tilt speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     225,
+     "Max to min speed",
+     ""
+    ],
+    [
+     226,
+     235,
+     "Blackout while moving",
+     ""
+    ],
+    [
+     236,
+     255,
+     "No function",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Pan continuous rotation",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "No function",
+     ""
+    ],
+    [
+     128,
+     189,
+     "Forwards rotation fast to slow",
+     ""
+    ],
+    [
+     190,
+     193,
+     "No rotation",
+     ""
+    ],
+    [
+     194,
+     255,
+     "Backwards rotation slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "Tilt continuous rotation",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "No function",
+     ""
+    ],
+    [
+     128,
+     189,
+     "Forwards rotation fast to slow",
+     ""
+    ],
+    [
+     190,
+     193,
+     "No rotation",
+     ""
+    ],
+    [
+     194,
+     255,
+     "Backwards rotation slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 8,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 32,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "LEDs off",
+     ""
+    ],
+    [
+     32,
+     63,
+     "LEDs on",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "LEDs on",
+     "open"
+    ],
+    [
+     128,
+     159,
+     "Pulse in sequences",
+     "strobe"
+    ],
+    [
+     160,
+     191,
+     "LEDs on",
+     "open"
+    ],
+    [
+     192,
+     223,
+     "Random strobe slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     255,
+     "LEDs on",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Colour macro",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     7,
+     "No function",
+     ""
+    ],
+    [
+     8,
+     39,
+     "Red to yellow",
+     ""
+    ],
+    [
+     40,
+     71,
+     "Yellow to green",
+     ""
+    ],
+    [
+     72,
+     103,
+     "Green to cyan",
+     ""
+    ],
+    [
+     104,
+     135,
+     "Cyan to blue",
+     ""
+    ],
+    [
+     136,
+     167,
+     "Blue to magenta",
+     ""
+    ],
+    [
+     168,
+     199,
+     "Magenta to red",
+     ""
+    ],
+    [
+     200,
+     231,
+     "Red to white",
+     ""
+    ],
+    [
+     232,
+     255,
+     "Colour crossfade slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "Colour presets",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     4,
+     "No function",
+     ""
+    ],
+    [
+     5,
+     9,
+     "White 2700K",
+     ""
+    ],
+    [
+     10,
+     14,
+     "White 3200K",
+     ""
+    ],
+    [
+     15,
+     19,
+     "White 4200K",
+     ""
+    ],
+    [
+     20,
+     24,
+     "White 5600K",
+     ""
+    ],
+    [
+     25,
+     29,
+     "White 6500K",
+     ""
+    ],
+    [
+     30,
+     34,
+     "White 8000K",
+     ""
+    ],
+    [
+     35,
+     39,
+     "Yellow",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Magenta",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Cyan",
+     ""
+    ],
+    [
+     50,
+     54,
+     "Salmon",
+     ""
+    ],
+    [
+     55,
+     59,
+     "Turquoise",
+     ""
+    ],
+    [
+     60,
+     64,
+     "Light green",
+     ""
+    ],
+    [
+     65,
+     69,
+     "Steel blue",
+     ""
+    ],
+    [
+     70,
+     74,
+     "Orange",
+     ""
+    ],
+    [
+     75,
+     79,
+     "Straw",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Pale lavender",
+     ""
+    ],
+    [
+     85,
+     89,
+     "Pink",
+     ""
+    ],
+    [
+     90,
+     94,
+     "Red",
+     ""
+    ],
+    [
+     95,
+     99,
+     "Green",
+     ""
+    ],
+    [
+     100,
+     104,
+     "Blue",
+     ""
+    ],
+    [
+     105,
+     109,
+     "White",
+     ""
+    ],
+    [
+     110,
+     114,
+     "Rainbow 1",
+     ""
+    ],
+    [
+     115,
+     119,
+     "Rainbow 2",
+     ""
+    ],
+    [
+     120,
+     124,
+     "Rainbow 3",
+     ""
+    ],
+    [
+     125,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 12,
+   "name": "Colour preset dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Chase pattern",
+   "role": "fx",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     9,
+     "LEDs off",
+     ""
+    ],
+    [
+     10,
+     11,
+     "Chase 1",
+     ""
+    ],
+    [
+     12,
+     13,
+     "Chase 2",
+     ""
+    ],
+    [
+     14,
+     15,
+     "Chase 3",
+     ""
+    ],
+    [
+     16,
+     17,
+     "Chase 4",
+     ""
+    ],
+    [
+     18,
+     19,
+     "Chase 5",
+     ""
+    ],
+    [
+     20,
+     21,
+     "Chase 6",
+     ""
+    ],
+    [
+     22,
+     23,
+     "Chase 7",
+     ""
+    ],
+    [
+     24,
+     25,
+     "Chase 8",
+     ""
+    ],
+    [
+     26,
+     27,
+     "Chase 9",
+     ""
+    ],
+    [
+     28,
+     29,
+     "Chase 10",
+     ""
+    ],
+    [
+     30,
+     31,
+     "Chase 11",
+     ""
+    ],
+    [
+     32,
+     33,
+     "Chase 12",
+     ""
+    ],
+    [
+     34,
+     35,
+     "Chase 13",
+     ""
+    ],
+    [
+     36,
+     37,
+     "Chase 14",
+     ""
+    ],
+    [
+     38,
+     39,
+     "Chase 15",
+     ""
+    ],
+    [
+     40,
+     41,
+     "Chase 16",
+     ""
+    ],
+    [
+     42,
+     43,
+     "Chase 17",
+     ""
+    ],
+    [
+     44,
+     45,
+     "Chase 18",
+     ""
+    ],
+    [
+     46,
+     47,
+     "Chase 19",
+     ""
+    ],
+    [
+     48,
+     49,
+     "Chase 20",
+     ""
+    ],
+    [
+     50,
+     51,
+     "Chase 21",
+     ""
+    ],
+    [
+     52,
+     53,
+     "Chase 22",
+     ""
+    ],
+    [
+     54,
+     55,
+     "Chase 23",
+     ""
+    ],
+    [
+     56,
+     57,
+     "Chase 24",
+     ""
+    ],
+    [
+     58,
+     59,
+     "Chase 25",
+     ""
+    ],
+    [
+     60,
+     61,
+     "Chase 26",
+     ""
+    ],
+    [
+     62,
+     63,
+     "Chase 27",
+     ""
+    ],
+    [
+     64,
+     65,
+     "Chase 28",
+     ""
+    ],
+    [
+     66,
+     67,
+     "Chase 29",
+     ""
+    ],
+    [
+     68,
+     69,
+     "Chase 30",
+     ""
+    ],
+    [
+     70,
+     71,
+     "Chase 31",
+     ""
+    ],
+    [
+     72,
+     73,
+     "Chase 32",
+     ""
+    ],
+    [
+     74,
+     75,
+     "Chase 33",
+     ""
+    ],
+    [
+     76,
+     77,
+     "Chase 34",
+     ""
+    ],
+    [
+     78,
+     79,
+     "Chase 35",
+     ""
+    ],
+    [
+     80,
+     81,
+     "Chase 36",
+     ""
+    ],
+    [
+     82,
+     83,
+     "Chase 37",
+     ""
+    ],
+    [
+     84,
+     85,
+     "Chase 38",
+     ""
+    ],
+    [
+     86,
+     87,
+     "Chase 39",
+     ""
+    ],
+    [
+     88,
+     89,
+     "Chase 40",
+     ""
+    ],
+    [
+     90,
+     91,
+     "Chase 41",
+     ""
+    ],
+    [
+     92,
+     93,
+     "Chase 42",
+     ""
+    ],
+    [
+     94,
+     95,
+     "Chase 43",
+     ""
+    ],
+    [
+     96,
+     97,
+     "Chase 44",
+     ""
+    ],
+    [
+     98,
+     99,
+     "Chase 45",
+     ""
+    ],
+    [
+     100,
+     101,
+     "Chase 46",
+     ""
+    ],
+    [
+     102,
+     103,
+     "Chase 47",
+     ""
+    ],
+    [
+     104,
+     105,
+     "Chase 48",
+     ""
+    ],
+    [
+     106,
+     107,
+     "Chase 49",
+     ""
+    ],
+    [
+     108,
+     109,
+     "Chase 50",
+     ""
+    ],
+    [
+     110,
+     111,
+     "Chase 51",
+     ""
+    ],
+    [
+     112,
+     113,
+     "Chase 52",
+     ""
+    ],
+    [
+     114,
+     115,
+     "Chase 53",
+     ""
+    ],
+    [
+     116,
+     117,
+     "Chase 54",
+     ""
+    ],
+    [
+     118,
+     119,
+     "Chase 55",
+     ""
+    ],
+    [
+     120,
+     121,
+     "Chase 56",
+     ""
+    ],
+    [
+     122,
+     123,
+     "Chase 57",
+     ""
+    ],
+    [
+     124,
+     125,
+     "Chase 58",
+     ""
+    ],
+    [
+     126,
+     127,
+     "Chase 59",
+     ""
+    ],
+    [
+     128,
+     129,
+     "Chase 60",
+     ""
+    ],
+    [
+     130,
+     131,
+     "Chase 61",
+     ""
+    ],
+    [
+     132,
+     133,
+     "Chase 62",
+     ""
+    ],
+    [
+     134,
+     135,
+     "Chase 63",
+     ""
+    ],
+    [
+     136,
+     137,
+     "Chase 64",
+     ""
+    ],
+    [
+     138,
+     139,
+     "Chase 65",
+     ""
+    ],
+    [
+     140,
+     141,
+     "Chase 66",
+     ""
+    ],
+    [
+     142,
+     143,
+     "Chase 67",
+     ""
+    ],
+    [
+     144,
+     145,
+     "Chase 68",
+     ""
+    ],
+    [
+     146,
+     147,
+     "Chase 69",
+     ""
+    ],
+    [
+     148,
+     149,
+     "Chase 70",
+     ""
+    ],
+    [
+     150,
+     151,
+     "Chase 71",
+     ""
+    ],
+    [
+     152,
+     153,
+     "Chase 72",
+     ""
+    ],
+    [
+     154,
+     155,
+     "Chase 73",
+     ""
+    ],
+    [
+     156,
+     157,
+     "Chase 74",
+     ""
+    ],
+    [
+     158,
+     159,
+     "Chase 75",
+     ""
+    ],
+    [
+     160,
+     161,
+     "Chase 76",
+     ""
+    ],
+    [
+     162,
+     163,
+     "Chase 77",
+     ""
+    ],
+    [
+     164,
+     165,
+     "Chase 78",
+     ""
+    ],
+    [
+     166,
+     167,
+     "Chase 79",
+     ""
+    ],
+    [
+     168,
+     169,
+     "Chase 80",
+     ""
+    ],
+    [
+     170,
+     171,
+     "Chase 81",
+     ""
+    ],
+    [
+     172,
+     173,
+     "Chase 82",
+     ""
+    ],
+    [
+     174,
+     175,
+     "Chase 83",
+     ""
+    ],
+    [
+     176,
+     177,
+     "Chase 84",
+     ""
+    ],
+    [
+     178,
+     179,
+     "Chase 85",
+     ""
+    ],
+    [
+     180,
+     181,
+     "Chase 86",
+     ""
+    ],
+    [
+     182,
+     183,
+     "Chase 87",
+     ""
+    ],
+    [
+     184,
+     185,
+     "Chase 88",
+     ""
+    ],
+    [
+     186,
+     187,
+     "Chase 89",
+     ""
+    ],
+    [
+     188,
+     189,
+     "Chase 90",
+     ""
+    ],
+    [
+     190,
+     191,
+     "Chase 91",
+     ""
+    ],
+    [
+     192,
+     193,
+     "Chase 92",
+     ""
+    ],
+    [
+     194,
+     195,
+     "Chase 93",
+     ""
+    ],
+    [
+     196,
+     197,
+     "Chase 94",
+     ""
+    ],
+    [
+     198,
+     199,
+     "Chase 95",
+     ""
+    ],
+    [
+     200,
+     201,
+     "Chase 96",
+     ""
+    ],
+    [
+     202,
+     203,
+     "Chase 97",
+     ""
+    ],
+    [
+     204,
+     205,
+     "Chase 98",
+     ""
+    ],
+    [
+     206,
+     207,
+     "Chase 99",
+     ""
+    ],
+    [
+     208,
+     209,
+     "Chase 100",
+     ""
+    ],
+    [
+     210,
+     211,
+     "Chase 101",
+     ""
+    ],
+    [
+     212,
+     213,
+     "Chase 102",
+     ""
+    ],
+    [
+     214,
+     215,
+     "Chase 103",
+     ""
+    ],
+    [
+     216,
+     217,
+     "Chase 104",
+     ""
+    ],
+    [
+     218,
+     219,
+     "Chase 105",
+     ""
+    ],
+    [
+     220,
+     221,
+     "Chase 106",
+     ""
+    ],
+    [
+     222,
+     223,
+     "Chase 107",
+     ""
+    ],
+    [
+     224,
+     225,
+     "Chase 108",
+     ""
+    ],
+    [
+     226,
+     227,
+     "Chase 109",
+     ""
+    ],
+    [
+     228,
+     229,
+     "Chase 110",
+     ""
+    ],
+    [
+     230,
+     231,
+     "Chase 111",
+     ""
+    ],
+    [
+     232,
+     233,
+     "Chase 112",
+     ""
+    ],
+    [
+     234,
+     235,
+     "Chase 113",
+     ""
+    ],
+    [
+     236,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 14,
+   "name": "Chase speed",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     125,
+     "Backward, fast to slow",
+     ""
+    ],
+    [
+     126,
+     130,
+     "Stop",
+     ""
+    ],
+    [
+     131,
+     255,
+     "Forward, slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 15,
+   "name": "Chase fade",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Zoom fine",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 16,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Reset / internal programs",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     79,
+     "Normal",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Reset all motors",
+     ""
+    ],
+    [
+     85,
+     87,
+     "Reset pan/tilt",
+     ""
+    ],
+    [
+     88,
+     96,
+     "No function",
+     ""
+    ],
+    [
+     97,
+     99,
+     "Reset other motors",
+     ""
+    ],
+    [
+     100,
+     119,
+     "Internal program 1",
+     ""
+    ],
+    [
+     120,
+     139,
+     "Internal program 2",
+     ""
+    ],
+    [
+     140,
+     159,
+     "Internal program 3",
+     ""
+    ],
+    [
+     160,
+     179,
+     "Internal program 4",
+     ""
+    ],
+    [
+     180,
+     199,
+     "Internal program 5",
+     ""
+    ],
+    [
+     200,
+     219,
+     "Internal program 6",
+     ""
+    ],
+    [
+     220,
+     239,
+     "Internal program 7",
+     ""
+    ],
+    [
+     240,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 19,
+   "name": "Red 1",
+   "role": "red",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 20,
+   "name": "Green 1",
+   "role": "green",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "Blue 1",
+   "role": "blue",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 22,
+   "name": "White 1",
+   "role": "white",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 23,
+   "name": "Red 2",
+   "role": "red",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 24,
+   "name": "Green 2",
+   "role": "green",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 25,
+   "name": "Blue 2",
+   "role": "blue",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 26,
+   "name": "White 2",
+   "role": "white",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 27,
+   "name": "Red 3",
+   "role": "red",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 28,
+   "name": "Green 3",
+   "role": "green",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 29,
+   "name": "Blue 3",
+   "role": "blue",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 30,
+   "name": "White 3",
+   "role": "white",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 31,
+   "name": "Red 4",
+   "role": "red",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 32,
+   "name": "Green 4",
+   "role": "green",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 33,
+   "name": "Blue 4",
+   "role": "blue",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 34,
+   "name": "White 4",
+   "role": "white",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 35,
+   "name": "Red 5",
+   "role": "red",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 36,
+   "name": "Green 5",
+   "role": "green",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 37,
+   "name": "Blue 5",
+   "role": "blue",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 38,
+   "name": "White 5",
+   "role": "white",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 39,
+   "name": "Red 6",
+   "role": "red",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 40,
+   "name": "Green 6",
+   "role": "green",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 41,
+   "name": "Blue 6",
+   "role": "blue",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 42,
+   "name": "White 6",
+   "role": "white",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 43,
+   "name": "Red 7",
+   "role": "red",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 44,
+   "name": "Green 7",
+   "role": "green",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 45,
+   "name": "Blue 7",
+   "role": "blue",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 46,
+   "name": "White 7",
+   "role": "white",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 47,
+   "name": "Red 8",
+   "role": "red",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 48,
+   "name": "Green 8",
+   "role": "green",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 49,
+   "name": "Blue 8",
+   "role": "blue",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 50,
+   "name": "White 8",
+   "role": "white",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 51,
+   "name": "Red 9",
+   "role": "red",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 52,
+   "name": "Green 9",
+   "role": "green",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 53,
+   "name": "Blue 9",
+   "role": "blue",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 54,
+   "name": "White 9",
+   "role": "white",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 55,
+   "name": "Red 10",
+   "role": "red",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 56,
+   "name": "Green 10",
+   "role": "green",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 57,
+   "name": "Blue 10",
+   "role": "blue",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 58,
+   "name": "White 10",
+   "role": "white",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 59,
+   "name": "Red 11",
+   "role": "red",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 60,
+   "name": "Green 11",
+   "role": "green",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 61,
+   "name": "Blue 11",
+   "role": "blue",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 62,
+   "name": "White 11",
+   "role": "white",
+   "cell": 11,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 63,
+   "name": "Red 12",
+   "role": "red",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 64,
+   "name": "Green 12",
+   "role": "green",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 65,
+   "name": "Blue 12",
+   "role": "blue",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 66,
+   "name": "White 12",
+   "role": "white",
+   "cell": 12,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 67,
+   "name": "Red 13",
+   "role": "red",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 68,
+   "name": "Green 13",
+   "role": "green",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 69,
+   "name": "Blue 13",
+   "role": "blue",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 70,
+   "name": "White 13",
+   "role": "white",
+   "cell": 13,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 71,
+   "name": "Red 14",
+   "role": "red",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 72,
+   "name": "Green 14",
+   "role": "green",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 73,
+   "name": "Blue 14",
+   "role": "blue",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 74,
+   "name": "White 14",
+   "role": "white",
+   "cell": 14,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 75,
+   "name": "Red 15",
+   "role": "red",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 76,
+   "name": "Green 15",
+   "role": "green",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 77,
+   "name": "Blue 15",
+   "role": "blue",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 78,
+   "name": "White 15",
+   "role": "white",
+   "cell": 15,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 79,
+   "name": "Red 16",
+   "role": "red",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 80,
+   "name": "Green 16",
+   "role": "green",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 81,
+   "name": "Blue 16",
+   "role": "blue",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 82,
+   "name": "White 16",
+   "role": "white",
+   "cell": 16,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 83,
+   "name": "Red 17",
+   "role": "red",
+   "cell": 17,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 84,
+   "name": "Green 17",
+   "role": "green",
+   "cell": 17,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 85,
+   "name": "Blue 17",
+   "role": "blue",
+   "cell": 17,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 86,
+   "name": "White 17",
+   "role": "white",
+   "cell": 17,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 87,
+   "name": "Red 18",
+   "role": "red",
+   "cell": 18,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 88,
+   "name": "Green 18",
+   "role": "green",
+   "cell": 18,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 89,
+   "name": "Blue 18",
+   "role": "blue",
+   "cell": 18,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 90,
+   "name": "White 18",
+   "role": "white",
+   "cell": 18,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 91,
+   "name": "Red 19",
+   "role": "red",
+   "cell": 19,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 92,
+   "name": "Green 19",
+   "role": "green",
+   "cell": 19,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 93,
+   "name": "Blue 19",
+   "role": "blue",
+   "cell": 19,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 94,
+   "name": "White 19",
+   "role": "white",
+   "cell": 19,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 95,
+   "name": "Red 20",
+   "role": "red",
+   "cell": 20,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 96,
+   "name": "Green 20",
+   "role": "green",
+   "cell": 20,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 97,
+   "name": "Blue 20",
+   "role": "blue",
+   "cell": 20,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 98,
+   "name": "White 20",
+   "role": "white",
+   "cell": 20,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 99,
+   "name": "Red 21",
+   "role": "red",
+   "cell": 21,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 100,
+   "name": "Green 21",
+   "role": "green",
+   "cell": 21,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 101,
+   "name": "Blue 21",
+   "role": "blue",
+   "cell": 21,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 102,
+   "name": "White 21",
+   "role": "white",
+   "cell": 21,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 103,
+   "name": "Red 22",
+   "role": "red",
+   "cell": 22,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 104,
+   "name": "Green 22",
+   "role": "green",
+   "cell": 22,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 105,
+   "name": "Blue 22",
+   "role": "blue",
+   "cell": 22,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 106,
+   "name": "White 22",
+   "role": "white",
+   "cell": 22,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 107,
+   "name": "Red 23",
+   "role": "red",
+   "cell": 23,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 108,
+   "name": "Green 23",
+   "role": "green",
+   "cell": 23,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 109,
+   "name": "Blue 23",
+   "role": "blue",
+   "cell": 23,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 110,
+   "name": "White 23",
+   "role": "white",
+   "cell": 23,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 111,
+   "name": "Red 24",
+   "role": "red",
+   "cell": 24,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 112,
+   "name": "Green 24",
+   "role": "green",
+   "cell": 24,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 113,
+   "name": "Blue 24",
+   "role": "blue",
+   "cell": 24,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 114,
+   "name": "White 24",
+   "role": "white",
+   "cell": 24,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 115,
+   "name": "Red 25",
+   "role": "red",
+   "cell": 25,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 116,
+   "name": "Green 25",
+   "role": "green",
+   "cell": 25,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 117,
+   "name": "Blue 25",
+   "role": "blue",
+   "cell": 25,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 118,
+   "name": "White 25",
+   "role": "white",
+   "cell": 25,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "MagicPanel-FX_Manual.pdf (generic manual, no maker named; its Standard mode matches the show)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "MagicPanel-FX (175/Standard)",
+ "match": [
+  "magicpanel",
+  "MagicPanel FX"
+ ]
+}

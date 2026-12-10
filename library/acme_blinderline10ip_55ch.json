@@ -1,0 +1,806 @@
+{
+ "manufacturer": "ACME",
+ "model": "Blinder Line 10 IP",
+ "manufacturer_id": "0x3806",
+ "model_id": "0x07E6",
+ "personality": 1,
+ "mode": "55CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Special function",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     29,
+     "Null",
+     ""
+    ],
+    [
+     30,
+     39,
+     "Dimmer curve: Linear (hold 3 s)",
+     ""
+    ],
+    [
+     40,
+     49,
+     "Dimmer curve: Square law (hold 3 s)",
+     ""
+    ],
+    [
+     50,
+     59,
+     "Dimmer curve: Inv. square law (hold 3 s)",
+     ""
+    ],
+    [
+     60,
+     69,
+     "Dimmer curve: S curve (hold 3 s)",
+     ""
+    ],
+    [
+     70,
+     99,
+     "Null",
+     ""
+    ],
+    [
+     100,
+     109,
+     "LED frequency setting enable (hold 3 s)",
+     ""
+    ],
+    [
+     110,
+     119,
+     "LED frequency setting disable (hold 3 s)",
+     ""
+    ],
+    [
+     120,
+     122,
+     "Null",
+     ""
+    ],
+    [
+     123,
+     123,
+     "LED frequency 900Hz (hold 3 s)",
+     ""
+    ],
+    [
+     124,
+     124,
+     "LED frequency 1000Hz (hold 3 s)",
+     ""
+    ],
+    [
+     125,
+     125,
+     "LED frequency 1100Hz (hold 3 s)",
+     ""
+    ],
+    [
+     126,
+     126,
+     "LED frequency 1200Hz (hold 3 s)",
+     ""
+    ],
+    [
+     127,
+     127,
+     "LED frequency 1300Hz (hold 3 s)",
+     ""
+    ],
+    [
+     128,
+     128,
+     "LED frequency 1400Hz (hold 3 s)",
+     ""
+    ],
+    [
+     129,
+     129,
+     "LED frequency 1500Hz (hold 3 s)",
+     ""
+    ],
+    [
+     130,
+     130,
+     "LED frequency 2500Hz (hold 3 s)",
+     ""
+    ],
+    [
+     131,
+     131,
+     "LED frequency 4000Hz (hold 3 s)",
+     ""
+    ],
+    [
+     132,
+     132,
+     "LED frequency 5000Hz (hold 3 s)",
+     ""
+    ],
+    [
+     133,
+     133,
+     "LED frequency 6000Hz (hold 3 s)",
+     ""
+    ],
+    [
+     134,
+     134,
+     "LED frequency 10KHz (hold 3 s)",
+     ""
+    ],
+    [
+     135,
+     135,
+     "LED frequency 15KHz (hold 3 s)",
+     ""
+    ],
+    [
+     136,
+     136,
+     "LED frequency 20KHz (hold 3 s)",
+     ""
+    ],
+    [
+     137,
+     137,
+     "LED frequency 25KHz (hold 3 s)",
+     ""
+    ],
+    [
+     138,
+     139,
+     "Null",
+     ""
+    ],
+    [
+     140,
+     179,
+     "Null",
+     ""
+    ],
+    [
+     180,
+     189,
+     "Dimmer speed: Fast (hold 3 s)",
+     ""
+    ],
+    [
+     190,
+     199,
+     "Dimmer speed: Smooth (hold 3 s)",
+     ""
+    ],
+    [
+     200,
+     209,
+     "Dimmer speed: Tungsten (hold 3 s)",
+     ""
+    ],
+    [
+     210,
+     219,
+     "Invert pixel: No (hold 3 s)",
+     ""
+    ],
+    [
+     220,
+     229,
+     "Invert pixel: Yes (hold 3 s)",
+     ""
+    ],
+    [
+     230,
+     230,
+     "Dimming start mode: High (hold 3 s)",
+     ""
+    ],
+    [
+     231,
+     231,
+     "Dimming start mode: Low (hold 3 s)",
+     ""
+    ],
+    [
+     232,
+     255,
+     "Null",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 2,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     42,
+     "Null",
+     ""
+    ],
+    [
+     43,
+     85,
+     "Frost 1",
+     ""
+    ],
+    [
+     86,
+     127,
+     "Frost 2",
+     ""
+    ],
+    [
+     128,
+     255,
+     "Frost 0-100%",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 3,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 8,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     7,
+     "Closed",
+     "closed"
+    ],
+    [
+     8,
+     15,
+     "Open",
+     "open"
+    ],
+    [
+     16,
+     131,
+     "Strobe slow to fast",
+     "strobe"
+    ],
+    [
+     132,
+     139,
+     "Open",
+     "open"
+    ],
+    [
+     140,
+     181,
+     "Fast open, slow close, slow to fast",
+     "strobe"
+    ],
+    [
+     182,
+     189,
+     "Open",
+     "open"
+    ],
+    [
+     190,
+     231,
+     "Slow open, fast close, slow to fast",
+     "strobe"
+    ],
+    [
+     232,
+     239,
+     "Open",
+     "open"
+    ],
+    [
+     240,
+     247,
+     "Random strobe slow to fast",
+     "strobe"
+    ],
+    [
+     248,
+     255,
+     "Open",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 4,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Dimmer fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 4,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "White 1",
+   "role": "white",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Red 1",
+   "role": "red",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Green 1",
+   "role": "green",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "Blue 1",
+   "role": "blue",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Amber 1",
+   "role": "amber",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "White 2",
+   "role": "white",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Red 2",
+   "role": "red",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Green 2",
+   "role": "green",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "Blue 2",
+   "role": "blue",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Amber 2",
+   "role": "amber",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "White 3",
+   "role": "white",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Red 3",
+   "role": "red",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Green 3",
+   "role": "green",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 19,
+   "name": "Blue 3",
+   "role": "blue",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 20,
+   "name": "Amber 3",
+   "role": "amber",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "White 4",
+   "role": "white",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 22,
+   "name": "Red 4",
+   "role": "red",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 23,
+   "name": "Green 4",
+   "role": "green",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 24,
+   "name": "Blue 4",
+   "role": "blue",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 25,
+   "name": "Amber 4",
+   "role": "amber",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 26,
+   "name": "White 5",
+   "role": "white",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 27,
+   "name": "Red 5",
+   "role": "red",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 28,
+   "name": "Green 5",
+   "role": "green",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 29,
+   "name": "Blue 5",
+   "role": "blue",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 30,
+   "name": "Amber 5",
+   "role": "amber",
+   "cell": 5,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 31,
+   "name": "White 6",
+   "role": "white",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 32,
+   "name": "Red 6",
+   "role": "red",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 33,
+   "name": "Green 6",
+   "role": "green",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 34,
+   "name": "Blue 6",
+   "role": "blue",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 35,
+   "name": "Amber 6",
+   "role": "amber",
+   "cell": 6,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 36,
+   "name": "White 7",
+   "role": "white",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 37,
+   "name": "Red 7",
+   "role": "red",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 38,
+   "name": "Green 7",
+   "role": "green",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 39,
+   "name": "Blue 7",
+   "role": "blue",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 40,
+   "name": "Amber 7",
+   "role": "amber",
+   "cell": 7,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 41,
+   "name": "White 8",
+   "role": "white",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 42,
+   "name": "Red 8",
+   "role": "red",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 43,
+   "name": "Green 8",
+   "role": "green",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 44,
+   "name": "Blue 8",
+   "role": "blue",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 45,
+   "name": "Amber 8",
+   "role": "amber",
+   "cell": 8,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 46,
+   "name": "White 9",
+   "role": "white",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 47,
+   "name": "Red 9",
+   "role": "red",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 48,
+   "name": "Green 9",
+   "role": "green",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 49,
+   "name": "Blue 9",
+   "role": "blue",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 50,
+   "name": "Amber 9",
+   "role": "amber",
+   "cell": 9,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 51,
+   "name": "White 10",
+   "role": "white",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 52,
+   "name": "Red 10",
+   "role": "red",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 53,
+   "name": "Green 10",
+   "role": "green",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 54,
+   "name": "Blue 10",
+   "role": "blue",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 55,
+   "name": "Amber 10",
+   "role": "amber",
+   "cell": 10,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "ACME Blinder Line 10 IP manual rev H (firmware V1.6+)",
+ "notes": "",
+ "onyx_model": "ACME BlinderLine10-IP (247/Mode2)",
+ "macros_from": "",
+ "match": [
+  "BLB 10",
+  "Blinder Line 10",
+  "BlinderLine10"
+ ],
+ "macros": {}
+}

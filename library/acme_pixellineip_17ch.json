@@ -1,0 +1,172 @@
+{
+ "manufacturer": "ACME",
+ "model": "Pixel Line IP",
+ "manufacturer_id": "0x3806",
+ "model_id": "0x0000",
+ "personality": 6,
+ "mode": "17CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Red 1",
+   "role": "red",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Green 1",
+   "role": "green",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Blue 1",
+   "role": "blue",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Red 2",
+   "role": "red",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Green 2",
+   "role": "green",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "Blue 2",
+   "role": "blue",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Red 3",
+   "role": "red",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Green 3",
+   "role": "green",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "Blue 3",
+   "role": "blue",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "Red 4",
+   "role": "red",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "Green 4",
+   "role": "green",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Blue 4",
+   "role": "blue",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "White 1",
+   "role": "white",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "White 2",
+   "role": "white",
+   "cell": 2,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "White 3",
+   "role": "white",
+   "cell": 3,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "White 4",
+   "role": "white",
+   "cell": 4,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "ACME Pixel Line IP manual rev N (firmware V2.6+)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "ACME BlinderLine10-IP (247/Mode2)",
+ "match": [
+  "Pixel Line",
+  "PixelLine",
+  "PXL"
+ ]
+}

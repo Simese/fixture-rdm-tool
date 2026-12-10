@@ -1,0 +1,300 @@
+{
+ "manufacturer": "ACME",
+ "model": "Pixel Line IP",
+ "manufacturer_id": "0x3806",
+ "model_id": "0x0000",
+ "personality": 1,
+ "mode": "7CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Red",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Green",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Blue",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Colour macro",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     9,
+     "Null",
+     ""
+    ],
+    [
+     10,
+     17,
+     "Colour 1",
+     ""
+    ],
+    [
+     18,
+     24,
+     "Colour 2",
+     ""
+    ],
+    [
+     25,
+     32,
+     "Colour 3",
+     ""
+    ],
+    [
+     33,
+     39,
+     "Colour 4",
+     ""
+    ],
+    [
+     40,
+     47,
+     "Colour 5",
+     ""
+    ],
+    [
+     48,
+     54,
+     "Colour 6",
+     ""
+    ],
+    [
+     55,
+     61,
+     "Colour 7",
+     ""
+    ],
+    [
+     62,
+     69,
+     "Colour 8",
+     ""
+    ],
+    [
+     70,
+     76,
+     "Colour 9",
+     ""
+    ],
+    [
+     77,
+     84,
+     "Colour 10",
+     ""
+    ],
+    [
+     85,
+     91,
+     "Colour 11",
+     ""
+    ],
+    [
+     92,
+     99,
+     "Colour 12",
+     ""
+    ],
+    [
+     100,
+     106,
+     "Colour 13",
+     ""
+    ],
+    [
+     107,
+     113,
+     "Colour 14",
+     ""
+    ],
+    [
+     114,
+     121,
+     "Colour 15",
+     ""
+    ],
+    [
+     122,
+     128,
+     "Colour 16",
+     ""
+    ],
+    [
+     129,
+     136,
+     "Colour 17",
+     ""
+    ],
+    [
+     137,
+     143,
+     "Colour 18",
+     ""
+    ],
+    [
+     144,
+     151,
+     "Colour 19",
+     ""
+    ],
+    [
+     152,
+     158,
+     "Colour 20",
+     ""
+    ],
+    [
+     159,
+     165,
+     "Colour 21",
+     ""
+    ],
+    [
+     166,
+     173,
+     "Colour 22",
+     ""
+    ],
+    [
+     174,
+     180,
+     "Colour 23",
+     ""
+    ],
+    [
+     181,
+     188,
+     "Colour 24",
+     ""
+    ],
+    [
+     189,
+     195,
+     "Colour 25",
+     ""
+    ],
+    [
+     196,
+     203,
+     "Colour 26",
+     ""
+    ],
+    [
+     204,
+     210,
+     "Colour 27",
+     ""
+    ],
+    [
+     211,
+     217,
+     "Colour 28",
+     ""
+    ],
+    [
+     218,
+     225,
+     "Colour 29",
+     ""
+    ],
+    [
+     226,
+     232,
+     "Colour 30",
+     ""
+    ],
+    [
+     233,
+     240,
+     "Colour 31",
+     ""
+    ],
+    [
+     241,
+     247,
+     "Colour 32",
+     ""
+    ],
+    [
+     248,
+     255,
+     "Colour 33",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 5,
+   "name": "Dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "Off",
+     ""
+    ],
+    [
+     6,
+     255,
+     "Dimmer 0-100%",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Dimmer fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 5,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "ACME Pixel Line IP manual rev N (firmware V2.6+)",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "ACME BlinderLine10-IP (247/Mode2)",
+ "match": [
+  "Pixel Line",
+  "PixelLine",
+  "PXL"
+ ]
+}

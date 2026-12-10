@@ -1,0 +1,178 @@
+{
+ "manufacturer": "Martin",
+ "model": "MAC Quantum Wash",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 0,
+ "mode": "Basic",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Intensity",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Intensity fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 2,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Red",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Red fine",
+   "role": "red",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 4,
+   "ranges": []
+  },
+  {
+   "offset": 6,
+   "name": "Green",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 7,
+   "name": "Green Fine",
+   "role": "green",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 6,
+   "ranges": []
+  },
+  {
+   "offset": 8,
+   "name": "Blue",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 9,
+   "name": "Blue Fine",
+   "role": "blue",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 8,
+   "ranges": []
+  },
+  {
+   "offset": 10,
+   "name": "CTC",
+   "role": "cto",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 11,
+   "name": "Color (cell 1)",
+   "role": "color_wheel",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Zoom (cell 1)",
+   "role": "zoom",
+   "cell": 1,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 13,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "Pan fine",
+   "role": "pan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 13,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 15,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "Control",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     12,
+     12,
+     "Reset all (hold)",
+     "reset"
+    ]
+   ]
+  }
+ ],
+ "source": "ONYX test show: only the channels the show uses are named - full chart still needed",
+ "notes": "",
+ "onyx_model": "MAC Quantum Wash (144/Basic)",
+ "macros_from": "",
+ "match": [
+  "quantumwash"
+ ],
+ "macros": {}
+}

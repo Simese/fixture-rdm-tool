@@ -1,0 +1,2735 @@
+{
+ "manufacturer": "Robe",
+ "model": "iForte",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 2,
+ "mode": "Mode 2",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "Pan",
+   "role": "pan",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Pan Fine",
+   "role": "pan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 1,
+   "ranges": []
+  },
+  {
+   "offset": 3,
+   "name": "Tilt",
+   "role": "tilt",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 4,
+   "name": "Tilt fine",
+   "role": "tilt",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 3,
+   "ranges": []
+  },
+  {
+   "offset": 5,
+   "name": "Pan/Tilt speed , Pan/Tilt time",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Standard mode",
+     ""
+    ],
+    [
+     1,
+     1,
+     "Max. Speed Mode",
+     ""
+    ],
+    [
+     2,
+     255,
+     "Speed from max. to min. / Time from 0.2 sec. to 25.5 sec.",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 6,
+   "name": "Power/Special functions",
+   "role": "control",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     5,
+     "Reserved",
+     ""
+    ],
+    [
+     6,
+     7,
+     "Standby mode: On (fixture effects are deactivated, light output is",
+     ""
+    ],
+    [
+     8,
+     9,
+     "Standby mode: Off",
+     ""
+    ],
+    [
+     10,
+     14,
+     "DMX input: Wired DMX *",
+     ""
+    ],
+    [
+     15,
+     19,
+     "DMX input: Wireless DMX *",
+     ""
+    ],
+    [
+     20,
+     24,
+     "Graphic display: On",
+     ""
+    ],
+    [
+     25,
+     29,
+     "Graphic display: Off",
+     ""
+    ],
+    [
+     30,
+     31,
+     "Quiet mode: Fans On at blackout",
+     ""
+    ],
+    [
+     32,
+     33,
+     "Quiet mode: Fans Off at blackout",
+     ""
+    ],
+    [
+     34,
+     35,
+     "Pressure test: On ( fixture does not respond to DMX during the test",
+     ""
+    ],
+    [
+     36,
+     37,
+     "Pressure test: Off",
+     ""
+    ],
+    [
+     38,
+     39,
+     "Reserved",
+     ""
+    ],
+    [
+     40,
+     44,
+     "Pan/Tilt mode: Speed",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Pan/Tilt mode: Time",
+     ""
+    ],
+    [
+     50,
+     54,
+     "Blackout while pan/tilt moving: On",
+     ""
+    ],
+    [
+     55,
+     59,
+     "Blackout while pan/tilt moving: Off",
+     ""
+    ],
+    [
+     60,
+     64,
+     "Blackout while gobo wheels moving: On",
+     ""
+    ],
+    [
+     65,
+     69,
+     "Blackout while gobo wheels moving: Off",
+     ""
+    ],
+    [
+     70,
+     74,
+     "Blackout while colour wheels moving: On",
+     ""
+    ],
+    [
+     75,
+     79,
+     "Blackout while colour wheels moving: Off",
+     ""
+    ],
+    [
+     80,
+     84,
+     "Fans mode: Auto",
+     ""
+    ],
+    [
+     85,
+     89,
+     "Fans mode: High",
+     ""
+    ],
+    [
+     90,
+     91,
+     "Fans mode: Super Quiet",
+     ""
+    ],
+    [
+     92,
+     94,
+     "Reserved",
+     ""
+    ],
+    [
+     95,
+     99,
+     "Dimmer curve: Super Square Law",
+     ""
+    ],
+    [
+     100,
+     104,
+     "Focus Tracking: On",
+     ""
+    ],
+    [
+     105,
+     109,
+     "Focus Tracking: Off",
+     ""
+    ],
+    [
+     110,
+     114,
+     "Dimmer curve: Square law",
+     ""
+    ],
+    [
+     115,
+     119,
+     "Dimmer curve: Linear",
+     ""
+    ],
+    [
+     120,
+     124,
+     "Parking position: On",
+     ""
+    ],
+    [
+     125,
+     129,
+     "Parking position: Off",
+     ""
+    ],
+    [
+     130,
+     139,
+     "Total Fixture reset (except pan/tilt)",
+     ""
+    ],
+    [
+     140,
+     149,
+     "Pan/Tilt reset",
+     ""
+    ],
+    [
+     150,
+     159,
+     "Colour system reset",
+     ""
+    ],
+    [
+     160,
+     169,
+     "Gobo wheels/effect wheel reset",
+     ""
+    ],
+    [
+     170,
+     179,
+     "Reserved",
+     ""
+    ],
+    [
+     180,
+     189,
+     "Zoom/focus/frost/prisms reset",
+     ""
+    ],
+    [
+     190,
+     199,
+     "Iris /framing shutters reset",
+     ""
+    ],
+    [
+     200,
+     209,
+     "Total fixture reset (including pan/tilt)",
+     ""
+    ],
+    [
+     210,
+     218,
+     "Reserved",
+     ""
+    ],
+    [
+     219,
+     220,
+     "Gobo indexing: Maximum speed and shortcut",
+     ""
+    ],
+    [
+     221,
+     222,
+     "Gobo indexing: Follow speed and direction",
+     ""
+    ],
+    [
+     223,
+     224,
+     "Gobo indexing: Maximum speed and follow direction",
+     ""
+    ],
+    [
+     225,
+     229,
+     "RoboSpot enabled",
+     ""
+    ],
+    [
+     230,
+     234,
+     "RoboSpot disabled - except handle faders and pan/tilt",
+     ""
+    ],
+    [
+     235,
+     239,
+     "RoboSpot fully disabled",
+     ""
+    ],
+    [
+     240,
+     240,
+     "Disabled \"Quiet mode\"",
+     ""
+    ],
+    [
+     241,
+     255,
+     "Quiet mode - fan noise control from min. to max.",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 7,
+   "name": "LED frequency selection",
+   "role": "other",
+   "cell": 0,
+   "default": 10,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     4,
+     "PWM frequency from Display menu (fixture utilizes PWM",
+     ""
+    ],
+    [
+     25,
+     255,
+     "Reserved (fixture utilizes PWM frequency set in the display menu item",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 8,
+   "name": "LED frequency fine adjusting",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     1,
+     "Selected LED Frequency",
+     ""
+    ],
+    [
+     2,
+     2,
+     "LED Frequency (step -126)",
+     ""
+    ],
+    [
+     3,
+     3,
+     "LED Frequency (step -125)",
+     ""
+    ],
+    [
+     4,
+     4,
+     "LED Frequency (step -124)",
+     ""
+    ],
+    [
+     125,
+     125,
+     "LED Frequency (step -3)",
+     ""
+    ],
+    [
+     126,
+     126,
+     "LED Frequency (step -2)",
+     ""
+    ],
+    [
+     127,
+     127,
+     "LED Frequency (step -1)",
+     ""
+    ],
+    [
+     128,
+     128,
+     "Selected LED Frequency",
+     ""
+    ],
+    [
+     129,
+     129,
+     "LED Frequency (step +1)",
+     ""
+    ],
+    [
+     130,
+     130,
+     "LED Frequency (step +2)",
+     ""
+    ],
+    [
+     131,
+     131,
+     "LED Frequency (step +3)",
+     ""
+    ],
+    [
+     252,
+     252,
+     "LED Frequency (step +124)",
+     ""
+    ],
+    [
+     253,
+     253,
+     "LED Frequency (step +125)",
+     ""
+    ],
+    [
+     254,
+     254,
+     "LED Frequency (step +126)",
+     ""
+    ],
+    [
+     255,
+     255,
+     "Selected LED Frequency",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 9,
+   "name": "Max. light intensity indication and setting",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     10,
+     "No function",
+     ""
+    ],
+    [
+     11,
+     20,
+     "Indication of drop of max. light intensity",
+     ""
+    ],
+    [
+     21,
+     30,
+     "Set drop by 6-10% (RED)",
+     ""
+    ],
+    [
+     31,
+     40,
+     "Set drop by 11-15% (GREEN)",
+     ""
+    ],
+    [
+     41,
+     50,
+     "Set drop by 16-20% (BLUE)",
+     ""
+    ],
+    [
+     51,
+     60,
+     "Set drop by 21-25% (CYAN)",
+     ""
+    ],
+    [
+     61,
+     70,
+     "Set drop by 26-30% (MAGENTA)",
+     ""
+    ],
+    [
+     71,
+     80,
+     "Set drop by 31-35% (YELLOW)",
+     ""
+    ],
+    [
+     81,
+     90,
+     "Set drop by 36-40% (ORANGE)",
+     ""
+    ],
+    [
+     91,
+     100,
+     "Original intensity (WHITE)",
+     ""
+    ],
+    [
+     101,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 10,
+   "name": "Colour wheel 1",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Open/white",
+     ""
+    ],
+    [
+     21,
+     21,
+     "Deep red",
+     ""
+    ],
+    [
+     43,
+     43,
+     "Deep blue",
+     ""
+    ],
+    [
+     64,
+     64,
+     "Orange",
+     ""
+    ],
+    [
+     86,
+     86,
+     "Green",
+     ""
+    ],
+    [
+     107,
+     107,
+     "Congo blue",
+     ""
+    ],
+    [
+     128,
+     129,
+     "Open/White",
+     ""
+    ],
+    [
+     130,
+     141,
+     "Deep red",
+     ""
+    ],
+    [
+     142,
+     153,
+     "Deep blue",
+     ""
+    ],
+    [
+     154,
+     165,
+     "Orange",
+     ""
+    ],
+    [
+     166,
+     177,
+     "Green",
+     ""
+    ],
+    [
+     178,
+     189,
+     "Congo blue",
+     ""
+    ],
+    [
+     190,
+     215,
+     "Forwards rainbow effect from fast to slow",
+     ""
+    ],
+    [
+     216,
+     217,
+     "No rotation",
+     ""
+    ],
+    [
+     218,
+     243,
+     "Backwards rainbow effect from slow to fast",
+     ""
+    ],
+    [
+     244,
+     249,
+     "Reserved",
+     ""
+    ],
+    [
+     250,
+     255,
+     "Auto random colour selection from fast to slow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 11,
+   "name": "Colour wheel 1-fine positioning",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 10,
+   "ranges": []
+  },
+  {
+   "offset": 12,
+   "name": "Colour wheel 2",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Open/white",
+     ""
+    ],
+    [
+     21,
+     21,
+     "Multicolour",
+     ""
+    ],
+    [
+     43,
+     43,
+     "Laser green",
+     ""
+    ],
+    [
+     64,
+     64,
+     "Lavender",
+     ""
+    ],
+    [
+     86,
+     86,
+     "Filter CRI 80",
+     ""
+    ],
+    [
+     107,
+     107,
+     "Filter CRI 90",
+     ""
+    ],
+    [
+     128,
+     129,
+     "Open/White",
+     ""
+    ],
+    [
+     130,
+     141,
+     "Multicolour",
+     ""
+    ],
+    [
+     142,
+     153,
+     "Laser green",
+     ""
+    ],
+    [
+     154,
+     165,
+     "Lavender",
+     ""
+    ],
+    [
+     166,
+     177,
+     "Filter CRI 80",
+     ""
+    ],
+    [
+     178,
+     189,
+     "Filter CRI 90",
+     ""
+    ],
+    [
+     190,
+     215,
+     "Forwards rainbow effect from fast to slow",
+     ""
+    ],
+    [
+     216,
+     217,
+     "No rotation",
+     ""
+    ],
+    [
+     218,
+     243,
+     "Backwards rainbow effect from slow to fast",
+     ""
+    ],
+    [
+     244,
+     249,
+     "Reserved",
+     ""
+    ],
+    [
+     250,
+     255,
+     "Auto random colour selection from fast to slow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 13,
+   "name": "Colour wheel 2-fine positioning",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 12,
+   "ranges": []
+  },
+  {
+   "offset": 14,
+   "name": "Cyan",
+   "role": "cyan",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 15,
+   "name": "Magenta",
+   "role": "magenta",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 16,
+   "name": "Yellow",
+   "role": "yellow",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 17,
+   "name": "CTO",
+   "role": "cto",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 18,
+   "name": "Green correction",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Uncorrected white",
+     ""
+    ],
+    [
+     1,
+     127,
+     "Minus green --> uncorrected white",
+     ""
+    ],
+    [
+     128,
+     128,
+     "Uncorrected white",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Uncorrected white --> Plus green",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 19,
+   "name": "Virtual colour wheel",
+   "role": "color_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "No function",
+     ""
+    ],
+    [
+     1,
+     2,
+     "Filter 4 (Medium Bastard Amber)",
+     ""
+    ],
+    [
+     3,
+     4,
+     "Filter 10 (Medium Yellow)",
+     ""
+    ],
+    [
+     5,
+     6,
+     "Filter 19 (Fire)",
+     ""
+    ],
+    [
+     7,
+     8,
+     "Filter 26 (Bright Red)",
+     ""
+    ],
+    [
+     9,
+     10,
+     "Filter 58 (Lavender)",
+     ""
+    ],
+    [
+     11,
+     12,
+     "Filter 68 (Sky Blue)",
+     ""
+    ],
+    [
+     13,
+     14,
+     "Filter 71 (Tokyo Blue)",
+     ""
+    ],
+    [
+     15,
+     16,
+     "Filter 79 (Just Blue)",
+     ""
+    ],
+    [
+     17,
+     18,
+     "Filter 88 (Lime Green)",
+     ""
+    ],
+    [
+     19,
+     20,
+     "Filter 90 (Dark Yellow Green)",
+     ""
+    ],
+    [
+     21,
+     22,
+     "Filter 100 (Spring Yellow)",
+     ""
+    ],
+    [
+     23,
+     24,
+     "Filter 101 (Yellow)",
+     ""
+    ],
+    [
+     25,
+     26,
+     "Filter 102 (Light Amber)",
+     ""
+    ],
+    [
+     27,
+     28,
+     "Filter 103 (Straw)",
+     ""
+    ],
+    [
+     29,
+     30,
+     "Filter 104 (Deep Amber)",
+     ""
+    ],
+    [
+     31,
+     32,
+     "Filter 105 (Orange)",
+     ""
+    ],
+    [
+     33,
+     34,
+     "Filter 106 (Primary Red)",
+     ""
+    ],
+    [
+     35,
+     36,
+     "Filter 111 (Dark Pink)",
+     ""
+    ],
+    [
+     37,
+     38,
+     "Filter 115 (Peacock Blue)",
+     ""
+    ],
+    [
+     39,
+     40,
+     "Filter 116 (Medium Blue-Green)",
+     ""
+    ],
+    [
+     41,
+     42,
+     "Filter 117 (Steel Blue)",
+     ""
+    ],
+    [
+     43,
+     44,
+     "Filter 118 (Light Blue)",
+     ""
+    ],
+    [
+     45,
+     46,
+     "Filter 119 (Dark Blue)",
+     ""
+    ],
+    [
+     47,
+     48,
+     "Filter 120 (Deep Blue)",
+     ""
+    ],
+    [
+     49,
+     50,
+     "Filter 121 (Filter Green)",
+     ""
+    ],
+    [
+     51,
+     52,
+     "Filter 128 (Bright Pink)",
+     ""
+    ],
+    [
+     53,
+     54,
+     "Filter 131 (Marine Blue)",
+     ""
+    ],
+    [
+     55,
+     56,
+     "Filter 132 (Medium Blue)",
+     ""
+    ],
+    [
+     57,
+     58,
+     "Filter 134 (Golden Amber)",
+     ""
+    ],
+    [
+     59,
+     60,
+     "Filter 135 (Deep Golden Amber)",
+     ""
+    ],
+    [
+     61,
+     62,
+     "Filter 136 (Pale Lavender)",
+     ""
+    ],
+    [
+     63,
+     64,
+     "Filter 137 (Special Lavender)",
+     ""
+    ],
+    [
+     65,
+     66,
+     "Filter 138 (Pale Green)",
+     ""
+    ],
+    [
+     67,
+     68,
+     "Filter 139 (Primary Green)",
+     ""
+    ],
+    [
+     69,
+     70,
+     "Filter 141 (Bright Blue)",
+     ""
+    ],
+    [
+     71,
+     72,
+     "Filter 147 (Apricot)",
+     ""
+    ],
+    [
+     73,
+     74,
+     "Filter 148 (Bright Rose)",
+     ""
+    ],
+    [
+     75,
+     76,
+     "Filter 152 (Pale Gold)",
+     ""
+    ],
+    [
+     77,
+     78,
+     "Filter 154 (Pale Rose)",
+     ""
+    ],
+    [
+     79,
+     80,
+     "Filter 157 (Pink)",
+     ""
+    ],
+    [
+     81,
+     82,
+     "Filter 158 (Deep Orange)",
+     ""
+    ],
+    [
+     83,
+     84,
+     "Filter 162 (Bastard Amber)",
+     ""
+    ],
+    [
+     85,
+     86,
+     "Filter 164 (Flame Red)",
+     ""
+    ],
+    [
+     87,
+     88,
+     "Filter 165 (Daylight Blue)",
+     ""
+    ],
+    [
+     89,
+     90,
+     "Filter 169 (Lilac Tint)",
+     ""
+    ],
+    [
+     91,
+     92,
+     "Filter 170 (Deep Lavender)",
+     ""
+    ],
+    [
+     93,
+     94,
+     "Filter 172 (Lagoon Blue)",
+     ""
+    ],
+    [
+     95,
+     96,
+     "Filter 179 (Chrome Orange)",
+     ""
+    ],
+    [
+     97,
+     98,
+     "Filter 180 (Dark Lavender)",
+     ""
+    ],
+    [
+     99,
+     100,
+     "Filter 181 (Congo Blue)",
+     ""
+    ],
+    [
+     101,
+     102,
+     "Filter 197 (Alice Blue)",
+     ""
+    ],
+    [
+     103,
+     104,
+     "Filter 201 (Full C.T. Blue)",
+     ""
+    ],
+    [
+     105,
+     106,
+     "Filter 202 (Half C.T. Blue)",
+     ""
+    ],
+    [
+     107,
+     108,
+     "Filter 203 (Quarter C.T. Blue)",
+     ""
+    ],
+    [
+     109,
+     110,
+     "Filter 204 (Full C.T. Orange)",
+     ""
+    ],
+    [
+     111,
+     112,
+     "Filter 205 (Half C.T. Orange)",
+     ""
+    ],
+    [
+     113,
+     114,
+     "Filter 206 (Quarter C.T. Orange)",
+     ""
+    ],
+    [
+     115,
+     116,
+     "Filter 247 (Filter Minus Green)",
+     ""
+    ],
+    [
+     117,
+     118,
+     "Filter 248 (Half Minus Green)",
+     ""
+    ],
+    [
+     119,
+     120,
+     "Filter 281 (Three Quarter C.T. Blue)",
+     ""
+    ],
+    [
+     121,
+     122,
+     "Filter 285 (Three Quarter C.T. Orange)",
+     ""
+    ],
+    [
+     123,
+     124,
+     "Filter 352 (Glacier Blue)",
+     ""
+    ],
+    [
+     125,
+     126,
+     "Filter 353 (Lighter Blue)",
+     ""
+    ],
+    [
+     127,
+     128,
+     "Filter 715 (Cabana Blue)",
+     ""
+    ],
+    [
+     129,
+     130,
+     "Filter 778 (Millennium Gold)",
+     ""
+    ],
+    [
+     131,
+     132,
+     "Filter 793 (Vanity Fair)",
+     ""
+    ],
+    [
+     133,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 20,
+   "name": "Effects speed",
+   "role": "effects_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 21,
+   "name": "CMY+CTO+Colour wheels time",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Function is off",
+     ""
+    ],
+    [
+     1,
+     255,
+     "Time of CMY, CTO and Colour wheels movement (0.1sec-->25.5sec.)",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 22,
+   "name": "Framing shutters/Zoom/Focus/Iris/Frost/Prism time",
+   "role": "speed",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Function is off",
+     ""
+    ],
+    [
+     1,
+     50,
+     "Time of prism movement (0.1 sec-->5 sec.)",
+     ""
+    ],
+    [
+     51,
+     255,
+     "Time of framing shutters, zoom, focus, iris and frost movement (0.1",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 23,
+   "name": "Effect wheel positioning",
+   "role": "effects_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     19,
+     "No function",
+     ""
+    ],
+    [
+     20,
+     127,
+     "Proportional indexing (73-center)",
+     ""
+    ],
+    [
+     128,
+     170,
+     "Ramping from open to full position ( max--->min. speed)",
+     ""
+    ],
+    [
+     171,
+     213,
+     "Ramping from open to half position ( max. --->min. speed)",
+     ""
+    ],
+    [
+     214,
+     255,
+     "Ramp. from half position to full position ( max. --->min. speed)",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 24,
+   "name": "Effect wheel rotation",
+   "role": "effects_wheel",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "No rotation",
+     ""
+    ],
+    [
+     1,
+     127,
+     "Forwards rotation from fast to slow",
+     ""
+    ],
+    [
+     128,
+     128,
+     "No rotation",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Backwards rotation from slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 25,
+   "name": "Effect wheel animations",
+   "role": "effects_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     7,
+     "No animation",
+     ""
+    ],
+    [
+     8,
+     9,
+     "Macro 1 (Focus=190)",
+     ""
+    ],
+    [
+     10,
+     11,
+     "Macro 2 (Focus=167)",
+     ""
+    ],
+    [
+     12,
+     13,
+     "Macro 3 (Focus=170)",
+     ""
+    ],
+    [
+     14,
+     15,
+     "Macro 4 (Focus=170)",
+     ""
+    ],
+    [
+     16,
+     17,
+     "Macro 5 (Focus=170)",
+     ""
+    ],
+    [
+     18,
+     19,
+     "Macro 6 (Focus=136)",
+     ""
+    ],
+    [
+     20,
+     21,
+     "Macro 7 (Focus=140)",
+     ""
+    ],
+    [
+     22,
+     23,
+     "Macro 8 (Focus=130)",
+     ""
+    ],
+    [
+     24,
+     25,
+     "Macro 9 (Focus=142)",
+     ""
+    ],
+    [
+     26,
+     27,
+     "Macro 10 (Focus=140)",
+     ""
+    ],
+    [
+     28,
+     255,
+     "Reserved",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 26,
+   "name": "Rot. Gobo wheel 1",
+   "role": "gobo_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     4,
+     "Index: Open/hole",
+     ""
+    ],
+    [
+     5,
+     8,
+     "Index: Gobo 1",
+     ""
+    ],
+    [
+     9,
+     13,
+     "Index: Gobo 2",
+     ""
+    ],
+    [
+     14,
+     17,
+     "Index: Gobo 3",
+     ""
+    ],
+    [
+     18,
+     22,
+     "Index: Gobo 4",
+     ""
+    ],
+    [
+     23,
+     26,
+     "Index: Gobo 5",
+     ""
+    ],
+    [
+     27,
+     31,
+     "Index: Gobo 6",
+     ""
+    ],
+    [
+     32,
+     35,
+     "Rotation: Gobo 1",
+     ""
+    ],
+    [
+     36,
+     40,
+     "Rotation: Gobo 2",
+     ""
+    ],
+    [
+     41,
+     44,
+     "Rotation: Gobo 3",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Rotation: Gobo 4",
+     ""
+    ],
+    [
+     50,
+     54,
+     "Rotation: Gobo 5",
+     ""
+    ],
+    [
+     55,
+     59,
+     "Rotation: Gobo 6",
+     ""
+    ],
+    [
+     60,
+     60,
+     "Index: Open/hole",
+     ""
+    ],
+    [
+     70,
+     70,
+     "Index: Gobo 1",
+     ""
+    ],
+    [
+     80,
+     80,
+     "Index: Gobo 2",
+     ""
+    ],
+    [
+     90,
+     90,
+     "Index: Gobo 3",
+     ""
+    ],
+    [
+     100,
+     100,
+     "Index: Gobo 4",
+     ""
+    ],
+    [
+     110,
+     110,
+     "Index: Gobo 5",
+     ""
+    ],
+    [
+     120,
+     120,
+     "Index: Gobo 6",
+     ""
+    ],
+    [
+     130,
+     130,
+     "Index: Open/hole",
+     ""
+    ],
+    [
+     131,
+     131,
+     "Rotation: Open/hole",
+     ""
+    ],
+    [
+     141,
+     141,
+     "Rotation: Gobo 1",
+     ""
+    ],
+    [
+     151,
+     151,
+     "Rotation: Gobo 2",
+     ""
+    ],
+    [
+     161,
+     161,
+     "Rotation: Gobo 3",
+     ""
+    ],
+    [
+     171,
+     171,
+     "Rotation: Gobo 4",
+     ""
+    ],
+    [
+     181,
+     181,
+     "Rotation: Gobo 5",
+     ""
+    ],
+    [
+     191,
+     191,
+     "Rotation: Gobo 6",
+     ""
+    ],
+    [
+     201,
+     201,
+     "Rotation: Open/hole",
+     ""
+    ],
+    [
+     202,
+     222,
+     "Rotation: Forwards gobo wheel rotation from fast to slow",
+     ""
+    ],
+    [
+     223,
+     243,
+     "Rotation: Backwards gobo wheel rotation from slow to fast",
+     ""
+    ],
+    [
+     244,
+     249,
+     "Rotation: Reserved",
+     ""
+    ],
+    [
+     250,
+     255,
+     "Rotation: Auto random gobo selection from fast to slow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 27,
+   "name": "Rot. Gobo wheel 1-fine positioning",
+   "role": "gobo_wheel",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 26,
+   "ranges": []
+  },
+  {
+   "offset": 28,
+   "name": "Rot. Gobo 1 indexing and rotation",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "No rotation",
+     ""
+    ],
+    [
+     1,
+     255,
+     "Gobo indexing",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 29,
+   "name": "Rot. Gobo 1 indexing/rotation - fine",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 28,
+   "ranges": []
+  },
+  {
+   "offset": 30,
+   "name": "Rot. Gobo wheel 2",
+   "role": "gobo_wheel2",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     4,
+     "Index: Open/hole",
+     ""
+    ],
+    [
+     5,
+     8,
+     "Index: Gobo 1",
+     ""
+    ],
+    [
+     9,
+     13,
+     "Index: Gobo 2",
+     ""
+    ],
+    [
+     14,
+     17,
+     "Index: Gobo 3",
+     ""
+    ],
+    [
+     18,
+     22,
+     "Index: Gobo 4",
+     ""
+    ],
+    [
+     23,
+     26,
+     "Index: Gobo 5",
+     ""
+    ],
+    [
+     27,
+     31,
+     "Index: Gobo 6",
+     ""
+    ],
+    [
+     32,
+     35,
+     "Rotation: Gobo 1",
+     ""
+    ],
+    [
+     36,
+     40,
+     "Rotation: Gobo 2",
+     ""
+    ],
+    [
+     41,
+     44,
+     "Rotation: Gobo 3",
+     ""
+    ],
+    [
+     45,
+     49,
+     "Rotation: Gobo 4",
+     ""
+    ],
+    [
+     50,
+     54,
+     "Rotation: Gobo 5",
+     ""
+    ],
+    [
+     55,
+     59,
+     "Rotation: Gobo 6",
+     ""
+    ],
+    [
+     60,
+     60,
+     "Index: Open/hole",
+     ""
+    ],
+    [
+     70,
+     70,
+     "Index: Gobo 1",
+     ""
+    ],
+    [
+     80,
+     80,
+     "Index: Gobo 2",
+     ""
+    ],
+    [
+     90,
+     90,
+     "Index: Gobo 3",
+     ""
+    ],
+    [
+     100,
+     100,
+     "Index: Gobo 4",
+     ""
+    ],
+    [
+     110,
+     110,
+     "Index: Gobo 5",
+     ""
+    ],
+    [
+     120,
+     120,
+     "Index: Gobo 6",
+     ""
+    ],
+    [
+     130,
+     130,
+     "Index: Open/hole",
+     ""
+    ],
+    [
+     131,
+     131,
+     "Rotation: Open/hole",
+     ""
+    ],
+    [
+     141,
+     141,
+     "Rotation: Gobo 1",
+     ""
+    ],
+    [
+     151,
+     151,
+     "Rotation: Gobo 2",
+     ""
+    ],
+    [
+     161,
+     161,
+     "Rotation: Gobo 3",
+     ""
+    ],
+    [
+     171,
+     171,
+     "Rotation: Gobo 4",
+     ""
+    ],
+    [
+     181,
+     181,
+     "Rotation: Gobo 5",
+     ""
+    ],
+    [
+     191,
+     191,
+     "Rotation: Gobo 6",
+     ""
+    ],
+    [
+     201,
+     201,
+     "Rotation: Open/hole",
+     ""
+    ],
+    [
+     202,
+     222,
+     "Rotation: Forwards gobo wheel rotation from fast to slow",
+     ""
+    ],
+    [
+     223,
+     243,
+     "Rotation: Backwards gobo wheel rotation from slow to fast",
+     ""
+    ],
+    [
+     244,
+     249,
+     "Rotation: Reserved",
+     ""
+    ],
+    [
+     250,
+     255,
+     "Rotation: Auto random gobo selection from fast to slow",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 31,
+   "name": "Rot. Gobo wheel 2-fine positioning",
+   "role": "gobo_wheel2",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 30,
+   "ranges": []
+  },
+  {
+   "offset": 32,
+   "name": "Rot. Gobo 2 indexing and rotation",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "No rotation",
+     ""
+    ],
+    [
+     1,
+     255,
+     "Gobo indexing",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 33,
+   "name": "Rot. Gobo 2 indexing/rotation - fine",
+   "role": "gobo_rotate",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 32,
+   "ranges": []
+  },
+  {
+   "offset": 34,
+   "name": "Prism 1 (6-facet linear)",
+   "role": "prism",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     19,
+     "Open position - hole",
+     ""
+    ],
+    [
+     20,
+     73,
+     "Prism 1 indexing",
+     ""
+    ],
+    [
+     74,
+     127,
+     "Prism 1 rotation",
+     ""
+    ],
+    [
+     128,
+     135,
+     "Macro 1",
+     ""
+    ],
+    [
+     136,
+     143,
+     "Macro 2",
+     ""
+    ],
+    [
+     144,
+     151,
+     "Macro 3",
+     ""
+    ],
+    [
+     152,
+     159,
+     "Macro 4",
+     ""
+    ],
+    [
+     160,
+     167,
+     "Macro 5",
+     ""
+    ],
+    [
+     168,
+     175,
+     "Macro 6",
+     ""
+    ],
+    [
+     176,
+     183,
+     "Macro 7",
+     ""
+    ],
+    [
+     184,
+     191,
+     "Macro 8",
+     ""
+    ],
+    [
+     192,
+     199,
+     "Macro 9",
+     ""
+    ],
+    [
+     200,
+     207,
+     "Macro 10",
+     ""
+    ],
+    [
+     208,
+     215,
+     "Macro 11",
+     ""
+    ],
+    [
+     216,
+     223,
+     "Macro 12",
+     ""
+    ],
+    [
+     224,
+     231,
+     "Macro 13",
+     ""
+    ],
+    [
+     232,
+     239,
+     "Macro 14",
+     ""
+    ],
+    [
+     240,
+     247,
+     "Macro 15",
+     ""
+    ],
+    [
+     248,
+     255,
+     "Macro 16",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 35,
+   "name": "Prism 1 indexing/rotation",
+   "role": "prism_rotate",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "No rotation",
+     ""
+    ],
+    [
+     1,
+     255,
+     "Prism 1 indexing",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 36,
+   "name": "Prism 2 (6-facet circular)",
+   "role": "prism",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     19,
+     "Open position - hole",
+     ""
+    ],
+    [
+     20,
+     127,
+     "Prism 2 rotation",
+     ""
+    ],
+    [
+     128,
+     135,
+     "Macro 1",
+     ""
+    ],
+    [
+     136,
+     143,
+     "Macro 2",
+     ""
+    ],
+    [
+     144,
+     151,
+     "Macro 3",
+     ""
+    ],
+    [
+     152,
+     159,
+     "Macro 4",
+     ""
+    ],
+    [
+     160,
+     167,
+     "Macro 5",
+     ""
+    ],
+    [
+     168,
+     175,
+     "Macro 6",
+     ""
+    ],
+    [
+     176,
+     183,
+     "Macro 7",
+     ""
+    ],
+    [
+     184,
+     191,
+     "Macro 8",
+     ""
+    ],
+    [
+     192,
+     199,
+     "Macro 9",
+     ""
+    ],
+    [
+     200,
+     207,
+     "Macro 10",
+     ""
+    ],
+    [
+     208,
+     215,
+     "Macro 11",
+     ""
+    ],
+    [
+     216,
+     223,
+     "Macro 12",
+     ""
+    ],
+    [
+     224,
+     231,
+     "Macro 13",
+     ""
+    ],
+    [
+     232,
+     239,
+     "Macro 14",
+     ""
+    ],
+    [
+     240,
+     247,
+     "Macro 15",
+     ""
+    ],
+    [
+     248,
+     255,
+     "Macro 16",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 37,
+   "name": "Prism 2 indexing/rotation",
+   "role": "prism_rotate",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "No rotation",
+     ""
+    ],
+    [
+     1,
+     127,
+     "Forwards prism rotation from fast to slow",
+     ""
+    ],
+    [
+     128,
+     128,
+     "No rotation",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Backwards prism rotation from slow to fast",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 38,
+   "name": "Frost",
+   "role": "frost",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Open",
+     ""
+    ],
+    [
+     1,
+     50,
+     "Light Frost from 0% to 100%",
+     ""
+    ],
+    [
+     54,
+     63,
+     "Pulse closing from slow to fast",
+     ""
+    ],
+    [
+     64,
+     73,
+     "Pulse opening from fast to slow",
+     ""
+    ],
+    [
+     74,
+     83,
+     "Ramping from fast to slow",
+     ""
+    ],
+    [
+     84,
+     86,
+     "Open",
+     ""
+    ],
+    [
+     87,
+     136,
+     "Medium Frost from 0% to 100%",
+     ""
+    ],
+    [
+     140,
+     149,
+     "Pulse closing from slow to fast",
+     ""
+    ],
+    [
+     150,
+     159,
+     "Pulse opening from fast to slow",
+     ""
+    ],
+    [
+     160,
+     169,
+     "Ramping from fast to slow",
+     ""
+    ],
+    [
+     170,
+     255,
+     "Open",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 39,
+   "name": "Iris",
+   "role": "iris",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     0,
+     "Open",
+     ""
+    ],
+    [
+     1,
+     179,
+     "From max. diameter to min. diameter",
+     ""
+    ],
+    [
+     180,
+     191,
+     "Closed",
+     ""
+    ],
+    [
+     192,
+     219,
+     "Pulse opening from slow to fast",
+     ""
+    ],
+    [
+     220,
+     247,
+     "Pulse closing from fast to slow",
+     ""
+    ],
+    [
+     248,
+     249,
+     "Random pulse opening (fast)",
+     ""
+    ],
+    [
+     250,
+     251,
+     "Random pulse opening (slow)",
+     ""
+    ],
+    [
+     252,
+     253,
+     "Random pulse closing (fast)",
+     ""
+    ],
+    [
+     254,
+     255,
+     "Random pulse closing (slow)",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 40,
+   "name": "Iris - fine",
+   "role": "iris",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 39,
+   "ranges": []
+  },
+  {
+   "offset": 41,
+   "name": "Zoom",
+   "role": "zoom",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 42,
+   "name": "Zoom - fine",
+   "role": "zoom",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 41,
+   "ranges": []
+  },
+  {
+   "offset": 43,
+   "name": "Focus",
+   "role": "focus",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 44,
+   "name": "Focus - fine",
+   "role": "focus",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 43,
+   "ranges": []
+  },
+  {
+   "offset": 45,
+   "name": "Framing shutters module rotation",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Rotation from right (0\u00b0) to 60\u00b0",
+     ""
+    ],
+    [
+     128,
+     128,
+     "Centre",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Rotation from 60\u00b0 to left (120\u00b0)",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 46,
+   "name": "Framing shutter 1- movement",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 47,
+   "name": "Framing shutter 1- swivelling",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Swivelling from -30 degrees towards 0 degrees",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Swivelling from 0 degrees to +30 degrees",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 48,
+   "name": "Framing shutter 2- movement",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 49,
+   "name": "Framing shutter 2- swivelling",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Swivelling from -30 degrees towards 0 degrees",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Swivelling from 0 degrees to +30 degrees",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 50,
+   "name": "Framing shutter 3 movement",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 51,
+   "name": "Framing shutter 3- swivelling",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Swivelling from -30 degrees towards 0 degrees",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Swivelling from 0 degrees to +30 degrees",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 52,
+   "name": "Framing shutter 4 movement",
+   "role": "other",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 53,
+   "name": "Framing shutter 4- swivelling",
+   "role": "other",
+   "cell": 0,
+   "default": 128,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     127,
+     "Swivelling from -30 degrees towards 0 degrees",
+     ""
+    ],
+    [
+     129,
+     255,
+     "Swivelling from 0 degrees to +30 degrees",
+     ""
+    ]
+   ]
+  },
+  {
+   "offset": 54,
+   "name": "Shutter/ strobe",
+   "role": "shutter",
+   "cell": 0,
+   "default": 32,
+   "fine_of": 0,
+   "ranges": [
+    [
+     0,
+     31,
+     "Shutter closed",
+     "closed"
+    ],
+    [
+     32,
+     63,
+     "Shutter open",
+     "open"
+    ],
+    [
+     64,
+     95,
+     "Strobe-effect from slow to fast",
+     "strobe"
+    ],
+    [
+     96,
+     127,
+     "Shutter open",
+     "open"
+    ],
+    [
+     128,
+     143,
+     "Opening pulse in sequences from slow to fast",
+     "strobe"
+    ],
+    [
+     144,
+     159,
+     "Closing pulse in sequences from fast to slow",
+     "strobe"
+    ],
+    [
+     160,
+     191,
+     "Shutter open",
+     "open"
+    ],
+    [
+     192,
+     223,
+     "Random strobe-effect from slow to fast",
+     "strobe"
+    ],
+    [
+     224,
+     255,
+     "Shutter open",
+     "open"
+    ]
+   ]
+  },
+  {
+   "offset": 55,
+   "name": "Dimmer intensity",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 56,
+   "name": "Dimmer intensity - fine",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 55,
+   "ranges": []
+  }
+ ],
+ "source": "Robe iForte user manual v2.3, DMX protocol v1.4",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "Robin iForte (2.001/Mode1)",
+ "match": [
+  "iforte"
+ ]
+}

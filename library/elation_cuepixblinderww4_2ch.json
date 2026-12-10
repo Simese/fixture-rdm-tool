@@ -1,0 +1,36 @@
+{
+ "manufacturer": "Elation",
+ "model": "Cuepix Blinder WW4",
+ "manufacturer_id": "0x0000",
+ "model_id": "0x0000",
+ "personality": 2,
+ "mode": "2CH",
+ "channels": [
+  {
+   "offset": 1,
+   "name": "All 4 COBs",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 0,
+   "fine_of": 0,
+   "ranges": []
+  },
+  {
+   "offset": 2,
+   "name": "Master dimmer",
+   "role": "dimmer",
+   "cell": 0,
+   "default": 255,
+   "fine_of": 0,
+   "ranges": []
+  }
+ ],
+ "source": "Elation Cuepix Blinder WW4 user manual v1.21",
+ "notes": "",
+ "onyx_model": "",
+ "macros_from": "Elation Cuepix Blinder WW4 (331/Main)",
+ "match": [
+  "ww4",
+  "Cuepix Blinder WW4"
+ ]
+}

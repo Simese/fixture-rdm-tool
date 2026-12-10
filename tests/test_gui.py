@@ -1,0 +1,242 @@
+"""Smoke tests for the desktop window, driven against the simulated node."""
+
+import os
+import sys
+import tempfile
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+
+try:
+    import tkinter as tk
+    _root = tk.Tk()
+    _root.destroy()
+    HAVE_TK = True
+except Exception:  # no Tk or no display
+    HAVE_TK = False
+
+import rdm_reset  # noqa: E402
+from sim_node import SimNode  # noqa: E402
+from test_rdm_reset import acme_fixture  # noqa: E402
+
+
+@unittest.skipUnless(HAVE_TK, "Tk not available")
+class GuiTests(unittest.TestCase):
+    def setUp(self):
+        import rdm_gui
+        from tkinter import messagebox
+        self.tmp = tempfile.TemporaryDirectory()
+        self.csv = os.path.join(self.tmp.name, "personalities.csv")
+        self.settings = os.path.join(self.tmp.name, "settings.csv")
+        self.fx = acme_fixture()
+        self.node = SimNode([(0, [self.fx])]).__enter__()
+        self.root = tk.Tk()
+        self.root.withdraw()
+        # Answer every dialog with "yes" so the test never blocks on a window.
+        self._saved = (messagebox.askyesno, messagebox.askyesnocancel, messagebox.showerror)
+        messagebox.askyesno = lambda *a, **k: True
+        messagebox.askyesnocancel = lambda *a, **k: True
+        self.errors = []
+        messagebox.showerror = lambda *a, **k: self.errors.append(a)
+        self.profiles = os.path.join(self.tmp.name, "profiles")
+        self.app = rdm_gui.App(self.root, self.csv, self.settings,
+                               ["--node", self.node.target, "--bind", "127.0.0.1", "--listen-port", "0",
+                                "--test-timing"], profiles_path=self.profiles)
+
+    def tearDown(self):
+        from tkinter import messagebox
+        messagebox.askyesno, messagebox.askyesnocancel, messagebox.showerror = self._saved
+        self.root.destroy()
+        self.node.__exit__(None, None, None)
+        self.tmp.cleanup()
+
+    def run_and_wait(self, command, *extra):
+        self.app.run(command, *extra)
+        deadline = time.monotonic() + 30
+        while self.app.busy and time.monotonic() < deadline:
+            self.root.update()
+            time.sleep(0.02)
+        self.root.update()
+        self.assertFalse(self.app.busy, "command didn't finish")
+        return self.app.last_exit_code
+
+    def test_learn_edit_standard_and_reset(self):
+        self.assertEqual(self.run_and_wait("learn"), 0)
+        self.assertTrue(self.fx.at_factory())
+        self.assertEqual(len(self.app.model_tree.get_children()), 1)
+
+        self.app.select_model((0x3806, 0x07E6))
+        names = [self.app.setting_tree.item(i)["values"][1] for i in self.app.setting_tree.get_children()]
+        self.assertIn("INVERT_PIXEL_ORDER", names)
+        index = names.index("INVERT_PIXEL_ORDER")
+        self.app.select_setting(index)
+        self.app.value_var.set("1 - Yes")
+        self.app.on_editor_changed()
+        self.assertTrue(self.app.dirty)
+
+        self.app.mode_var.set(self.app.mode_combo["values"][1])  # 14CH
+        self.app.on_mode_chosen()
+        self.assertTrue(self.app.save())
+        rows = {r.pid: r for r in rdm_reset.load_settings(self.settings)}
+        self.assertEqual(rows[0xA007].standard_value, 1)
+        self.assertEqual([r.ship_default for r in rdm_reset.load_table(self.csv)], [False, True])
+
+        self.assertEqual(self.run_and_wait("reset"), 0)
+        self.assertEqual((self.fx.current, self.fx.settings[0xA007], self.fx.address), (2, 1, 1))
+        statuses = [self.app.fixture_tree.item(i)["values"][5] for i in self.app.fixture_tree.get_children()]
+        self.assertEqual(statuses, ["OK - reset done"])
+
+        self.assertEqual(self.run_and_wait("list"), 0)
+        statuses = [self.app.fixture_tree.item(i)["values"][5] for i in self.app.fixture_tree.get_children()]
+        self.assertEqual(statuses, ["OK (at standard)"])
+
+    def test_update_button_offers_a_newer_release(self):
+        import updater
+        self.assertEqual(self.app.update_button.cget("text"), "Check for updates")
+        self.app.update_checked(None, "Can't reach GitHub: offline", True)  # quiet: log only
+        self.assertEqual(self.errors, [])
+        self.app.update_checked(updater.Release("9.0.0", "notes", "https://example/zip", ""), None, True)
+        self.assertEqual(self.app.update_button.cget("text"), "Update to v9.0.0")
+        self.app.update_installed(None, "Download failed: offline")
+        self.assertEqual(len(self.errors), 1)
+        self.assertEqual(self.app.update_button.cget("text"), "Update to v9.0.0")
+        self.assertFalse(self.app.busy)
+
+    def test_rename_setting_and_options(self):
+        self.run_and_wait("learn")
+        self.app.select_model((0x3806, 0x07E6))
+        rows = self.app.model_settings()
+        index = [r.pid for r in rows].index(0xA007)
+        self.app.select_setting(index)
+        row = self.app.current_setting
+        self.assertEqual(self.app.rename_values(row), [0, 1])
+        self.app.rename_setting(row, "Invert Pixel", {0: "No", 1: "Reversed"})  # "No" = fixture's name: not stored
+        self.assertTrue(self.app.save())
+        saved = {r.pid: r for r in rdm_reset.load_settings(self.settings)}[0xA007]
+        self.assertEqual((saved.label_text, saved.option_labels), ("Invert Pixel", "1=Reversed"))
+        names = [self.app.setting_tree.item(i)["values"][1] for i in self.app.setting_tree.get_children()]
+        self.assertIn("Invert Pixel", names)
+        self.app.rename_setting(self.app.current_setting, "INVERT_PIXEL_ORDER", {})  # back to the fixture's
+        self.assertEqual((self.app.current_setting.label_text, self.app.current_setting.option_labels), ("", ""))
+
+    def test_rename_dialog_opens(self):
+        self.run_and_wait("learn")
+        self.app.select_model((0x3806, 0x07E6))
+        self.app.select_setting(1)
+        self.app.open_rename_dialog()
+        self.root.update()
+        dialogs = [w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel)]
+        self.assertEqual(len(dialogs), 1)
+        dialogs[0].destroy()
+
+    def test_dmx_tab_faders_output_and_macros(self):
+        import socket
+        import fixture_profiles as fp
+        tab = self.app.dmx
+        self.run_and_wait("list")
+        self.assertEqual(tab.profile.model, "Blinder Line 10 IP", "the scan picks the library fixture")
+        self.assertTrue(tab.profile.builtin)
+        import dmx_tab
+        sections = dmx_tab.section_names(tab.profile)
+        self.assertEqual(sections[0], "Intensity")
+        self.assertEqual({dmx_tab.section_of(s.ch) for s in tab.strips}, {"Intensity"},
+                         "only the picked section's faders are shown")
+        tab.section_vars["Colour"].set(True)
+        tab.on_sections_changed()
+        self.assertEqual({dmx_tab.section_of(s.ch) for s in tab.strips}, {"Intensity", "Colour"})
+        tab.show_sections(sections)
+        self.assertEqual(len(tab.strips), 10, "one vertical fader per function, cells grouped")
+        self.assertEqual(len(tab.choices), 12, "default modes only: one entry per library fixture")
+        self.assertIn("15CH", " ".join(tab.fixture_combo["values"]), "Pixel Line ships in 15CH")
+        tab.default_only_var.set(False)
+        tab.load_profiles()
+        self.assertGreater(len(tab.choices), 30, "every mode")
+        self.assertEqual(tab.profile.model, "Blinder Line 10 IP", "the fixture on screen stays")
+        tab.default_only_var.set(True)
+        tab.load_profiles()
+        self.assertIn("127.0.0.1 0:0:0", tab.targets_var.get(), "targets come from the scan")
+        self.assertEqual(str(tab.macro_buttons[9].cget("state")), "normal", "show macro for the Blinder Line")
+        self.assertEqual(str(tab.macro_buttons[4].cget("state")), "disabled", "no pan/tilt on a blinder")
+
+        win, ok, text, name_var, role_var = tab.edit_channel(tab.profile.channel(14))
+        name_var.set("Cell 2 blue")
+        ok()
+        self.assertFalse(tab.profile.builtin, "editing a library fixture makes your copy")
+        self.assertIn("[your copy]", tab.fixture_var.get())
+        (saved,) = fp.load_profiles(self.profiles)
+        self.assertEqual(saved.channel(14).name, "Cell 2 blue")
+        library_file = os.path.join(tab.library_dir, fp.profile_filename(saved))
+        with open(library_file, encoding="utf-8") as f:
+            self.assertNotIn("Cell 2 blue", f.read(), "library unchanged")
+
+        tab.strips[3].set(200)  # dimmer
+        self.assertEqual(tab.strips[3].desc_var.get(), "78%")
+        self.assertEqual(len(tab.strips), 10, "cells grouped: 5 fixture channels + W/R/G/B/A for all cells")
+        red = tab.strips[6]
+        self.assertEqual([c.offset for c in red.channels], list(range(7, 56, 5)))
+        red.set(99)
+        self.assertEqual({tab.engine.levels[o] for o in range(7, 56, 5)}, {99}, "one fader moves every cell")
+        tab.group_var.set(False)
+        tab.on_group_toggled()
+        self.assertEqual(len(tab.strips), 55)
+        tab.show_rows(1)  # paging rows, not pixel-scrolling: the first row is taken off screen
+        self.assertEqual(tab.strips[0].frame.winfo_manager(), "")
+        self.assertEqual(tab.strips[tab._columns()].frame.winfo_manager(), "grid")
+        tab.show_rows(0)
+        self.assertEqual(tab.strips[0].frame.winfo_manager(), "grid")
+        special = tab.strips[0]
+        heights = [y1 - y0 for _s, _e, y0, y1, r in special.bands]
+        least = min(special.g.min_band, (special.g.fader_h - 4) / len(heights))
+        self.assertGreaterEqual(min(heights), least - 0.01, "every special-function range gets its share")
+        self.assertGreater(min(heights), 10, "and is big enough to click")
+        for s_, e_, y0, y1, r in special.bands:
+            self.assertTrue(s_ <= special.value_at((y0 + y1) / 2) <= e_)
+        tab.revert_or_remove()
+        self.assertTrue(tab.profile.builtin, "revert goes back to the library fixture")
+        self.assertEqual(fp.load_profiles(self.profiles), [])
+
+        rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        rx.bind(("127.0.0.1", 0))
+        rx.settimeout(2)
+        tab.dmx_port = rx.getsockname()[1]
+        tab.targets_var.set("127.0.0.1 0:0:0")
+        tab.toggle_output()
+        try:
+            base = int(tab.address_var.get()) - 1
+            self.assertEqual(base, 39, "address from the scan")
+            tab.strips[3].set(77)
+            tab.start_macro(10)  # the show's STROBE steps: only the strobe channel, dimmer from the fader
+            tab.go()
+            self.root.update()
+            tab.refresh()
+            deadline = time.monotonic() + 2
+            data = b""
+            while time.monotonic() < deadline:
+                pkt, _ = rx.recvfrom(1024)
+                data = pkt[18 + base:]
+                if data[3] == 77 and data[2] != 8:
+                    break
+            self.assertEqual(data[3], 77)
+            self.assertNotEqual(data[2], 8, "strobe channel driven by the macro")
+            self.assertIn("STROBE", tab.run_list.get(0))
+        finally:
+            tab.toggle_output()
+            rx.close()
+        self.assertIsNone(tab.sender)
+
+    def test_invalid_value_is_refused(self):
+        self.run_and_wait("learn")
+        self.app.select_model((0x3806, 0x07E6))
+        names = [self.app.setting_tree.item(i)["values"][1] for i in self.app.setting_tree.get_children()]
+        self.app.select_setting(names.index("INVERT_PIXEL_ORDER"))
+        self.app.value_var.set("7")
+        self.app.on_editor_changed()
+        self.assertTrue(self.errors)
+        self.assertFalse(self.app.dirty)
+
+
+if __name__ == "__main__":
+    unittest.main()

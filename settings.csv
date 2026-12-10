@@ -1,0 +1,11 @@
+﻿manufacturer_id,model_id,manufacturer,model,pid,setting,size,minimum,maximum,options,factory_value,standard_value,apply,notes
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0x0090,Factory reset before applying settings,0,0,0,,,,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0x0343,Dimmer curve (standard RDM),1,1,4,1=Linear; 2=Square Law; 3=Inverse Square Law; 4=S Curve,2,2,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0x0347,Modulation frequency,1,1,15,1=900Hz; 2=1000Hz; 3=1100Hz; 4=1200Hz; 5=1300Hz; 6=1400Hz; 7=1500Hz; 8=2500Hz; 9=4000Hz; 10=5000Hz; 11=6000Hz; 12=10KHz; 13=15KHz; 14=20KHz; 15=25KHz,4,4,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA004,DMX_STATE,1,0,2,0=B.O; 1=Hold; 2=Manual,1,1,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA007,INVERT_PIXEL_ORDER,1,0,1,0=No; 1=Yes,0,0,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA008,DIMMER_SPEED,1,0,1,0=Fast; 1=Smooth,0,0,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA010,FAN_MODE,1,0,1,0=Standard; 1=Quiet,0,0,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA020,OFFSET,1,0,255,,56,56,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA025,CURVE,1,1,4,1=Lin; 2=Sq; 3=Inv Sq; 4=S,2,2,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
+0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,0xA026,FREQUENCY(1-15),1,1,15,4=1200HZ,4,4,Y,learned 2026-12-09 after factory reset from 3806:06A08E2E fw 0x07E60011
