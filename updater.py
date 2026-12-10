@@ -175,5 +175,10 @@ def install(release: Release, app_dir: str = HERE, fetch=_get) -> str:
         data = fetch(release.zip_url, timeout=120)
     except (urllib.error.URLError, OSError) as e:
         raise UpdateError(f"Download failed: {getattr(e, 'reason', e)}") from e
+    had_backups = set(os.listdir(os.path.join(app_dir, BACKUP_DIR))) if os.path.isdir(
+        os.path.join(app_dir, BACKUP_DIR)) else set()
     written = install_zip(data, app_dir)
-    return f"Installed {len(written)} file(s); the old ones are in {BACKUP_DIR}\\."
+    backups = os.path.join(app_dir, BACKUP_DIR)
+    new = sorted(set(os.listdir(backups)) - had_backups) if os.path.isdir(backups) else []
+    where = f"; the replaced ones are in {BACKUP_DIR}\\{new[-1]}" if new else ""
+    return f"Installed {len(written)} file(s){where}."
