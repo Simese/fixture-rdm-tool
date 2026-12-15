@@ -1221,6 +1221,16 @@ def apply_assessment(client: RdmClient, a: Assessment, timing: Timing, ui: Conso
     return problems
 
 
+def refresh_assessment(client: RdmClient, a: Assessment):
+    """After a change: the mode and address as the fixture reports them now."""
+    try:
+        a.fx.info = info = client.get_device_info(a.fx)
+        d = client.get_personality_description(a.fx, info.personality)
+    except RdmError:
+        return  # keep the last known values; the problem itself is reported by the reset
+    a.mode_text = f"{info.personality}/{info.personality_count} {d[1] if d else ''}".strip()
+
+
 # --- Commands ----------------------------------------------------------------
 
 def _load_all(args):
@@ -1434,7 +1444,7 @@ def cmd_learn(args, timing, ui):
             ui.say(f"  note: {d.manufacturer} {d.model} no longer offers '{d.display_name}' - removed")
         save_settings(args.settings, merged)
         ui.say(f"Wrote {len(added_settings)} setting row(s) to {args.settings}.")
-    ui.say("Check the new models in the Standards tab (or the CSV files): the default mode and each "
+    ui.say("Check the new models in Settings > Standards (or the CSV files): the default mode and each "
            "setting's standard value.")
     return 0
 
@@ -1482,6 +1492,7 @@ def cmd_reset(args, timing, ui):
             else:
                 ui.say(f"  plan  {where}: {a.message}")
         plan = [a for a in assessments if a.kind == "change"]
+        ui.show_fixtures(assessments)
         if not plan:
             ui.say("\nNothing to change.")
         elif args.dry_run:
@@ -1495,6 +1506,7 @@ def cmd_reset(args, timing, ui):
                     problems = apply_assessment(client, a, timing, ui)
                 except RdmError as e:
                     problems = [str(e)]
+                refresh_assessment(client, a)
                 if problems:
                     ui.say(f"  FAILED {where}: {'; '.join(problems)}")
                     failures.append(a.fx)

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Desktop window for rdm_reset.py: scan, learn and reset fixtures, and edit the standard per model.
+"""Desktop window for rdm_reset.py, laid out like a lighting console: view keys on top, commands at the bottom.
 
-Fixtures tab   what's on the truss and whether each fixture is at the standard
-Standards tab  per model: ship-default mode, and for each setting whether to enforce it and its value
+FIXTURES  what's on the truss, what's off-standard, and the Reset key
+DMX       faders and cues for the connected fixture (dmx_tab.py)
+SETTINGS  everything that isn't day-to-day: network, standards, fixture library, updates, log
 
 The standards and the fixture library come from GitHub (standards.py): read-only unless this PC may change the
 repository, where they can be edited and published.
@@ -10,11 +11,13 @@ repository, where they can be edited and published.
 
 from __future__ import annotations
 
+import json
 import os
 import queue
 import sys
 import threading
 import tkinter as tk
+from collections import Counter
 from tkinter import messagebox, ttk
 
 import dmx_tab
@@ -39,7 +42,59 @@ def set_icon(root: tk.Tk):
         pass  # icon file missing: keep the default
 
 
-KIND_TAGS = {"ok": "ok", "change": "change", "failed": "failed", "skip": "skip"}
+# kind: (status text, order in the table - worst first)
+KINDS = {"failed": ("✕ Failed", 0), "change": ("▲ Needs reset", 1), "skip": ("– Not checked", 2),
+         "ok": ("● At standard", 3)}
+VIEWS = [("fixtures", "FIXTURES"), ("dmx", "DMX"), ("settings", "SETTINGS")]
+PAGES = [("network", "Network"), ("standards", "Standards"), ("library", "Fixture library"),
+         ("updates", "Updates"), ("log", "Log")]
+PREFS_FILE = "gui_settings.json"
+
+
+def detail_text(a: core.Assessment) -> str:
+    """What's different about a fixture, in plain words."""
+    if a.kind == "ok":
+        return "Reset done" if a.message == "reset done" else ""
+    if "(run learn)" in a.message:
+        return "This model has no standard yet"
+    return a.message.replace(" -> ", " → ").replace("addr ", "address ")
+
+
+def short_detail(a: core.Assessment) -> str:
+    """detail_text for the sheet: settings are counted, not listed. Selecting the row shows the whole text."""
+    if a.kind != "change" or not a.setting_changes:
+        return detail_text(a)
+    parts = a.message.split(", ")
+    keep = [p for p in parts if p == "factory reset" or p.startswith(("mode ", "addr "))]
+    n = len(a.setting_changes)
+    return ", ".join(keep + [f"{n} setting{'' if n == 1 else 's'}"]).replace(" -> ", " → ").replace("addr ", "address ")
+
+
+class CountKey(tk.Frame):
+    """A big count with its label. Press it to list only those fixtures."""
+
+    def __init__(self, parent, label, colour, command):
+        super().__init__(parent, bg=theme.BG, highlightthickness=1, highlightbackground=theme.BG,
+                         highlightcolor=theme.WHITE, takefocus=True, cursor="hand2")
+        self.colour = colour
+        self.number = tk.Label(self, font=theme.COUNT, bg=theme.BG, anchor="w")
+        self.number.pack(fill="x", padx=12, pady=(4, 0))
+        self.label = tk.Label(self, text=label, font=theme.LABEL, bg=theme.BG, anchor="w")
+        self.label.pack(fill="x", padx=12, pady=(0, 4))
+        self.bar = tk.Frame(self, height=3, bg=theme.BG)
+        self.bar.pack(fill="x")
+        for w in (self, self.number, self.label):
+            w.bind("<Button-1>", lambda e: command())
+        for seq in ("<space>", "<Return>"):
+            self.bind(seq, lambda e: command())
+
+    def show(self, count, selected):
+        bg = theme.SELECT if selected else theme.BG
+        for w in (self, self.number, self.label):
+            w.configure(bg=bg)
+        self.bar.configure(bg=theme.WHITE if selected else theme.BG)
+        self.number.configure(text="–" if count is None else str(count), fg=self.colour if count else theme.MUTED)
+        self.label.configure(fg=theme.TEXT if selected else theme.MUTED)
 
 
 class GuiConsole(core.Console):
@@ -73,7 +128,7 @@ def model_key_text(key):
 
 class App:
     def __init__(self, root: tk.Tk, csv_path: str, settings_path: str, extra_args=(), library_path=None,
-                 editor=False):
+                 editor=False, prefs_path=None):
         self.root = root
         self.csv_path = csv_path
         self.settings_path = settings_path
@@ -89,7 +144,14 @@ class App:
         self.settings: list[core.SettingRow] = []
         self.current_model = None
         self.current_setting: core.SettingRow | None = None
-        self.fixture_keys = {}
+        self.prefs_path = prefs_path  # None: nothing is remembered (tests)
+        self.prefs = self._load_prefs()
+        self.assessments = None    # the fixtures on screen; None until a scan
+        self.standards_changed = False  # since the last scan
+        self.filter = None         # show only this kind; None for all
+        self.rows = {}             # table row id -> Assessment
+        self.command = ""          # the running (or last) command
+        self.last_error = ""
         self.known_nodes = []      # node(s) the last scan used; the next scan asks them first
         self.known_bind = None
         self.update_release = None  # a newer release, once the check finds one
@@ -98,150 +160,330 @@ class App:
 
         theme.apply(root)
         set_icon(root)
-        root.title(f"Fixture RDM reset and DMX test  v{version.VERSION}")
-        root.geometry("1320x860")
-        root.minsize(1000, 640)
+        root.title("Fixture RDM Tool")
+        scale = theme.scale_of(root)
+        room = root.winfo_screenwidth(), root.winfo_screenheight() - round(80 * scale)
+        width, height = (min(round(v * scale), most) for v, most in zip((1320, 800), room))
+        root.geometry(f"{width}x{height}")
+        root.minsize(*(min(round(v * scale), most) for v, most in zip((1000, 640), room)))
         root.protocol("WM_DELETE_WINDOW", self.on_close)
         self._build()
         self.load_files()
         root.after(100, self.poll)
 
-    # --- layout ---------------------------------------------------------------
+    # --- remembered between runs --------------------------------------------------
+
+    def _load_prefs(self):
+        try:
+            with open(self.prefs_path, encoding="utf-8") as f:
+                prefs = json.load(f)
+            return prefs if isinstance(prefs, dict) else {}
+        except (OSError, ValueError, TypeError):
+            return {}
+
+    def _save_prefs(self):
+        if not self.prefs_path:
+            return
+        prefs = {"bind": self.bind_var.get().strip(), "every_mode": not self.dmx.default_only_var.get()}
+        try:
+            with open(self.prefs_path, "w", encoding="utf-8") as f:
+                json.dump(prefs, f, indent=2)
+        except OSError:
+            pass  # not worth stopping the app from closing
+
+    # --- layout: top bar, the current view, status line ---------------------------------
 
     def _build(self):
-        top = ttk.Frame(self.root, padding=(10, 8))
-        top.pack(fill="x")
-        ttk.Label(top, text="This PC's IP:").pack(side="left")
-        self.bind_var = tk.StringVar()
-        ttk.Entry(top, textvariable=self.bind_var, width=16).pack(side="left", padx=(4, 16))
-        self.buttons = []
+        self.px = theme.scale_of(self.root)
+        self.buttons = []       # off while a command runs
         self.edit_buttons = []  # only where the standards may be edited
-        for text, cmd in [("Scan", lambda: self.run("list")),
-                          ("Learn new models", lambda: self.run("learn")),
-                          ("Preview reset", lambda: self.run("reset", "--dry-run")),
-                          ("Reset to standard", lambda: self.run("reset"))]:
-            b = ttk.Button(top, text=text, command=cmd)
-            b.pack(side="left", padx=3)
-            self.buttons.append(b)
-        self.edit_buttons.append(self.buttons[1])
-        self.update_button = ttk.Button(top, text="Check for updates", command=self.on_update_button)
-        self.update_button.pack(side="right")
-        ttk.Label(top, text=f"v{version.VERSION}", style="Muted.TLabel").pack(side="right", padx=8)
-        self.status_var = tk.StringVar()
-        ttk.Label(top, textvariable=self.status_var, style="Muted.TLabel").pack(side="left", padx=12)
+        self.bind_var = tk.StringVar(value=str(self.prefs.get("bind", "")))
+        self.status_var = tk.StringVar(value="Ready")
 
-        panes = ttk.PanedWindow(self.root, orient="vertical")
-        panes.pack(fill="both", expand=True, padx=10, pady=(0, 10))
-        self.notebook = ttk.Notebook(panes)
-        panes.add(self.notebook, weight=3)
-        self._build_fixtures_tab()
-        self._build_standards_tab()
-        self.dmx = dmx_tab.DmxTab(self, self.notebook, self.library_path, editable=self.editor)
+        top = ttk.Frame(self.root, style="Panel.TFrame")
+        top.pack(fill="x")
+        tk.Label(top, text="PT", bg=theme.WHITE, fg=theme.BG, font=theme.TITLE, padx=12).pack(side="left", fill="y",
+                                                                                                  padx=(0, 8))
+        self.view_var = tk.StringVar()
+        self.view_keys = {}
+        for name, text in VIEWS:
+            key = ttk.Radiobutton(top, text=text, value=name, variable=self.view_var, style="View.Toolbutton",
+                                  command=lambda n=name: self.show_view(n))
+            key.pack(side="left", fill="y")
+            self.view_keys[name] = key
+        output = ttk.Frame(top, style="Panel.TFrame")  # always in the same corner, in every view
+        output.pack(side="right", fill="y")
+        self.live_key = ttk.Button(output, style="Live.TButton", command=lambda: self.dmx.stop_output())
+        self.off_label = ttk.Label(output, text="OUTPUT OFF", style="PanelMuted.TLabel", font=theme.KEY_FONT)
+        self.off_label.pack(side="right", fill="y", padx=16)
+        self.update_key = ttk.Button(top, command=self.on_update_button)
+        self.summary_var = tk.StringVar()
+        self.summary_label = ttk.Label(top, textvariable=self.summary_var, style="PanelMuted.TLabel")
+        self.summary_label.pack(side="right", padx=12)
+        self.live_line = tk.Frame(self.root, height=round(4 * self.px), bg=theme.PANEL)
+        self.live_line.pack(fill="x")
 
-        log_frame = ttk.Frame(panes)
-        panes.add(log_frame, weight=1)
-        self.log = tk.Text(log_frame, height=6, wrap="none", font=("Consolas", 9), state="disabled")
-        theme.text_widget(self.log)
-        sb = ttk.Scrollbar(log_frame, command=self.log.yview)
-        self.log.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
-        self.log.pack(fill="both", expand=True)
+        status = ttk.Frame(self.root, style="Panel.TFrame")
+        status.pack(side="bottom", fill="x")
+        ttk.Button(status, text="Show log", style="Link.TButton", command=lambda: self.open_settings("log")).pack(
+            side="right", padx=8, pady=2)
+        ttk.Label(status, textvariable=self.status_var, style="PanelMuted.TLabel", font=theme.LABEL).pack(
+            side="left", padx=12, pady=4)
+
+        body = ttk.Frame(self.root)
+        body.pack(fill="both", expand=True)
+        self.views = {name: ttk.Frame(body) for name, _ in VIEWS}
+        self._build_settings(self.views["settings"])
+        self._build_fixtures(self.views["fixtures"])
+        self.dmx = dmx_tab.DmxTab(self, self.views["dmx"], self.pages["library"], self.library_path,
+                                  editable=self.editor, every_mode=bool(self.prefs.get("every_mode")))
+        self._build_network(self.pages["network"])
+        self.show_view("fixtures")
+
+        for i, (name, _) in enumerate(VIEWS, 1):
+            self.root.bind(f"<Control-Key-{i}>", lambda e, n=name: self.show_view(n))
+        self.root.bind("<F5>", lambda e: self.run("list"))
+        self.root.bind("<Control-b>", lambda e: self.dmx.stop_output())
+        self.root.bind("<Configure>", self._resized)
+
+    def _resized(self, e):
+        if e.widget is self.root:  # on a narrow window the summary is the first thing to go
+            if e.width < 1180 * self.px:
+                self.summary_label.pack_forget()
+            elif not self.summary_label.winfo_manager():
+                self.summary_label.pack(side="right", padx=12)
+
+    def show_view(self, name):
+        for frame in self.views.values():
+            frame.pack_forget()
+        self.views[name].pack(fill="both", expand=True)
+        self.view_var.set(name)
+
+    def open_settings(self, page):
+        self.show_view("settings")
+        self._show_page(page)
+
+    def _show_page(self, page):
+        for frame in self.pages.values():
+            frame.pack_forget()
+        self.pages[page].pack(side="left", fill="both", expand=True, padx=24, pady=16)
+        self.page_var.set(page)
+
+    def output_changed(self, problem: bool = False):
+        """Called when DMX output starts, stops or hits a problem: shown the same way in every view."""
+        live = self.dmx.sender is not None
+        self.live_line.configure(bg=theme.BAD if live and problem else theme.LIVE if live else theme.PANEL)
+        self.live_key.pack_forget()
+        self.off_label.pack_forget()
+        if live:
+            self.live_key.configure(text="■  OUTPUT PROBLEM: STOP" if problem else "■  OUTPUT LIVE: STOP",
+                                    style="Problem.TButton" if problem else "Live.TButton")
+            self.live_key.pack(side="right", fill="y")
+        else:
+            self.off_label.pack(side="right", fill="y", padx=16)
 
     def _tree(self, parent, columns, widths, **kw):
         frame = ttk.Frame(parent)
         tree = ttk.Treeview(frame, columns=[c for c, _ in columns], show="headings", **kw)
         for (cid, title), w in zip(columns, widths):
             tree.heading(cid, text=title, anchor="w")
-            tree.column(cid, width=w, anchor="w", stretch=w > 150)
+            tree.column(cid, width=round(w * self.px), anchor="w", stretch=w > 150)
         sb = ttk.Scrollbar(frame, command=tree.yview)
-        tree.configure(yscrollcommand=sb.set)
-        sb.pack(side="right", fill="y")
         tree.pack(fill="both", expand=True)
+
+        def scrolled(first, last):  # the scrollbar only takes room when there is something to scroll
+            sb.set(first, last)
+            if float(first) <= 0 and float(last) >= 1:
+                sb.pack_forget()
+            elif not sb.winfo_manager():
+                sb.pack(side="right", fill="y", before=tree)
+
+        tree.configure(yscrollcommand=scrolled)
         return frame, tree
 
-    def _build_fixtures_tab(self):
-        tab = ttk.Frame(self.notebook, padding=6)
-        self.notebook.add(tab, text="Fixtures")
-        frame, self.fixture_tree = self._tree(
-            tab, [("where", "Where"), ("uid", "UID"), ("fixture", "Fixture"), ("mode", "Mode"),
-                  ("addr", "Addr"), ("status", "Status")], [190, 110, 230, 120, 50, 420])
-        frame.pack(fill="both", expand=True)
-        for tag, colour in [("ok", theme.OK), ("change", theme.WARN), ("failed", theme.BAD), ("skip", theme.MUTED)]:
+    def _build_fixtures(self, view):
+        counts = ttk.Frame(view)
+        counts.pack(fill="x", padx=12, pady=8)
+        self.count_keys = {}
+        for kind, label, colour in [(None, "FOUND", theme.TEXT), ("failed", "FAILED", theme.BAD),
+                                    ("change", "NEED RESET", theme.WARN), ("skip", "NOT CHECKED", theme.TEXT),
+                                    ("ok", "AT STANDARD", theme.OK)]:
+            key = CountKey(counts, label, colour, lambda k=kind: self.set_filter(k))
+            key.pack(side="left", padx=(0, 4))
+            self.count_keys[kind] = key
+
+        actions = ttk.Frame(view, style="Panel.TFrame", padding=12)  # before the table: never squeezed out
+        actions.pack(side="bottom", fill="x")
+        self.scan_button = ttk.Button(actions, text="SCAN", command=lambda: self.run("list"))
+        self.scan_button.pack(side="left")
+        self.reset_button = ttk.Button(actions, command=lambda: self.run("reset"))
+        self.reset_button.pack(side="right")
+        self.open_dmx_button = ttk.Button(actions, text="Open in DMX", style="Big.TButton", command=self.open_in_dmx)
+        self.open_dmx_button.pack(side="right", padx=12)
+
+        self.banner = tk.Frame(view, bg=theme.BG, highlightthickness=1, highlightbackground=theme.BAD)
+        ttk.Button(self.banner, text="Network settings", command=lambda: self.open_settings("network")).pack(
+            side="right", padx=8, pady=8)
+        self.banner_var = tk.StringVar()
+        tk.Label(self.banner, textvariable=self.banner_var, bg=theme.BG, fg=theme.BAD, font=theme.BODY,
+                 justify="left", anchor="w", wraplength=round(760 * self.px)).pack(side="left", padx=12, pady=8)
+
+        self.table_frame, self.fixture_tree = self._tree(
+            view, [("status", "Status"), ("fixture", "Fixture"), ("mode", "Mode"), ("addr", "Address"),
+                   ("detail", "Details"), ("where", "Node and output"), ("uid", "UID")],
+            [124, 220, 100, 64, 200, 150, 112], selectmode="browse")
+        self.fixture_tree.column("fixture", stretch=False)  # spare width goes to the details
+        self.table_frame.pack(fill="both", expand=True, padx=12, pady=(0, 8))
+        # ttk colours whole rows, so only the ones that need a look are coloured
+        for tag, colour in [("change", theme.WARN), ("failed", theme.BAD), ("skip", theme.MUTED)]:
             self.fixture_tree.tag_configure(tag, foreground=colour)
-        self.fixture_tree.bind("<Double-1>", self.on_fixture_double_click)
+        self.fixture_tree.bind("<Double-1>", lambda e: self.open_in_dmx())
+        self.fixture_tree.bind("<Return>", lambda e: self.open_in_dmx())
+        self.fixture_tree.bind("<<TreeviewSelect>>", self.on_fixture_selected)
 
-    def _build_standards_tab(self):
-        tab = ttk.Frame(self.notebook, padding=6)
-        self.notebook.add(tab, text="Standards")
+        self.empty = tk.Frame(self.table_frame, bg=theme.FIELD)
+        self.empty_title = tk.Label(self.empty, bg=theme.FIELD, fg=theme.TEXT, font=theme.TITLE)
+        self.empty_title.pack()
+        self.empty_text = tk.Label(self.empty, bg=theme.FIELD, fg=theme.MUTED, font=theme.BODY)
+        self.empty_text.pack(pady=(4, 0))
+        self.refresh_fixtures()
 
+    # --- settings pages -----------------------------------------------------------
+
+    def _build_settings(self, view):
+        nav = ttk.Frame(view, style="Panel.TFrame")
+        nav.pack(side="left", fill="y")
+        self.page_var = tk.StringVar()
+        self.pages = {}
+        for name, text in PAGES:
+            ttk.Radiobutton(nav, text=text, value=name, variable=self.page_var, style="Page.Toolbutton", width=14,
+                            command=lambda n=name: self._show_page(n)).pack(fill="x")
+            self.pages[name] = ttk.Frame(view)
+            ttk.Label(self.pages[name], text=text, style="Title.TLabel").pack(anchor="w", pady=(0, 12))
+        self._build_standards(self.pages["standards"])
+        self._build_updates(self.pages["updates"])
+        self._build_log(self.pages["log"])
+        self._show_page("network")
+
+    def _build_network(self, page):
+        for label, var, width, hint in [
+                ("This PC's IP address", self.bind_var, 24,
+                 "Leave empty to choose automatically. Set it if this PC has several network cards and Scan picks "
+                 "the wrong one."),
+                ("Send DMX to", self.dmx.targets_var, 48,
+                 "Scan fills this in. By hand: node IP and universe, e.g. 2.144.182.10 0:0:0. Separate several with "
+                 "a semicolon.")]:
+            ttk.Label(page, text=label, style="Head.TLabel").pack(anchor="w")
+            ttk.Entry(page, textvariable=var, width=width, font=theme.NUMBERS).pack(anchor="w", pady=4)
+            ttk.Label(page, text=hint, style="Muted.TLabel", wraplength=round(620 * self.px), justify="left").pack(
+                anchor="w", pady=(0, 24))
+        ttk.Label(page, text="Close ONYX before scanning: only one of the two can use the Art-Net port at a time.",
+                  style="Muted.TLabel").pack(anchor="w")
+
+    def _build_updates(self, page):
+        ttk.Label(page, text=f"Version {version.VERSION}").pack(anchor="w")
+        ttk.Label(page, text="Updates also bring the latest standards and fixture library. The app checks every time "
+                             "it starts.", style="Muted.TLabel").pack(anchor="w", pady=(4, 12))
+        self.update_button = ttk.Button(page, text="Check for updates", command=self.on_update_button)
+        self.update_button.pack(anchor="w")
+
+    def _build_log(self, page):
+        bar = ttk.Frame(page)
+        bar.pack(fill="x", pady=(0, 8))
+        ttk.Button(bar, text="Copy log", command=self.copy_log).pack(side="left")
+        self.preview_button = ttk.Button(bar, text="Preview reset (changes nothing)",
+                                         command=lambda: self.run("reset", "--dry-run"))
+        self.preview_button.pack(side="left", padx=8)
+        self.buttons.append(self.preview_button)
+        frame = ttk.Frame(page)
+        frame.pack(fill="both", expand=True)
+        self.log = tk.Text(frame, height=6, wrap="none", font=theme.NUMBERS, state="disabled", padx=8, pady=8)
+        theme.text_widget(self.log)
+        sb = ttk.Scrollbar(frame, command=self.log.yview)
+        self.log.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        self.log.pack(fill="both", expand=True)
+
+    def copy_log(self):
+        self.root.clipboard_clear()
+        self.root.clipboard_append(self.log.get("1.0", "end"))
+        self.status_var.set("Log copied")
+
+    def _build_standards(self, tab):
+        self.access_var = tk.StringVar()
+        ttk.Label(tab, textvariable=self.access_var, style="Muted.TLabel").pack(anchor="w", pady=(0, 12))
         left = ttk.Frame(tab)
         left.pack(side="left", fill="y")
-        ttk.Label(left, text="Fixture models").pack(anchor="w")
-        frame, self.model_tree = self._tree(left, [("model", "Model"), ("id", "RDM ID")], [230, 90],
+        self.learn_button = ttk.Button(left, text="Learn new models", command=lambda: self.run("learn"))
+        model_keys = ttk.Frame(left)
+        model_keys.pack(side="bottom", fill="x", pady=(8, 0))
+        self.learn_button.pack(side="bottom", fill="x", pady=(8, 0))
+        self.buttons.append(self.learn_button)
+        self.edit_buttons.append(self.learn_button)
+        frame, self.model_tree = self._tree(left, [("model", "Model"), ("id", "RDM ID")], [184, 78],
                                             selectmode="browse")
         frame.pack(fill="y", expand=True)
         self.model_tree.bind("<<TreeviewSelect>>", lambda e: self.on_model_selected())
 
-        right = ttk.Frame(tab, padding=(12, 0, 0, 0))
+        right = ttk.Frame(tab, padding=(16, 0, 0, 0))
         right.pack(side="left", fill="both", expand=True)
-        self.access_var = tk.StringVar()
-        ttk.Label(right, textvariable=self.access_var, style="Muted.TLabel").pack(anchor="w", pady=(0, 6))
         row = ttk.Frame(right)
         row.pack(fill="x")
-        ttk.Label(row, text="Ship-default DMX mode:").pack(side="left")
+        ttk.Label(row, text="Standard DMX mode").pack(side="left")
         self.mode_var = tk.StringVar()
-        self.mode_combo = ttk.Combobox(row, textvariable=self.mode_var, state="readonly", width=40)
-        self.mode_combo.pack(side="left", padx=6)
+        self.mode_combo = ttk.Combobox(row, textvariable=self.mode_var, state="readonly", width=36)
+        self.mode_combo.pack(side="left", padx=8)
         self.mode_combo.bind("<<ComboboxSelected>>", lambda e: self.on_mode_chosen())
 
-        frame, self.setting_tree = self._tree(
+        table, self.setting_tree = self._tree(
             right, [("apply", "Apply"), ("setting", "Setting"), ("factory", "Factory"),
-                    ("standard", "Standard"), ("options", "Options")], [55, 230, 120, 120, 330],
+                    ("standard", "Standard"), ("options", "Options")], [56, 190, 110, 110, 160],
             selectmode="browse")
-        frame.pack(fill="both", expand=True, pady=(8, 4))
         self.setting_tree.tag_configure("custom", foreground=theme.INFO)
         self.setting_tree.tag_configure("off", foreground=theme.MUTED)
         self.setting_tree.bind("<<TreeviewSelect>>", lambda e: self.on_setting_selected())
 
         editor = ttk.LabelFrame(right, text="Selected setting", padding=8)
-        editor.pack(fill="x")
-        self.edit_name = ttk.Label(editor, text="(select a setting)", width=40)
-        self.edit_name.grid(row=0, column=0, sticky="w")
+        self.edit_name = ttk.Label(editor, text="(select a setting)", style="Head.TLabel")
+        self.edit_name.grid(row=0, column=0, columnspan=5, sticky="w", pady=(0, 6))
         self.apply_var = tk.BooleanVar()
         self.apply_check = ttk.Checkbutton(editor, text="Apply on reset", variable=self.apply_var,
                                            command=self.on_editor_changed)
-        self.apply_check.grid(row=0, column=1, padx=10)
-        ttk.Label(editor, text="Standard value:").grid(row=0, column=2)
+        self.apply_check.grid(row=1, column=0, padx=(0, 12))
+        ttk.Label(editor, text="Standard value").grid(row=1, column=1)
         self.value_var = tk.StringVar()
-        self.value_combo = ttk.Combobox(editor, textvariable=self.value_var, width=28)
-        self.value_combo.grid(row=0, column=3, padx=6)
+        self.value_combo = ttk.Combobox(editor, textvariable=self.value_var, width=15)
+        self.value_combo.grid(row=1, column=2, padx=8)
         self.value_combo.bind("<<ComboboxSelected>>", lambda e: self.on_editor_changed())
         self.value_combo.bind("<Return>", lambda e: self.on_editor_changed())
         self.value_combo.bind("<FocusOut>", lambda e: self.on_editor_changed())
-        self.factory_button = ttk.Button(editor, text="Use factory value", command=self.use_factory_value)
-        self.factory_button.grid(row=0, column=4)
+        self.factory_button = ttk.Button(editor, text="Use factory", command=self.use_factory_value)
+        self.factory_button.grid(row=1, column=3)
         self.rename_button = ttk.Button(editor, text="Rename...", command=self.open_rename_dialog)
-        self.rename_button.grid(row=0, column=5, padx=(6, 0))
-        self.edit_hint = ttk.Label(editor, text="", style="Muted.TLabel")
-        self.edit_hint.grid(row=1, column=0, columnspan=5, sticky="w", pady=(4, 0))
+        self.rename_button.grid(row=1, column=4, padx=(8, 0))
+        self.edit_hint = ttk.Label(editor, text="", style="Muted.TLabel", justify="left",
+                                   wraplength=round(500 * self.px))
+        self.edit_hint.grid(row=2, column=0, columnspan=5, sticky="w", pady=(4, 0))
 
         bottom = ttk.Frame(right)
-        bottom.pack(fill="x", pady=(8, 0))
-        self.save_button = ttk.Button(bottom, text="Save changes", command=self.save)
+        bottom.pack(side="bottom", fill="x", pady=(8, 0))  # the table gives way, never the buttons
+        editor.pack(side="bottom", fill="x")
+        table.pack(fill="both", expand=True, pady=8)
+        self.save_button = ttk.Button(bottom, text="Save", command=self.save)
         self.save_button.pack(side="left")
-        self.discard_button = ttk.Button(bottom, text="Discard changes", command=self.discard)
+        self.discard_button = ttk.Button(bottom, text="Discard", command=self.discard)
         self.discard_button.pack(side="left", padx=6)
-        self.publish_button = ttk.Button(bottom, text="Publish to GitHub...", command=self.publish)
+        self.publish_button = ttk.Button(bottom, text="Publish...", command=self.publish)
         self.publish_button.pack(side="left", padx=(12, 0))
-        self.remove_button = ttk.Button(bottom, text="Remove model...", command=self.remove_model)
+        self.remove_button = ttk.Button(model_keys, text="Remove...", command=self.remove_model)
         self.remove_button.pack(side="right")
-        self.relearn_button = ttk.Button(bottom, text="Re-learn model...", command=self.relearn_model)
-        self.relearn_button.pack(side="right", padx=6)
+        self.relearn_button = ttk.Button(model_keys, text="Re-learn...", command=self.relearn_model)
+        self.relearn_button.pack(side="left")
         self.buttons += [self.relearn_button, self.publish_button]
         self.edit_buttons += [self.save_button, self.discard_button, self.publish_button, self.remove_button,
                               self.relearn_button]
         self.dirty_var = tk.StringVar()
-        ttk.Label(bottom, textvariable=self.dirty_var, foreground=theme.WARN).pack(side="left", padx=10)
+        ttk.Label(bottom, textvariable=self.dirty_var, style="Warn.TLabel").pack(side="left", padx=10)
         self.set_editor(self.editor)
 
     # --- who may edit ---------------------------------------------------------
@@ -252,11 +494,10 @@ class App:
             b.configure(state="normal" if editor and not self.busy else "disabled")
         self.mode_combo.configure(state="readonly" if editor and self.model_modes() else "disabled")
         if editor:
-            self.access_var.set("You can edit the standards and fixture library (" + (reason or "editor") +
-                                "). Save, then Publish to send them to every PC.")
+            self.access_var.set("Save your changes, then Publish to send them to every PC.")
         else:
-            self.access_var.set("Read-only: the standards and fixture library come from GitHub"
-                                + (f" ({reason})" if reason else "") + ". Update gets the latest.")
+            self.access_var.set("Read-only on this PC: the standards come from GitHub"
+                                + (f" ({reason})" if reason else "") + ".")
         if hasattr(self, "dmx") and self.dmx.editable != editor:
             self.dmx.set_editable(editor)
         self._set_editor_enabled(False)
@@ -290,6 +531,8 @@ class App:
         except core.ToolError as e:
             messagebox.showerror("Not saved", str(e))
             return False
+        if self.dirty:
+            self.forget_scan()
         self._set_dirty(False)
         self.write_log("Saved personalities.csv and settings.csv.")
         return True
@@ -302,6 +545,7 @@ class App:
     def _set_dirty(self, dirty: bool):
         self.dirty = dirty
         self.dirty_var.set("Unsaved changes" if dirty else "")
+        self.view_keys["settings"].configure(text="SETTINGS •" if dirty else "SETTINGS")
 
     # --- standards editor -----------------------------------------------------
 
@@ -507,7 +751,7 @@ class App:
         value_vars = {}
         if values:
             for col, title in enumerate(["Value", "Fixture's name", "Your name"]):
-                ttk.Label(frm, text=title, font=("Segoe UI", 9, "bold")).grid(row=2, column=col, sticky="w")
+                ttk.Label(frm, text=title, style="Head.TLabel").grid(row=2, column=col, sticky="w")
             for i, v in enumerate(values, 3):
                 ttk.Label(frm, text=str(v)).grid(row=i, column=0, sticky="w", padx=(0, 12))
                 ttk.Label(frm, text=fixture.get(v, "")).grid(row=i, column=1, sticky="w", padx=(0, 12))
@@ -576,7 +820,15 @@ class App:
         args = core.build_parser().parse_args(argv)
         if self.known_bind == ip:  # same network card as last time: keep using the node it found
             args.known_nodes = list(self.known_nodes)
-        self._set_busy(True, f"Running {command}...")
+        preview = "--dry-run" in extra
+        if command in ("reset", "learn") and not preview:
+            self.dmx.stop_output()  # the fixtures may reboot: don't drive them meanwhile
+        if command == "list" or (command == "reset" and not preview):
+            self.show_view("fixtures")
+        self.command, self.last_error = command, ""
+        self.banner.pack_forget()
+        self._set_busy(True, {"list": "Scanning...", "learn": "Learning new models..."}.get(
+            command, "Checking..." if preview else "Resetting..."))
         self.write_log(f"\n=== {command} {' '.join(extra)}".rstrip())
 
         def work():
@@ -594,6 +846,7 @@ class App:
         for b in self.buttons:
             b.configure(state="disabled" if busy or (b in self.edit_buttons and not self.editor) else "normal")
         self.root.configure(cursor="watch" if busy else "")
+        self.update_actions()
         if text:
             self.status_var.set(text)
 
@@ -608,7 +861,7 @@ class App:
                 self.write_log(event[1])
             elif kind == "confirm":
                 _, question, done, box = event
-                box["ok"] = messagebox.askyesno("Please confirm", question, icon="warning")
+                box["ok"] = self.confirm(question)
                 done.set()
             elif kind == "fixtures":
                 self.show_fixtures(event[1])
@@ -616,6 +869,7 @@ class App:
                 self.dmx.fixtures_found(event[1])
             elif kind == "nodes":
                 self.known_nodes, self.known_bind = event[1], self.bind_var.get().strip()
+                self.update_summary()
             elif kind == "editor":
                 self.set_editor(*event[1:])
             elif kind == "published":
@@ -627,42 +881,146 @@ class App:
             elif kind == "done":
                 _, command, code = event
                 self.last_exit_code = code
-                text = {0: "Done.", 1: "Done - some fixtures FAILED (see log).", 2: "Stopped - see log."}
-                self._set_busy(False, text.get(code, "Error - see log."))
+                last = self.status_var.get()
+                done = last if last.startswith(("Summary:", "Cancelled")) else \
+                    "Scan finished." if command == "list" else "Done."
+                self._set_busy(False, {0: done, 1: "Done, but some fixtures FAILED."}.get(
+                    code, "Stopped. The log has the details."))
+                if code not in (0, 1):
+                    self.show_error()
                 if command == "learn" and code == 0:
                     self.load_files()
+                    self.forget_scan()
         self.dmx.refresh()
         self.root.after(100, self.poll)
 
-    def show_fixtures(self, assessments):
-        self.fixture_tree.delete(*self.fixture_tree.get_children())
-        self.fixture_keys = {}
-        for i, a in enumerate(assessments):
-            fx = a.fx
-            iid = str(i)
-            self.fixture_tree.insert("", "end", iid=iid, tags=(KIND_TAGS.get(a.kind, ""),), values=(
-                fx.location, core.format_uid(fx.uid), fx.name if fx.info else "?", a.mode_text,
-                fx.info.start_address if fx.info else "", a.status))
-            if fx.info:
-                self.fixture_keys[iid] = fx.key
-        self.notebook.select(0)
+    def confirm(self, question):
+        """A question from the running command. For Reset: what will be overwritten, on which fixtures."""
+        if self.command != "reset":
+            return messagebox.askyesno("Please confirm", question, icon="warning", default="no")
+        models = Counter(a.fx.name for a in self.assessments or [] if a.kind == "change")
+        lines = [f"    {n} x {name}" for name, n in models.most_common(8)]
+        if len(models) > 8:
+            lines.append(f"    and {len(models) - 8} more models")
+        return messagebox.askyesno(
+            "Reset to standard",
+            f"Reset {sum(models.values())} fixture(s) to standard?\n\n" + "\n".join(lines) +
+            "\n\nThis overwrites their mode, address and settings. Some will be factory-reset and may reboot.",
+            icon="warning", default="no")
 
-    def on_fixture_double_click(self, _event):
-        sel = self.fixture_tree.selection()
-        key = self.fixture_keys.get(sel[0]) if sel else None
-        if key is None:
-            return
-        self.notebook.select(1)
-        if self.model_tree.exists(model_key_text(key)):
-            self.select_model(key)
+    def show_error(self):
+        # the tool's advice is for the command line; here the Network settings key does that
+        text = self.last_error.split(", and try --bind")[0].replace(", that this", ", and that this") or "The command stopped. The log has the details."
+        if self.assessments:
+            text = text.rstrip(".") + ".\nThe list below is from the last scan that worked."
+        self.banner_var.set(text)
+        self.banner.pack(fill="x", padx=12, pady=(0, 8), before=self.table_frame)
+
+    # --- the fixture sheet --------------------------------------------------------
+
+    def show_fixtures(self, assessments):
+        self.assessments = sorted(assessments, key=lambda a: KINDS[a.kind][1])
+        self.standards_changed = False
+        self.filter = None
+        self.refresh_fixtures()
+
+    def forget_scan(self):
+        """The standards changed, so what the last scan said no longer holds."""
+        if self.assessments is not None:
+            self.assessments, self.filter, self.standards_changed = None, None, True
+            self.refresh_fixtures()
+
+    def set_filter(self, kind):
+        if self.assessments:
+            self.filter = None if kind == self.filter else kind
+            self.refresh_fixtures()
+
+    def refresh_fixtures(self):
+        found = self.assessments
+        for kind, key in self.count_keys.items():
+            count = None if found is None else sum(1 for a in found if kind in (None, a.kind))
+            key.show(count, bool(found) and kind == self.filter)
+        self.fixture_tree.delete(*self.fixture_tree.get_children())
+        self.rows = {}
+        for i, a in enumerate(found or []):
+            if self.filter not in (None, a.kind):
+                continue
+            fx = a.fx
+            self.rows[str(i)] = a
+            self.fixture_tree.insert("", "end", iid=str(i), tags=(a.kind,), values=(
+                KINDS[a.kind][0], fx.name if fx.info else "?", a.mode_text,
+                fx.info.start_address if fx.info else "", short_detail(a), fx.location, core.format_uid(fx.uid)))
+        if self.rows:
+            self.empty.place_forget()
         else:
-            messagebox.showinfo("Not learned yet", "This model isn't in the tables yet. Use 'Learn new models'.")
+            if found:
+                title, text = "None", "Press the count again to see every fixture."
+            elif found is not None:
+                title, text = "No fixtures answered", "Check power, the data cable, and that RDM is on at the node."
+            elif self.standards_changed:
+                title, text = "The standards changed", "Scan again to check the fixtures against them."
+            else:
+                title, text = "No scan yet", "Connect the fixtures, close ONYX, then scan."
+            self.empty_title.configure(text=title)
+            self.empty_text.configure(text=text)
+            self.empty.place(relx=0.5, rely=0.45, anchor="center")
+        self.update_summary()
+        self.update_actions()
+
+    def update_summary(self):
+        def count(n, word):
+            return f"{n} {word}{'' if n == 1 else 's'}"
+        self.summary_var.set("" if self.assessments is None else
+                             f"{count(len(self.known_nodes), 'node')}, {count(len(self.assessments), 'fixture')}")
+
+    def update_actions(self):
+        """One white key, the next thing to do: Scan, until a scan finds fixtures to reset."""
+        if not hasattr(self, "open_dmx_button"):
+            return  # still building the window
+        found = self.assessments or []
+        n = sum(1 for a in found if a.kind == "change")
+        if self.busy and self.command == "reset":
+            text = "RESETTING..."
+        elif n:
+            text = f"RESET {n} TO STANDARD"
+        else:
+            text = "ALL AT STANDARD" if found and all(a.kind == "ok" for a in found) else "RESET TO STANDARD"
+        self.reset_button.configure(text=text, style="Primary.TButton" if n else "Big.TButton",
+                                    state="normal" if n and not self.busy else "disabled")
+        self.scan_button.configure(text="SCANNING..." if self.busy and self.command == "list" else "SCAN",
+                                   style="Big.TButton" if n else "Primary.TButton",
+                                   state="disabled" if self.busy else "normal")
+        self.open_dmx_button.configure(state="normal" if self.selected_fixture() else "disabled")
+
+    def selected_fixture(self):
+        sel = self.fixture_tree.selection()
+        a = self.rows.get(sel[0]) if sel else None
+        return a if a is not None and a.fx.info else None
+
+    def on_fixture_selected(self, _event=None):
+        sel = self.fixture_tree.selection()
+        a = self.rows.get(sel[0]) if sel else None
+        if a is not None and not self.busy:  # the whole text, where the column cuts it off
+            name = a.fx.name if a.fx.info else core.format_uid(a.fx.uid)
+            self.status_var.set(f"{name}: {detail_text(a) or 'at standard'}")
+        self.update_actions()
+
+    def open_in_dmx(self):
+        a = self.selected_fixture()
+        if a is not None:
+            self.dmx.open_fixture(a.fx)
+            self.show_view("dmx")
 
     def write_log(self, text: str):
         self.log.configure(state="normal")
         self.log.insert("end", text + "\n")
         self.log.see("end")
         self.log.configure(state="disabled")
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        if lines:
+            self.status_var.set(lines[-1][:160])
+            if lines[-1].startswith("ERROR:"):
+                self.last_error = lines[-1][6:].strip()
 
     # --- updates --------------------------------------------------------------
 
@@ -671,7 +1029,7 @@ class App:
         quiet: say nothing unless there is something new."""
         if quiet and not version.REPO:
             return
-        self.update_button.configure(state="disabled")
+        self._set_update("Checking...", "disabled")
 
         def work():
             release = data = None
@@ -689,6 +1047,15 @@ class App:
 
         threading.Thread(target=work, daemon=True).start()
 
+    def _set_update(self, text, state="normal", command=None):
+        """The key on the Updates page. The top bar shows the same key only when there is something to get."""
+        for key in (self.update_button, self.update_key):
+            key.configure(text=text, state=state, command=command or self.on_update_button)
+        if text in ("Check for updates", "Checking..."):
+            self.update_key.pack_forget()
+        elif not self.update_key.winfo_manager():
+            self.update_key.pack(side="right", padx=8, pady=6)
+
     def _update_text(self):
         rel, data = self.update_release, self.update_data
         if rel and data:
@@ -696,10 +1063,8 @@ class App:
         return f"Update to v{rel.version}" if rel else ("Update standards" if data else "Check for updates")
 
     def update_checked(self, release, data, error, quiet):
-        self.update_button.configure(state="normal")
         self.update_release, self.update_data = release, data
-        if release or data:
-            self.update_button.configure(text=self._update_text(), style="Accent.TButton")
+        self._set_update(self._update_text())
         if release:
             self.write_log(f"Version {release.version} is available (this is {version.VERSION}).")
         if data:
@@ -730,7 +1095,7 @@ class App:
         if not messagebox.askyesno(self._update_text(), "\n\n".join(parts)):
             return
         self.updating = True
-        self.update_button.configure(state="disabled", text="Updating...")
+        self._set_update("Updating...", "disabled")
         self._set_busy(True, "Updating...")
 
         def work():
@@ -753,18 +1118,18 @@ class App:
 
     def update_installed(self, summary, error, data_tried, app_updated):
         self.updating = False
-        self._set_busy(False, "")
+        self._set_busy(False, "Ready")
         if summary:
             self.write_log(summary)
         if data_tried:
             self.update_data = None
             self.load_files()
+            self.forget_scan()
         if app_updated:
             self.status_var.set("Updated - restart to use the new version.")
-            self.update_button.configure(text="Restart to finish update", state="normal", command=self.restart)
+            self._set_update("Restart to finish update", command=self.restart)
         else:
-            self.update_button.configure(state="normal", text=self._update_text(),
-                                         style="Accent.TButton" if self.update_release else "TButton")
+            self._set_update(self._update_text())
         if error:
             self.write_log(f"Update failed: {error}")
             messagebox.showerror("Update failed", error)
@@ -840,6 +1205,7 @@ class App:
             answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes before closing?")
             if answer is None or (answer and not self.save()):
                 return False
+        self._save_prefs()
         self.dmx.close()
         self.root.destroy()
         return True
@@ -858,7 +1224,8 @@ def main():
         except (AttributeError, OSError):
             pass
     root = tk.Tk()
-    app = App(root, core.default_path("personalities.csv"), core.default_path("settings.csv"), sys.argv[1:])
+    app = App(root, core.default_path("personalities.csv"), core.default_path("settings.csv"), sys.argv[1:],
+              prefs_path=core.default_path(PREFS_FILE))
     if updater.is_git_clone():
         app.start_editor_check()
     else:

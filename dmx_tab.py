@@ -1,9 +1,9 @@
-"""DMX tab of the desktop window: a vertical fader per channel of the fixture on the truss, each showing what its
-values do, plus the test macros from the ONYX show.
+"""DMX view of the desktop window: a vertical fader per channel of the fixture on the truss, each showing what its
+values do, and a cue panel with the cues from the ONYX show. The fixture library's page in Settings is here too.
 
 Fixtures come from library/, which lives on GitHub with the standards (see standards.py). On most PCs it is
-read-only. Where the standards may be edited (editable), adding a fixture, editing its channels or its macro source,
-and removing it change the library files here; Publish on the Standards tab sends them to everyone.
+read-only. Where the standards may be edited (editable), adding a fixture, editing its channels or its cue source,
+and removing it change the library files here; Publish (Settings > Standards) sends them to everyone.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NO_SOURCE = "(none)"
 OFL_RAW = "https://raw.githubusercontent.com/OpenLightingProject/open-fixture-library/master/fixtures/{}.json"
 
-BAND_COLOURS = ["#2c3a4f", "#463b28", "#2e4430", "#4a3242", "#3a3352", "#45432a"]
+BAND_COLOURS = ["#24272a", "#34383c"]  # plain greys; only a range that does something special has a colour
 ACTION_COLOURS = {"open": "#2f6b3a", "closed": "#3a3a3a", "strobe": "#7a6a1c", "slot": None, "spin": "#2b4a75",
                   "lamp_on": "#7a5020", "lamp_off": "#7a5020", "reset": "#7a2c2c"}
 
@@ -43,7 +43,7 @@ def _fit(text, chars):
 # One strip per channel (or per group of cells). Sizes are for a 96-dpi screen and scaled to the real screen, so
 # the drawing grows with the text when Windows display scaling is above 100%. The fader is 45% larger than before
 # (58 px wide); its height fills the space the window gives it.
-BASE = {"strip_w": 136, "fader_x": 8, "fader_w": 58, "head_h": 52, "label_gap": 10, "min_band": 15,
+BASE = {"strip_w": 148, "fader_x": 8, "fader_w": 58, "head_h": 62, "label_gap": 10, "min_band": 15,
         "fader_h": 392, "min_fader_h": 200, "below_h": 74}
 
 
@@ -107,20 +107,20 @@ class FaderStrip:
         self._draw_head()
         self._draw_fader()
         x0, x1 = g.fader_x, g.fader_x + g.fader_w
-        self.live = self.canvas.create_line(0, 0, 0, 0, fill=theme.ACCENT, width=max(3, round(3 * g.scale)),
+        self.live = self.canvas.create_line(0, 0, 0, 0, fill=theme.INFO, width=max(3, round(3 * g.scale)),
                                             state="hidden")
-        self.live_tip = self.canvas.create_polygon(0, 0, 0, 0, 0, 0, fill=theme.ACCENT, state="hidden")
+        self.live_tip = self.canvas.create_polygon(0, 0, 0, 0, 0, 0, fill=theme.INFO, state="hidden")
         self.line = self.canvas.create_line(x0, 0, x1, 0, fill="#ffffff", width=max(2, round(2 * g.scale)))
         self.marker = self.canvas.create_polygon(0, 0, 0, 0, 0, 0, fill="#ffffff", outline=theme.BG)
 
         controls = ttk.Frame(self.frame)
         controls.pack(fill="x", pady=(2, 0))
         self.value_var = tk.StringVar()
-        spin = ttk.Spinbox(controls, from_=0, to=255, width=4, textvariable=self.value_var, command=self._typed)
+        spin = ttk.Spinbox(controls, from_=0, to=255, width=4, style="Fader.TSpinbox", font=theme.NUMBERS, textvariable=self.value_var, command=self._typed)
         spin.pack(side="left", padx=(4, 2))
         spin.bind("<Return>", lambda e: self._typed())
         spin.bind("<FocusOut>", lambda e: self._typed())
-        menu_button = ttk.Menubutton(controls, text="▾", width=2)
+        menu_button = ttk.Menubutton(controls, width=1)  # only its arrow
         menu_button.pack(side="left")
         menu = tk.Menu(menu_button, tearoff=False, bg=theme.PANEL, fg=theme.TEXT, activebackground=theme.SELECT)
         for r in ch.ranges:
@@ -130,11 +130,12 @@ class FaderStrip:
         if ch.ranges:
             menu.add_separator()
         menu.add_command(label=f"Home ({ch.default})", command=lambda: self.set(ch.default))
-        menu.add_command(label="Edit this channel...", command=lambda: tab.edit_channel(ch))
+        if tab.editable:
+            menu.add_command(label="Edit this channel...", command=lambda: tab.edit_channel(ch))
         menu_button["menu"] = menu
         self.desc_var = tk.StringVar()
         self.desc = tk.Label(self.frame, textvariable=self.desc_var, height=2, wraplength=g.strip_w - 4,
-                             justify="center", anchor="n", bg=theme.BG, fg=theme.TEXT, font=("Segoe UI", 8))
+                             justify="left", anchor="nw", padx=4, bg=theme.BG, fg=theme.TEXT, font=theme.SMALL)
         self.desc.pack(fill="x", pady=(2, 0))
 
         c = self.canvas
@@ -173,26 +174,35 @@ class FaderStrip:
         c, ch, g = self.canvas, self.ch, self.g
         grouped = len(self.channels) > 1
         number = f"{ch.offset}" if not grouped else f"{ch.offset}…{self.channels[-1].offset}"
-        c.create_text(4, 2, text=number, anchor="nw", fill=theme.TEXT, font=("Segoe UI", 11, "bold"))
+        c.create_text(4, 2, text=number, anchor="nw", fill=theme.TEXT, font=theme.KEY_FONT)
         role = fp.ROLES.get(ch.role, ("?",))[0]
         if grouped:
             sub = f"all {len(self.channels)} cells"
         else:
             sub = role + (f" · cell {ch.cell}" if ch.cell else "") + (" · fine" if ch.fine_of else "")
         c.create_text(g.strip_w - 2, round(5 * g.scale), text=_fit(sub, 16), anchor="ne", fill=theme.MUTED,
-                      font=("Segoe UI", 7))
+                      font=theme.SMALL)
         name = group_label(ch.name) if grouped else ch.name
         c.create_text(4, round(24 * g.scale), text=_fit(name, 34), anchor="nw", width=g.strip_w - 6,
-                      fill=theme.TEXT, font=("Segoe UI", 8, "bold"))
+                      fill=theme.TEXT, font=theme.SMALL_HEAD)
         c.create_rectangle(g.fader_x - 1, self.top - 1, g.fader_x + g.fader_w + 1, self.top + g.fader_h + 1,
                            outline=theme.BORDER)
+
+    @staticmethod
+    def _band_label(label, chars, lines, fitted):
+        """Labels that would all be cut to the same start ("LED frequen…") show their end, where they differ."""
+        if lines == 1 and len(label) > chars and fitted[_fit(label, chars)] > 1:
+            end = re.sub(r"\s*\([^()]*\)$", "", label)  # "(hold 3 s)" is on all of them
+            return end if len(end) <= chars else "…" + end[-(chars - 1):].lstrip()
+        return _fit(label, chars * lines)
 
     def _draw_fader(self):
         c, ch, g = self.canvas, self.ch, self.g
         x0, x1 = g.fader_x, g.fader_x + g.fader_w
-        line_h = 11 * g.scale
-        chars = max(6, int((g.strip_w - g.label_x) / (5.2 * g.scale)))
+        line_h = 12 * g.scale
+        chars = max(6, int((g.strip_w - g.label_x) / (5.6 * g.scale)))
         if self.bands:
+            fitted = Counter(_fit(r.label, chars) for *_, r in self.bands if r is not None)
             last_label, last_lines = None, 1  # labels never print over each other
             colour = 0
             for s, e, y0, y1, r in self.bands:
@@ -207,8 +217,8 @@ class FaderStrip:
                 if h >= 0.55 * line_h and (last_label is None or last_label - mid >= line_h * (lines + last_lines) / 2):
                     last_label, last_lines = mid, lines
                     c.create_line(x1, mid, g.label_x - 3, mid, fill="#5a6068")
-                    c.create_text(g.label_x, mid, anchor="w", fill="#cfd3d8", font=("Segoe UI", 7),
-                                  text=_fit(r.label, chars * lines), width=g.strip_w - g.label_x)
+                    c.create_text(g.label_x, mid, anchor="w", fill="#cfd3d8", font=theme.SMALL,
+                                  text=self._band_label(r.label, chars, lines, fitted), width=g.strip_w - g.label_x)
             return
         full, zero = fp.ROLES.get(ch.role, ("", None, None))[1:]
         if ch.fine_of or full is None:
@@ -219,11 +229,11 @@ class FaderStrip:
             c.create_rectangle(x0, yb - 1, x1, ya, fill=_mix(zero, full, i / (steps - 1)), width=0)
         for v in (255, 0):
             c.create_text(g.label_x, self.y_of(v) + (1 if v == 255 else -1) * 7 * g.scale, anchor="w",
-                          fill=theme.MUTED, font=("Segoe UI", 7), text=_fit(fp.generic_description(ch, v), chars))
+                          fill=theme.MUTED, font=theme.SMALL, text=_fit(fp.generic_description(ch, v), chars))
         if ch.role in ("pan", "tilt") and not ch.fine_of:
             y = self.y_of(127.5)
             c.create_line(x0, y, x1 + 8, y, fill="#9fb4ff", dash=(2, 2))
-            c.create_text(g.label_x, y, anchor="w", fill=theme.MUTED, font=("Segoe UI", 7), text="centre")
+            c.create_text(g.label_x, y, anchor="w", fill=theme.MUTED, font=theme.SMALL, text="centre")
 
     def show(self, value, live=None):
         c, g = self.canvas, self.g
@@ -244,8 +254,8 @@ class FaderStrip:
             c.coords(self.live_tip, x0 - 1, y, x0 - 1 - t, y - t, x0 - 1 - t, y + t)
             c.itemconfigure(self.live, state="normal")
             c.itemconfigure(self.live_tip, state="normal")
-            text = f"macro {live}: {text}"
-            self.desc.configure(fg=theme.ACCENT)
+            text = f"cue {live}: {text}"
+            self.desc.configure(fg=theme.INFO)
         else:
             c.itemconfigure(self.live, state="hidden")
             c.itemconfigure(self.live_tip, state="hidden")
@@ -268,7 +278,7 @@ class FaderStrip:
             self._hover(e)
 
     def _double(self, e):
-        if e.y < self.top:
+        if e.y < self.top and self.tab.editable:
             self.tab.edit_channel(self.ch)
 
     def _wheel(self, e):
@@ -288,7 +298,7 @@ class FaderStrip:
         name = group_label(self.ch.name) + f" (all {len(self.channels)} cells)" if len(self.channels) > 1 \
             else f"{self.ch.offset} {self.ch.name}"
         if not self._in_fader(e):
-            self.tab.hint_var.set(f"{name} - double-click the name to edit the channel")
+            self.tab.hint_var.set(name + (" - double-click the name to edit the channel" if self.tab.editable else ""))
             return
         v = self.value_at(e.y)
         r = self.ch.range_at(v)
@@ -343,7 +353,8 @@ def display_groups(profile: fp.Profile, grouped: bool):
 
 
 class DmxTab:
-    def __init__(self, app, notebook: ttk.Notebook, library_dir=None, show_path=None, editable=False):
+    def __init__(self, app, view, library_page, library_dir=None, show_path=None, editable=False,
+                 every_mode=False):
         self.app = app
         self.root = app.root
         self.editable = editable
@@ -361,74 +372,68 @@ class DmxTab:
         self.choices: list[fp.Profile] = []
         self.profile: fp.Profile | None = None
         self.strips: list[FaderStrip] = []
-        self.found = []            # fixtures from the last scan
+        self.found = []            # fixtures from the last scan, or the one opened from the Fixtures view
+        self.opened_uid = None
+        self.problem = False       # the running output reported an error
         self.hint_var = tk.StringVar()
         self.group_var = tk.BooleanVar(value=True)
-        self.default_only_var = tk.BooleanVar(value=True)
+        self.default_only_var = tk.BooleanVar(value=not every_mode)
         self.section_vars: dict[str, tk.BooleanVar] = {}
         self.shown_sections = {"Intensity"}
         self.all_choices: list[fp.Profile] = []
         self.scale = max(1.0, self.root.winfo_fpixels("1i") / 96)  # Windows display scaling
         self._area = None
         self._relayout_job = None
-        self.frame = ttk.Frame(notebook, padding=6)
-        notebook.add(self.frame, text="DMX test")
+        self.frame = view
         self._build()
+        self._build_library(library_page)
         self.set_editable(editable)  # also loads the fixtures
 
     # --- layout ---------------------------------------------------------------
 
     def _build(self):
-        top = ttk.Frame(self.frame)
+        top = ttk.Frame(self.frame, padding=(12, 12, 12, 8))
         top.pack(fill="x")
-        ttk.Label(top, text="Fixture:").pack(side="left")
+        self.output_button = ttk.Button(top, text="START OUTPUT", style="Primary.TButton", command=self.toggle_output)
+        self.output_button.pack(side="right")
+        ttk.Label(top, text="Fixture", style="Muted.TLabel").pack(side="left")
         self.fixture_var = tk.StringVar()
-        self.fixture_combo = ttk.Combobox(top, textvariable=self.fixture_var, state="readonly", width=52)
-        self.fixture_combo.pack(side="left", padx=(4, 12))
+        self.fixture_combo = ttk.Combobox(top, textvariable=self.fixture_var, state="readonly", width=42)
+        self.fixture_combo.pack(side="left", padx=(8, 16))
         self.fixture_combo.bind("<<ComboboxSelected>>", lambda e: self.on_fixture_chosen())
-        ttk.Checkbutton(top, text="Default modes only", variable=self.default_only_var,
-                        command=lambda: self.load_profiles()).pack(side="left", padx=(0, 12))
-        ttk.Label(top, text="Address:").pack(side="left")
+        ttk.Label(top, text="Address", style="Muted.TLabel").pack(side="left")
         self.address_var = tk.StringVar(value="1")
-        addr = ttk.Spinbox(top, from_=1, to=512, width=5, textvariable=self.address_var,
+        addr = ttk.Spinbox(top, from_=1, to=512, width=5, textvariable=self.address_var, font=theme.NUMBERS,
                            command=self.on_address_changed)
-        addr.pack(side="left", padx=(4, 12))
+        addr.pack(side="left", padx=(8, 16))
         addr.bind("<Return>", lambda e: self.on_address_changed())
         addr.bind("<FocusOut>", lambda e: self.on_address_changed())
-        ttk.Label(top, text="Send to:").pack(side="left")
-        self.targets_var = tk.StringVar()
-        ttk.Entry(top, textvariable=self.targets_var, width=28).pack(side="left", padx=(4, 8))
-        self.output_button = ttk.Button(top, text="Start output", command=self.toggle_output)
-        self.output_button.pack(side="left")
-        self.output_var = tk.StringVar(value="Output off")
-        self.output_label = ttk.Label(top, textvariable=self.output_var, style="Muted.TLabel")
-        self.output_label.pack(side="left", padx=8)
+        self.targets_var = tk.StringVar()  # typed in Settings > Network, or filled in by a scan
+        self.route_label = ttk.Label(top)
+        self.route_label.pack(side="left")
+        self.targets_var.trace_add("write", lambda *a: self.show_route())
 
-        tools = ttk.Frame(self.frame)
-        tools.pack(fill="x", pady=(6, 0))
-        self.add_file_button = ttk.Button(tools, text="Add fixture from a file...", command=self.import_file)
-        self.add_file_button.pack(side="left")
-        self.add_ofl_button = ttk.Button(tools, text="Add from Open Fixture Library...",
-                                         command=self.import_from_ofl_site)
-        self.add_ofl_button.pack(side="left", padx=6)
-        self.remove_button = ttk.Button(tools, text="Remove fixture", command=self.remove_fixture)
-        self.remove_button.pack(side="left")
-        self.group_check = ttk.Checkbutton(tools, text="Move all cells together", variable=self.group_var,
+        self.warn_var = tk.StringVar()
+        self.warn_label = ttk.Label(self.frame, textvariable=self.warn_var, style="Warn.TLabel")
+
+        self.keys_row = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
+        self.keys_row.pack(fill="x")
+        ttk.Button(self.keys_row, text="All to zero", command=self.zero_all).pack(side="right")
+        ttk.Button(self.keys_row, text="Home all", command=self.home_all).pack(side="right", padx=8)
+        self.group_check = ttk.Checkbutton(self.keys_row, text="Cells together", variable=self.group_var,
                                            command=self.on_group_toggled)
-        self.group_check.pack(side="left", padx=(18, 0))
-        ttk.Button(tools, text="Home all", command=self.home_all).pack(side="left", padx=(12, 0))
-        ttk.Button(tools, text="All to zero", command=self.zero_all).pack(side="left", padx=6)
-        self.source_var = tk.StringVar()
-        ttk.Label(tools, textvariable=self.source_var, style="Muted.TLabel").pack(side="left", padx=12)
+        self.group_check.pack(side="right", padx=8)
+        self.section_bar = ttk.Frame(self.keys_row)
+        self.section_bar.pack(side="left")
 
+        ttk.Label(self.frame, textvariable=self.hint_var, style="Muted.TLabel").pack(
+            side="bottom", anchor="w", padx=12, pady=(0, 4))
         body = ttk.Frame(self.frame)
-        body.pack(fill="both", expand=True, pady=(8, 0))
-        self._build_macros(body)
+        body.pack(fill="both", expand=True)
+        self._build_cues(body)
 
-        faders = ttk.Frame(body)
+        faders = ttk.Frame(body, padding=(12, 0, 8, 0))
         faders.pack(side="left", fill="both", expand=True)
-        self.section_bar = ttk.Frame(faders)
-        self.section_bar.pack(side="top", fill="x", pady=(0, 6))
         # Rows of faders are paged, never pixel-scrolled: Tk smears a canvas full of widgets while it scrolls
         # it on Windows, so the scrollbar and wheel swap whole rows in, which redraw sharp.
         self.strip_scroll = ttk.Scrollbar(faders, orient="vertical", command=self._scrollbar_moved)
@@ -442,7 +447,22 @@ class DmxTab:
         self.strip_area.bind("<MouseWheel>", self.scroll_strips)
         self.strips_frame.bind("<MouseWheel>", self.scroll_strips)
         self.first_row = 0
-        ttk.Label(self.frame, textvariable=self.hint_var).pack(anchor="w", pady=(4, 0))
+        self.show_route()
+
+    def show_route(self):
+        """Where the DMX goes, always in sight. Without it, output can't start."""
+        route = self.targets_var.get().strip()
+        self.route_label.configure(text=f"to {_fit(route, 44)}" if route else "Scan first: no node to send to",
+                                   style="Number.TLabel" if route else "Warn.TLabel")
+        if self.sender is None:
+            self.output_button.configure(state="normal" if route else "disabled")
+
+    def warn(self, text):
+        self.warn_var.set(text)
+        if text:
+            self.warn_label.pack(fill="x", padx=12, pady=(0, 8), before=self.keys_row)
+        else:
+            self.warn_label.pack_forget()
 
     def scroll_strips(self, e):
         self.show_rows(self.first_row + (-1 if e.delta > 0 else 1))
@@ -530,43 +550,86 @@ class DmxTab:
         self.first_row = 0
         self.grid_strips()
 
-    def _build_macros(self, body):
-        box = ttk.LabelFrame(body, text="Test macros (ONYX show)", padding=6)
-        box.pack(side="left", fill="y", padx=(0, 8))
-        grid = ttk.Frame(box)
-        grid.pack()
+    def _build_cues(self, body):
+        box = ttk.Frame(body, style="Panel.TFrame", padding=12)
+        box.pack(side="right", fill="y")
+        ttk.Label(box, text="CUES", style="PanelHead.TLabel").pack(anchor="w")
+        self.legend_var = tk.StringVar()
+        ttk.Label(box, textvariable=self.legend_var, style="PanelMuted.TLabel", font=theme.LABEL).pack(
+            anchor="w", pady=(0, 8))
+        self.cue_grid = ttk.Frame(box, style="Panel.TFrame")  # packed last: GO and Release never get squeezed out
         self.macro_buttons = {}
-        for i, (number, name) in enumerate(self.macro_names.items()):
-            b = ttk.Button(grid, text=f"{number}  {name}", width=17, style="Macro.TButton",
+        for number, name in self.macro_names.items():
+            b = ttk.Button(self.cue_grid, text=f"{number}  {name}", width=16, style="Cue.TButton",
                            command=lambda n=number: self.start_macro(n))
-            b.grid(row=i // 2, column=i % 2, padx=2, pady=2, sticky="w")
             b.bind("<Enter>", lambda e, n=number: self.hint_var.set(self._macro_hint(n)))
             b.bind("<Leave>", lambda e: self.hint_var.set(""))
             self.macro_buttons[number] = b
-        self.legend_var = tk.StringVar()
-        ttk.Label(box, textvariable=self.legend_var, style="Muted.TLabel", wraplength=330,
-                  justify="left").pack(anchor="w", pady=(6, 0))
 
-        ttk.Label(box, text="Running").pack(anchor="w", pady=(6, 2))
-        self.run_list = tk.Listbox(box, height=3, width=44, exportselection=False)
+        row = ttk.Frame(box, style="Panel.TFrame")  # playback keys at the bottom, where a console has them
+        row.pack(side="bottom", fill="x", pady=(8, 0))
+        for i, (text, command) in enumerate([("Release", self.release), ("Release all", self.release_all)]):
+            ttk.Button(row, text=text, command=command).grid(row=1, column=i, sticky="ew", padx=2, pady=2)
+        self.back_key = ttk.Button(row, text="◀  Back", style="Big.TButton", command=self.back)
+        self.back_key.grid(row=0, column=0, sticky="ew", padx=2, pady=2)
+        self.go_key = ttk.Button(row, text="GO  ▶", style="Big.TButton", command=self.go)
+        self.go_key.grid(row=0, column=1, sticky="ew", padx=2, pady=2)
+        row.columnconfigure((0, 1), weight=1, uniform="playback")
+        self.run_list = tk.Listbox(box, height=3, width=30, exportselection=False, font=theme.BODY)
         theme.text_widget(self.run_list)
-        self.run_list.pack(fill="x")
-        row = ttk.Frame(box)
-        row.pack(fill="x", pady=(6, 0))
-        ttk.Button(row, text="Go ▶", command=self.go).pack(side="left")
-        ttk.Button(row, text="◀ Back", command=self.back).pack(side="left", padx=4)
-        ttk.Button(row, text="Release", command=self.release).pack(side="left", padx=4)
-        ttk.Button(row, text="Release all", command=self.release_all).pack(side="left")
+        self.run_list.pack(side="bottom", fill="x")
+        ttk.Label(box, text="RUNNING", style="PanelHead.TLabel").pack(side="bottom", anchor="w", pady=(8, 4))
+        self.cue_grid.pack(anchor="w")
+        self.cue_box = box
+        self.cues_small = False
+        box.bind("<Configure>", lambda e: self.fit_cues(e.height))
 
+    def fit_cues(self, height):
+        """Smaller keys when the panel is too short for this fixture's cues at full size."""
+        rows = -(-sum(1 for b in self.macro_buttons.values() if b.winfo_manager()) // 2)
+        small = height > 1 and height < (rows * 46 + 270) * self.scale
+        if small == self.cues_small:
+            return
+        self.cues_small = small
+        for b in self.macro_buttons.values():
+            b.configure(style="CueSmall.TButton" if small else "Cue.TButton", width=18 if small else 16)
+            if b.winfo_manager():
+                b.grid_configure(pady=1 if small else 2)
+        for b in (self.back_key, self.go_key):
+            b.configure(style="TButton" if small else "Big.TButton")
+        self.run_list.configure(height=1 if small else 3)
 
-        src = ttk.Frame(box)
-        src.pack(fill="x", pady=(8, 0))
-        ttk.Label(src, text="Copy show macros from:").pack(side="left")
+    def _build_library(self, page):
+        """Settings > Fixture library."""
+        ttk.Checkbutton(page, text="List every mode in the DMX view, not only the one each fixture ships in",
+                        variable=self.default_only_var, onvalue=False, offvalue=True,
+                        command=lambda: self.load_profiles()).pack(anchor="w", pady=(0, 24))
+        ttk.Label(page, text="Fixture", style="Head.TLabel").pack(anchor="w")
+        self.library_combo = ttk.Combobox(page, textvariable=self.fixture_var, state="readonly", width=52)
+        self.library_combo.pack(anchor="w", pady=4)
+        self.library_combo.bind("<<ComboboxSelected>>", lambda e: self.on_library_chosen())
+        self.source_var = tk.StringVar()
+        ttk.Label(page, textvariable=self.source_var, style="Muted.TLabel", justify="left",
+                  wraplength=round(640 * self.scale)).pack(anchor="w")
+        row = ttk.Frame(page)
+        row.pack(anchor="w", pady=(16, 24))
+        ttk.Label(row, text="Copy cues from").pack(side="left")
         self.copy_var = tk.StringVar()
-        self.copy_combo = ttk.Combobox(src, textvariable=self.copy_var, state="readonly", width=26,
+        self.copy_combo = ttk.Combobox(row, textvariable=self.copy_var, state="readonly", width=36,
                                        values=[NO_SOURCE] + (self.show.models if self.show else []))
-        self.copy_combo.pack(side="left", padx=4)
+        self.copy_combo.pack(side="left", padx=8)
         self.copy_combo.bind("<<ComboboxSelected>>", lambda e: self.on_copy_chosen())
+        tools = ttk.Frame(page)
+        tools.pack(anchor="w")
+        self.add_file_button = ttk.Button(tools, text="Add from a file...", command=self.import_file)
+        self.add_file_button.pack(side="left")
+        self.add_ofl_button = ttk.Button(tools, text="Add from Open Fixture Library...",
+                                         command=self.import_from_ofl_site)
+        self.add_ofl_button.pack(side="left", padx=8)
+        self.remove_button = ttk.Button(tools, text="Remove this fixture...", command=self.remove_fixture)
+        self.remove_button.pack(side="left")
+        self.library_access_var = tk.StringVar()
+        ttk.Label(page, textvariable=self.library_access_var, style="Muted.TLabel").pack(anchor="w", pady=(12, 0))
 
     # --- profiles ---------------------------------------------------------------
 
@@ -578,6 +641,9 @@ class DmxTab:
         state = "normal" if editable else "disabled"
         self.add_file_button.configure(state=state)
         self.add_ofl_button.configure(state=state)
+        self.library_access_var.set(
+            "To edit a channel, double-click its name in the DMX view. Publish (Standards page) sends changes to "
+            "every PC." if editable else "Read-only on this PC: the fixture library comes from GitHub.")
         self.load_profiles()
 
     def _read_only(self):
@@ -596,7 +662,7 @@ class DmxTab:
         self.choices = [p for p in self.all_choices
                         if not self.default_only_var.get() or not p.builtin or p.default_mode
                         or modes[(p.manufacturer, p.model)] == 1 or self._filename(p) == target]
-        self.fixture_combo["values"] = [self._choice_text(p) for p in self.choices]
+        self.fixture_combo["values"] = self.library_combo["values"] = [self._choice_text(p) for p in self.choices]
         index = next((i for i, p in enumerate(self.choices) if self._filename(p) == target), None)
         if index is None and self.choices:
             index = 0
@@ -614,19 +680,27 @@ class DmxTab:
         if 0 <= i < len(self.choices):
             self.set_profile(self.choices[i])
 
+    def on_library_chosen(self):
+        self.fixture_combo.current(self.library_combo.current())
+        self.on_fixture_chosen()
+
     def set_profile(self, profile):
         self.profile = profile
+        self.warn("")
         self.engine.set_profile(profile, self._address())
         cells = len(profile.cells()) if profile else 0
-        self.group_check.configure(state="normal" if cells > 1 else "disabled")
+        if cells > 1:
+            self.group_check.pack(side="right", padx=8)
+        else:
+            self.group_check.pack_forget()
         self.build_section_bar()
         self.build_strips()
         if profile is None:
-            ttk.Label(self.strips_frame, text="No fixtures. Add one from an Open Fixture Library file.",
+            ttk.Label(self.strips_frame, text="The fixture library is empty. Add fixtures in Settings > Fixture library.",
                       style="Muted.TLabel").grid(padx=10, pady=20)
             self.source_var.set("")
         else:
-            self.source_var.set(f"source: {profile.source or 'unknown'}")
+            self.source_var.set(f"Channel chart: {profile.source or 'unknown'}")
         self.remove_button.configure(state="normal" if profile is not None and self.editable else "disabled")
         self.update_macro_buttons()
         self.fill_targets()
@@ -644,12 +718,12 @@ class DmxTab:
                 counts[section_of(channels[0])] = counts.get(section_of(channels[0]), 0) + 1
         for name in names:
             var = self.section_vars[name] = tk.BooleanVar(value=name in self.shown_sections)
-            ttk.Checkbutton(self.section_bar, text=f"{name}  {counts.get(name, 0)}", variable=var,
+            ttk.Checkbutton(self.section_bar, text=f"{name} {counts.get(name, 0)}", variable=var,
                             style="Section.Toolbutton", command=self.on_sections_changed).pack(
                 side="left", padx=(0, 4))
         if len(names) > 1:
-            ttk.Button(self.section_bar, text="All", style="Section.TButton",
-                       command=lambda: self.show_sections(names)).pack(side="left", padx=(8, 0))
+            ttk.Button(self.section_bar, text="All", width=4, command=lambda: self.show_sections(names)).pack(
+                side="left", fill="y", padx=(4, 0))
 
     def show_sections(self, names):
         for name in names:
@@ -708,26 +782,30 @@ class DmxTab:
     def update_macro_buttons(self):
         p = self.profile
         self.macros = {m.number: (m, src) for m, src in onyx_macros.macros_for(p, self.show, self.library)}
-        missing = []
+        shown = 0
         for number, (m, source) in self.macros.items():
-            ok, _why = m.available(p)
-            mark = " ★" if source == "ONYX show" else (" ◇" if source else "")
-            self.macro_buttons[number].configure(state="normal" if ok else "disabled",
-                                                 text=f"{number}  {m.name}{mark}",
-                                                 style="Star.TButton" if source == "ONYX show" else "Macro.TButton")
-            if not ok and p is not None:
-                missing.append(str(number))
-        legend = []
-        if p is not None and p.onyx_model:
-            legend.append(f"★ {p.onyx_model.split('(')[0].strip()} show cues")
-        if p is not None and p.macros_from:
-            legend.append(f"◇ from {p.macros_from.split('(')[0].strip()}")
-        self.legend_var.set("\n".join(legend))
+            button = self.macro_buttons[number]
+            ok = p is not None and m.available(p)[0]
+            button.configure(state="normal" if ok else "disabled", text=f"{number}  {m.name}")
+            if ok:  # cues this fixture can't play aren't shown at all
+                button.grid(row=shown // 2, column=shown % 2, padx=2, pady=1 if self.cues_small else 2, sticky="ew")
+                shown += 1
+            else:
+                button.grid_remove()
+        self.fit_cues(self.cue_box.winfo_height())
+        if not shown:
+            self.legend_var.set("No cues for this fixture.")
+        elif p.onyx_model:
+            self.legend_var.set("From the ONYX show")
+        elif p.macros_from:
+            self.legend_var.set(_fit(f"Copied from {p.macros_from.split('(')[0].strip()}", 40))
+        else:
+            self.legend_var.set("")
         if p is None:
             self.copy_var.set(NO_SOURCE)
             self.copy_combo.configure(state="disabled")
         elif p.onyx_model:
-            self.copy_var.set("this fixture is in the show")
+            self.copy_var.set("(has its own cues in the show)")
             self.copy_combo.configure(state="disabled")
         else:
             self.copy_var.set(p.macros_from or NO_SOURCE)
@@ -758,15 +836,24 @@ class DmxTab:
 
     def fixtures_found(self, fixtures):
         self.found = [f for f in fixtures if f.info]
+        self.opened_uid = None
+        self._show_found()
+
+    def open_fixture(self, fixture):
+        """Faders for one fixture of the sheet. Never starts output; stops it if it was driving something else."""
+        if self.sender is not None and self.opened_uid != fixture.uid:
+            self.stop_output()
+        self.found, self.opened_uid = [fixture], fixture.uid
+        self._show_found()
+
+    def _show_found(self):
         best = self._match_found()
-        if best is not None and best is not self.profile:
+        if best is not None and (self.profile is None or self._filename(best) != self._filename(self.profile)):
             self.load_profiles(select=self._filename(best))  # one fixture type at a time: show the connected one
-        elif best is None and self.found:
-            f = self.found[0]
-            self.source_var.set(f"No fixture in the list matches '{f.name}' - pick it, or add it from a file.")
-            self.fill_targets()
-        else:
-            self.fill_targets()
+            return
+        self.fill_targets()
+        self.warn(f"No faders for {self.found[0].name}: it isn't in the fixture library. These are for "
+                  f"{self.profile.title}." if best is None and self.found and self.profile else "")
 
     def fill_targets(self):
         if self.sender is not None:
@@ -827,8 +914,9 @@ class DmxTab:
         except OSError as e:
             messagebox.showerror("DMX output", f"Couldn't open a network socket: {e}")
             return
-        self.output_button.configure(text="Stop output (blackout)")
-        self.output_label.configure(foreground=theme.OK)
+        self.problem = False
+        self.output_button.configure(text="STOP OUTPUT", style="Big.TButton")
+        self.app.output_changed()
         self.app.write_log(f"DMX output on: {', '.join(t.label for t in targets)}, address {self._address()}")
 
     def stop_output(self):
@@ -836,9 +924,9 @@ class DmxTab:
             return
         sender, self.sender = self.sender, None
         sender.stop(blackout=True)
-        self.output_button.configure(text="Start output")
-        self.output_label.configure(foreground=theme.MUTED)
-        self.output_var.set("Output off")
+        self.output_button.configure(text="START OUTPUT", style="Primary.TButton")
+        self.show_route()
+        self.app.output_changed()
         self.app.write_log("DMX output off (sent a blackout).")
 
     def home_all(self):
@@ -860,7 +948,7 @@ class DmxTab:
             self.engine.release()  # reset releases everything else, as in ONYX
         self.engine.start_macro(entry[0])
         if self.sender is None:
-            self.hint_var.set("Macro started - press 'Start output' to send it to the fixture.")
+            self.hint_var.set("Cue started on the faders only. Press START OUTPUT to send it to the fixture.")
 
     def go(self):
         self.engine.go(self._selected_run())
@@ -889,10 +977,10 @@ class DmxTab:
 
     def refresh(self):
         if self.sender is not None:
-            text = f"Sending {dmx.FRAME_RATE:g} frames/s to {len(self.sender.targets)} universe(s)"
-            if self.sender.error:
-                text = f"Output problem: {self.sender.error}"
-            self.output_var.set(text)
+            if bool(self.sender.error) != self.problem:
+                self.problem = bool(self.sender.error)
+                self.app.output_changed(self.problem)
+                self.app.write_log(f"Output problem: {self.sender.error}" if self.problem else "Output is back.")
         else:
             self.engine.frame()  # keep macros stepping so the faders show what would be sent
         statuses = self.engine.statuses()
@@ -995,14 +1083,14 @@ class DmxTab:
         match_var = tk.StringVar(value=(unmatched.model if unmatched and unmatched.model
                                         else ", ".join(imported[0].match) or imported[0].model))
         ttk.Entry(frm, textvariable=match_var, width=58).grid(row=2, column=1, pady=4, sticky="w")
-        ttk.Label(frm, text="Copy show macros from:").grid(row=3, column=0, sticky="w")
+        ttk.Label(frm, text="Copy cues from:").grid(row=3, column=0, sticky="w")
         copy_combo = ttk.Combobox(frm, state="readonly", width=56,
                                   values=[NO_SOURCE] + (self.show.models if self.show else []))
         copy_combo.grid(row=3, column=1, pady=4, sticky="w")
         copy_combo.current(0)
         ttk.Label(frm, text="Words of the fixture's RDM model name, comma separated: when a scan finds a fixture "
-                            "whose name contains them, the DMX tab picks this profile. Pick a similar show fixture "
-                            "below to carry its macros across.",
+                            "whose name contains them, the DMX view picks this profile. Pick a similar show fixture "
+                            "below to carry its cues across.",
                   style="Muted.TLabel", wraplength=560, justify="left").grid(row=4, column=0, columnspan=2,
                                                                              sticky="w", pady=(6, 0))
 
@@ -1065,10 +1153,10 @@ class DmxTab:
             widget.grid(row=i, column=1, sticky="w", pady=2)
         note = "Value ranges, one per line:  start-end  what it does  [action]\nactions: " + \
             ", ".join(f"[{a}] {fp.ACTION_NAMES[a]}" for a in fp.ACTIONS if a)
-        note = "Saving changes the library on this PC; Publish (Standards tab) sends it to everyone.\n\n" + note
+        note = "Saving changes the library on this PC; Publish (Settings > Standards) sends it to everyone.\n\n" + note
         ttk.Label(frm, text=note, style="Muted.TLabel", wraplength=520, justify="left").grid(
             row=5, column=0, columnspan=2, sticky="w", pady=(10, 2))
-        text = tk.Text(frm, width=70, height=14, font=("Consolas", 9))
+        text = tk.Text(frm, width=70, height=14, font=theme.NUMBERS)
         theme.text_widget(text)
         text.grid(row=6, column=0, columnspan=2, sticky="nsew")
         text.insert("1.0", fp.format_ranges(ch.ranges))

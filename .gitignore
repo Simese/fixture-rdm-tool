@@ -5,3 +5,9 @@ __pycache__/
 
 # Made on each PC: backups the updater keeps
 backup/
+
+# This PC's window settings
+gui_settings.json
+
+# Working design notes
+.planning/

@@ -89,12 +89,12 @@ class GuiTests(unittest.TestCase):
 
         self.assertEqual(self.run_and_wait("reset"), 0)
         self.assertEqual((self.fx.current, self.fx.settings[0xA007], self.fx.address), (2, 1, 1))
-        statuses = [self.app.fixture_tree.item(i)["values"][5] for i in self.app.fixture_tree.get_children()]
-        self.assertEqual(statuses, ["OK - reset done"])
+        statuses = [self.app.fixture_tree.item(i)["values"][0] for i in self.app.fixture_tree.get_children()]
+        self.assertEqual(statuses, ["● At standard"])
 
         self.assertEqual(self.run_and_wait("list"), 0)
-        statuses = [self.app.fixture_tree.item(i)["values"][5] for i in self.app.fixture_tree.get_children()]
-        self.assertEqual(statuses, ["OK (at standard)"])
+        statuses = [self.app.fixture_tree.item(i)["values"][0] for i in self.app.fixture_tree.get_children()]
+        self.assertEqual(statuses, ["● At standard"])
 
     def test_update_button_offers_a_newer_release(self):
         import standards
@@ -116,13 +116,13 @@ class GuiTests(unittest.TestCase):
     def test_read_only_without_repository_access(self):
         self.app.set_editor(False, "installed from a download")
         self.assertIn("Read-only", self.app.access_var.get())
-        for b in [self.app.save_button, self.app.publish_button, self.app.remove_button, self.app.buttons[1]]:
+        for b in [self.app.save_button, self.app.publish_button, self.app.remove_button, self.app.learn_button]:
             self.assertEqual(str(b.cget("state")), "disabled")
         self.app.run("learn")
         self.assertFalse(self.app.busy, "Learn writes the standards: not offered")
         self.assertEqual(self.run_and_wait("list"), 0)
-        self.assertEqual(str(self.app.buttons[1].cget("state")), "disabled", "still locked after a command")
-        self.assertEqual(str(self.app.buttons[0].cget("state")), "normal")
+        self.assertEqual(str(self.app.learn_button.cget("state")), "disabled", "still locked after a command")
+        self.assertEqual(str(self.app.scan_button.cget("state")), "normal")
         tab = self.app.dmx
         self.assertFalse(tab.editable)
         self.assertEqual(str(tab.add_file_button.cget("state")), "disabled")
@@ -193,6 +193,7 @@ class GuiTests(unittest.TestCase):
         self.assertIn("127.0.0.1 0:0:0", tab.targets_var.get(), "targets come from the scan")
         self.assertEqual(str(tab.macro_buttons[9].cget("state")), "normal", "show macro for the Blinder Line")
         self.assertEqual(str(tab.macro_buttons[4].cget("state")), "disabled", "no pan/tilt on a blinder")
+        self.assertEqual(tab.macro_buttons[4].winfo_manager(), "", "and its key isn't shown")
 
         win, ok, text, name_var, role_var = tab.edit_channel(tab.profile.channel(14))
         name_var.set("Cell 2 blue")
@@ -260,6 +261,77 @@ class GuiTests(unittest.TestCase):
             tab.toggle_output()
             rx.close()
         self.assertIsNone(tab.sender)
+
+    def test_fixture_sheet_states_and_keys(self):
+        app = self.app
+        self.assertEqual(app.empty_title.cget("text"), "No scan yet")
+        self.assertEqual(app.scan_button.cget("style"), "Primary.TButton", "the next thing to do is Scan")
+        self.assertEqual(str(app.reset_button.cget("state")), "disabled")
+        self.assertEqual(self.run_and_wait("learn"), 0)
+        self.fx.address = 40
+        self.assertEqual(self.run_and_wait("list"), 0)
+        self.assertEqual(app.reset_button.cget("text"), "RESET 1 TO STANDARD", "address 40 isn't the standard")
+        self.assertEqual(app.reset_button.cget("style"), "Primary.TButton")
+        self.assertEqual(app.count_keys["change"].number.cget("text"), "1")
+        app.set_filter("ok")
+        self.assertEqual(app.fixture_tree.get_children(), ())
+        app.set_filter("ok")
+        self.assertEqual(len(app.fixture_tree.get_children()), 1, "the same key again shows everything")
+
+        asked = []
+        from tkinter import messagebox
+        messagebox.askyesno = lambda *a, **k: asked.append((a, k))  # None: don't
+        self.run_and_wait("reset")
+        self.assertIn("1 x ", asked[0][0][1], "the question names the fixtures")
+        self.assertEqual(asked[0][1]["default"], "no")
+        self.assertEqual(self.fx.address, 40, "nothing changed")
+        messagebox.askyesno = lambda *a, **k: True
+        self.assertEqual(self.run_and_wait("reset"), 0)
+        self.assertEqual(app.reset_button.cget("text"), "ALL AT STANDARD")
+        self.assertEqual(app.fixture_tree.item("0")["values"][3], 1, "the sheet shows the new address")
+
+        app.select_model((0x3806, 0x07E6))
+        app.mode_var.set(app.mode_combo["values"][1])
+        app.on_mode_chosen()
+        self.assertTrue(app.save())
+        self.assertEqual(app.empty_title.cget("text"), "The standards changed", "the old result no longer holds")
+        self.assertEqual(app.reset_button.cget("text"), "RESET TO STANDARD")
+
+    def test_failed_command_shows_why(self):
+        self.app.extra_args = ["--node", "127.0.0.1:9", "--bind", "127.0.0.1", "--listen-port", "0", "--test-timing"]
+        self.assertNotIn(self.run_and_wait("list"), (0, 1))
+        self.assertTrue(self.app.banner_var.get())
+        self.assertEqual(self.app.banner.winfo_manager(), "pack")
+
+    def test_open_in_dmx_never_starts_output(self):
+        self.run_and_wait("list")
+        app, tab = self.app, self.app.dmx
+        app.fixture_tree.selection_set("0")
+        self.root.update()
+        app.open_in_dmx()
+        self.assertEqual(app.view_var.get(), "dmx")
+        self.assertIsNone(tab.sender)
+        self.assertEqual(tab.address_var.get(), "40")
+        tab.dmx_port = 9
+        tab.toggle_output()
+        self.assertEqual(app.live_key.winfo_manager(), "pack", "live in the top bar")
+        app.show_view("settings")
+        app.live_key.invoke()
+        self.assertIsNone(tab.sender, "the same key stops it from any view")
+        self.assertEqual(app.live_key.winfo_manager(), "")
+        tab.toggle_output()
+        self.run_and_wait("reset")
+        self.assertIsNone(tab.sender, "Reset stops the output first")
+        tab.targets_var.set("")
+        self.assertEqual(str(tab.output_button.cget("state")), "disabled", "nowhere to send")
+
+    def test_window_settings_are_remembered(self):
+        path = os.path.join(self.tmp.name, "gui_settings.json")
+        self.app.prefs_path = path
+        self.app.bind_var.set("2.0.0.10")
+        self.app.dmx.default_only_var.set(False)
+        self.app._save_prefs()
+        self.assertEqual(self.app._load_prefs(), {"bind": "2.0.0.10", "every_mode": True})
 
     def test_invalid_value_is_refused(self):
         self.run_and_wait("learn")

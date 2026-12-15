@@ -2,7 +2,7 @@
 
 Puts the fixtures on the test truss back to their **ship-default DMX mode** and **DMX address 1**
 over RDM, through an Art-Net node (an Obsidian NETRON EN6 IP here). Then you can patch them in ONYX and test.
-It also has a **DMX test** tab with faders and the ONYX test show's macros, so you can check a fixture
+It also has a **DMX** view with faders and the ONYX test show's cues, so you can check a fixture
 without opening ONYX.
 
 Windows only. Plain Python 3: nothing else to install.
@@ -28,14 +28,14 @@ Then do the network setup below once per PC.
 The standards (`personalities.csv`, `settings.csv`) and the fixture library (`library\`) live in this GitHub
 repository. Every PC uses the same ones:
 
-- **On a PC installed from the download**, they are read-only. The Standards tab and the DMX tab show them
+- **On a PC installed from the download**, they are read-only. Settings and the DMX view show them
   but offer no editing, Learn is greyed out, and the files are marked read-only. To change them, change the
   repository (see below); the PCs get the change with their next update.
 - **Editing** is switched on only where the app folder is a `git clone` and the GitHub CLI is signed in to an
-  account that can change the repository (`gh auth login`). The Standards tab says which one applies and why.
+  account that can change the repository (`gh auth login`). Settings > Standards says which one applies and why.
   There you can Learn models, edit settings and modes, and add, edit or remove library fixtures. Then:
-  1. **Save changes** on the Standards tab (library edits are saved as you make them),
-  2. **Publish to GitHub...**, with a line on what changed. It commits only the standards and library files
+  1. **Save** in Settings > Standards (library edits are saved as you make them),
+  2. **Publish...**, with a line on what changed. It commits only the standards and library files
      and pushes them. No new version is needed.
 
   To let someone else edit, add them as a collaborator on the GitHub repository.
@@ -43,13 +43,13 @@ repository. Every PC uses the same ones:
 ## Updates
 
 The app checks GitHub each time it starts (a quick request; nothing happens if the PC is offline). If there
-is something new, the button at the top right turns orange:
+is something new, a key appears in the top bar:
 - **Update to vX.Y.Z**: a new version of the app,
 - **Update standards**: newer standards or library fixtures (or this PC's copies were changed by hand),
 - **Update to vX.Y.Z + standards**: both.
 
 Click it, read what changes, and click **Yes**. New standards load straight away; a new app version
-restarts the app. With nothing waiting, the same button reads **Check for updates**.
+restarts the app. To look for one yourself: **Settings > Updates > Check for updates**.
 
 An update never overwrites `_config.bat` (this PC's network settings). The files it replaces are copied to
 `backup\` first, so you can look at the old ones. If you installed with `git clone`, the update runs
@@ -68,7 +68,7 @@ release.bat 1.1.0 "Faster scan; new fixture: Robe Spiider"
 
 It runs the tests (and stops if any fail), sets the version in `version.py`, commits, tags `v1.1.0`,
 pushes and creates the GitHub release with your notes. Every copy of the app offers the update the next
-time it starts. (Standards and library changes don't need a release: use **Publish to GitHub...**.) Version numbers must go up: `1.0.0` < `1.0.1` < `1.1.0` < `2.0.0`.
+time it starts. (Standards and library changes don't need a release: use **Publish...** in Settings > Standards.) Version numbers must go up: `1.0.0` < `1.0.1` < `1.1.0` < `2.0.0`.
 
 The repository the app checks is set in `version.py` (`REPO = "owner/name"`). Updates only work while the
 repository is public: a private one answers "No releases found" to the app.
@@ -91,18 +91,35 @@ repository is public: a private one answers "No releases found" to the app.
 
 ## Desktop app
 
-Double-click **`RDM Tool.bat`**.
+Double-click **`RDM Tool.bat`**. It has three views, on the keys at the top (or Ctrl+1, Ctrl+2, Ctrl+3). The white
+key at the bottom is the next thing to do.
 
-- **Scan**: lists every fixture and whether it's at your standard (changes nothing).
-- **Learn new models**: for each model not in the tables yet, factory-resets one fixture (after you
-  confirm), then records its modes and every adjustable RDM setting with its factory value.
-- **Preview reset**: shows what Reset would change.
-- **Reset to standard**: for each fixture that's off-standard: factory reset (if the model allows it),
-  then the ship-default mode, address 1, and each setting's standard value. Every change is read back.
-- **Standards tab**: pick a model, choose its ship-default mode, and for each setting choose
-  **Apply on reset** and the **standard value** (it starts out equal to the factory value; values you
-  changed are shown in blue). Click **Save changes**, then **Publish to GitHub...**. Editing is only
-  offered where the standards may be changed (see [Standards and fixture library](#standards-and-fixture-library)).
+**FIXTURES**: the daily job.
+
+- **SCAN** (F5) lists every fixture, worst first: ✕ Failed, ▲ Needs reset, – Not checked, ● At standard. It changes
+  nothing. Press a count above the list to see only those fixtures.
+- **RESET n TO STANDARD** lights up when a scan finds work. It names the fixtures and asks before it changes
+  anything. Each one gets a factory reset (if the model allows it), then the standard mode, address 1, and each
+  setting's standard value. Every change is read back. It resets every fixture that needs it, whatever the list is
+  filtered to, and stops a running DMX output first.
+- **Open in DMX** (or double-click a fixture) shows its faders. It never starts the output.
+
+**DMX**: faders and cues, see [DMX view](#dmx-view).
+
+**SETTINGS**: everything that isn't day-to-day.
+
+- **Network**: this PC's IP address (remembered) and where DMX is sent.
+- **Standards**: pick a model, choose its standard mode, and for each setting choose **Apply on reset** and the
+  **standard value** (it starts out equal to the factory value; values you changed are blue). **Save**, then
+  **Publish...**. **Learn new models** factory-resets one fixture of each unknown model (after you confirm), then
+  records its modes and settings. Editing is only offered where the standards may be changed (see
+  [Standards and fixture library](#standards-and-fixture-library)).
+- **Fixture library**: the fixtures the DMX view knows.
+- **Updates**: a key also appears in the top bar when there is one.
+- **Log**: everything the tool did, and **Preview reset**.
+
+While DMX is going out, an orange **OUTPUT LIVE: STOP** key shows in every view. It, or Ctrl+B, stops the output
+with a blackout. If the PC crashes or loses power the node may hold the last look.
 
 The standards live in `personalities.csv` (modes) and `settings.csv` (settings), next to the app.
 
@@ -175,22 +192,20 @@ Exit code: 0 = OK, 1 = at least one fixture failed, 2 = setup problem (network, 
 
 `run_tests.bat` runs the automated tests against a simulated node (no hardware needed).
 
-## DMX test tab
+## DMX view
 
-After a reset, test the fixture from the **DMX test** tab, with ONYX closed.
+Check a fixture after its reset, with ONYX closed.
 
-- **Fixture / Address / Send to**: Scan fills these in from the fixture on the truss: its profile (matched by its RDM name), its address (1 after a reset), and the node and universe it sits on.
-- **Start output**: sends Art-Net DMX 40 times a second. **Stop output** sends a blackout, so the node doesn't hold the last look.
-- **Channel sections**: the buttons above the faders (Intensity, Colour, Position, Beam, Effects, Control, each with its fader count) choose which faders are shown. Light up several at once, or click **All**. The choice is kept when you switch fixtures.
-- **Faders**: one vertical fader per channel. As many as fit go across the window; the rest wrap onto more rows. They grow with Windows display scaling and fill the window's height. The window opens maximised.
-  - The fader shows what each value range does, with labels beside it. Short ranges get a minimum height, so each setting on channels like Special function can be clicked on its own.
+- **Fixture / Address / to**: a scan fills these in: the profile (matched by the fixture's RDM name), its address, and the node and universe it sits on. Open a single fixture from the FIXTURES view.
+- **START OUTPUT**: sends Art-Net DMX 40 times a second. Stopping sends a blackout, so the node doesn't hold the last look.
+- **Channel sections**: the keys above the faders (Intensity, Colour, Position, Beam, Effects, Control, each with its fader count) choose which faders are shown. Light up several at once, or press **All**. The choice is kept when you switch fixtures.
+- **Faders**: one per channel. As many as fit go across the window; the rest wrap onto more rows.
+  - The fader shows what each value range does, with labels beside it. Short ranges get a minimum height, so each one can be clicked.
   - Hover to read a range. The ▾ menu under a fader jumps to any range.
-  - **Move all cells together** (on by default for fixtures with cells): one fader per colour drives that colour in every cell. Untick it for a fader per cell.
-  - Double-click a channel's name to edit its name, function, cell, home value and ranges.
-- **Test macros**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Use **Go**, **Back**, **Release** and **Release all** to step and stop them. Each button shows where its cues come from:
-  - ★ the show's own cues for this fixture: exact DMX values, ONYX tracking, follow times and releases. FX are drawn as sine waves, so the rainbow and dimmer waves play at roughly ONYX's speed.
-  - ◇ another show fixture's cues, carried across by channel function (**Copy show macros from**). Dimmer, colour, pan/tilt, zoom, focus, frost and iris are copied; shutter values go open to open and strobe to strobe. Wheel, gobo and control values differ on every fixture and are never copied.
-  - Greyed out: there are no cues for this fixture. Hover to see why.
+  - **Cells together** (for fixtures with cells): one fader per colour drives that colour in every cell. Untick it for a fader per cell.
+- **Cues**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Only the cues this fixture can play are shown. Step and stop them with **GO**, **Back**, **Release** and **Release all**. A blue line on a fader is the value a cue is sending. The line under CUES says where they come from:
+  - From the ONYX show: exact DMX values, ONYX tracking, follow times and releases. FX are drawn as sine waves, so the rainbow and dimmer waves play at roughly ONYX's speed.
+  - Copied from another show fixture, by channel function (**Copy cues from** in Settings > Fixture library). Dimmer, colour, pan/tilt, zoom, focus, frost and iris are copied; shutter values go open to open and strobe to strobe. Wheel, gobo and control values differ on every fixture and are never copied.
 
 ### Fixture library
 
@@ -199,9 +214,9 @@ After a reset, test the fixture from the **DMX test** tab, with ONYX closed.
 | Fixture | Modes | Channel chart from |
 |---|---|---|
 | ACME Blinder Line 10 IP | 55CH | the manual (rev H): every range labelled |
-| ACME Pixel Line IP | all 15 (7CH to 125CH) | the manual (rev N). Not in the show: the Blinder Line's macros are carried across (◇) |
+| ACME Pixel Line IP | all 15 (7CH to 125CH) | the manual (rev N). Not in the show: the Blinder Line's cues are carried across |
 | Robe iForte | Mode 1 (54 ch, in the show), Mode 2 (56 ch) | the user manual's DMX protocol v1.4 |
-| Robe iForte LTX | Mode 1 (54 ch) | the user manual's DMX protocol v1.7. Not in the show, and laid out differently from the iForte on channels 23-31, so the iForte's macros are carried across by function (◇) |
+| Robe iForte LTX | Mode 1 (54 ch) | the user manual's DMX protocol v1.7. Not in the show, and laid out differently from the iForte on channels 23-31, so the iForte's cues are carried across by function |
 | Elation Rayzor Blade L | Standard 28CH (in the show), Pixel 76CH, Pixel Plus 140CH, Extended 188CH | the user manual |
 | Ayrton MagicPanel FX | Standard 22CH (in the show), Basic 19CH, Extended 118CH | `MagicPanel-FX_Manual.pdf`, a generic manual that names no maker; its Standard mode matches the show channel for channel |
 | Elation Cuepix Blinder WW4 | 1, 2, 4, 5, 7 and 9CH (the show uses 9CH) | the user manual v1.21 |
@@ -210,14 +225,14 @@ After a reset, test the fixture from the **DMX test** tab, with ONYX closed.
 | GLP JDC1 | Normal, 23 ch | Open Fixture Library (no manual yet) |
 | Robe MegaPointe, Martin MAC Quantum Wash | as in the show | the ONYX show: only the channels the show uses are named (no DMX chart yet) |
 
-Modes other than the one in the show get the show's macros carried across by channel function (◇). A scan picks the mode the fixture is set to.
+Modes other than the one in the show get the show's cues carried across by channel function. A scan picks the mode the fixture is set to.
 
-**Default modes only** (ticked at start) lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH). A fixture a scan finds is listed in whatever mode it is set to. Untick it to pick any mode.
+The DMX view lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH). A fixture a scan finds is listed in whatever mode it is set to. To pick any mode, tick **List every mode** in Settings > Fixture library (remembered).
 
-Where the library may be edited: to fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Changes are saved to its file in `library/`; **Remove fixture** deletes it. **Publish to GitHub...** on the Standards tab sends the changes to every PC.
+Where the library may be edited: to fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Changes are saved to its file in `library/`; **Remove this fixture...** (Settings > Fixture library) deletes it. **Publish...** in Settings > Standards sends the changes to every PC.
 
 To add a fixture that isn't in the library (also editors only):
 - **Add from Open Fixture Library...**: paste the fixture's page address (e.g. `https://open-fixture-library.org/robe/robin-t1-profile`) or type `robe/robin-t1-profile`.
-- **Add fixture from a file...**: an OFL JSON download, or a profile saved by this app.
+- **Add from a file...**: an OFL JSON download, or a profile saved by this app.
 
-Either way, pick the mode and the words of its RDM name that identify it. Then pick a similar show fixture to carry its macros across.
+Either way, pick the mode and the words of its RDM name that identify it. Then pick a similar show fixture to carry its cues across.
