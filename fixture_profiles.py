@@ -16,22 +16,22 @@ import os
 import re
 from dataclasses import asdict, dataclass, field, fields
 
-# role -> (display name, colour at full, colour at zero) used to draw the slider when a channel has no ranges
+# role -> (display name, colour at full, colour at zero) the DMX view's faders are a gradient of the two
 ROLES = {
-    "dimmer": ("Dimmer", "#ffffff", "#202020"),
+    "dimmer": ("Dimmer", "#ffffff", "#000000"),
     "shutter": ("Shutter / strobe", "#fff2a8", "#202020"),
-    "red": ("Red", "#ff2020", "#200000"),
-    "green": ("Green", "#20e020", "#002000"),
-    "blue": ("Blue", "#3050ff", "#000020"),
-    "white": ("White", "#ffffff", "#202020"),
-    "warm_white": ("Warm white", "#ffd9a0", "#201a10"),
-    "cool_white": ("Cool white", "#dcecff", "#101820"),
-    "amber": ("Amber", "#ffb000", "#201400"),
-    "lime": ("Lime", "#c8ff30", "#182000"),
-    "uv": ("UV", "#8a2cff", "#100020"),
-    "cyan": ("Cyan", "#ff2020", "#ffffff"),        # subtractive: full cyan removes red
-    "magenta": ("Magenta", "#20e020", "#ffffff"),
-    "yellow": ("Yellow", "#3050ff", "#ffffff"),
+    "red": ("Red", "#ff2020", "#000000"),
+    "green": ("Green", "#20e020", "#000000"),
+    "blue": ("Blue", "#3050ff", "#000000"),
+    "white": ("White", "#ffffff", "#000000"),
+    "warm_white": ("Warm white", "#ffd9a0", "#000000"),
+    "cool_white": ("Cool white", "#dcecff", "#000000"),
+    "amber": ("Amber", "#ffb000", "#000000"),
+    "lime": ("Lime", "#c8ff30", "#000000"),
+    "uv": ("UV", "#8a2cff", "#000000"),
+    "cyan": ("Cyan", "#1ed3ea", "#000000"),
+    "magenta": ("Magenta", "#ee2fb4", "#000000"),
+    "yellow": ("Yellow", "#ffe22e", "#000000"),
     "cto": ("Colour temperature", "#ffb46b", "#cfe0ff"),
     "hue": ("Hue", "#ff0000", "#ff0000"),
     "saturation": ("Saturation", "#ff3030", "#ffffff"),

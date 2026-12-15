@@ -1,5 +1,5 @@
-"""DMX view of the desktop window: a vertical fader per channel of the fixture on the truss, each showing what its
-values do, and a cue panel with the cues from the ONYX show. The fixture library's page in Settings is here too.
+"""DMX view of the desktop window: a vertical fader per channel of the fixture on the truss (drawn by faders.py), each
+showing what its values do, and a cue panel with the cues from the ONYX show. The fixture library's page in Settings is here too.
 
 Fixtures come from library/, which lives on GitHub with the standards (see standards.py). On most PCs it is
 read-only. Where the standards may be edited (editable), adding a fixture, editing its channels or its cue source,
@@ -21,307 +21,15 @@ import dmx_output as dmx
 import fixture_profiles as fp
 import onyx_macros
 import theme
+from faders import (MOST, OTHER_SECTION, RANGE_LETTERS, RANGE_NAMES, SECTIONS, WIDE, FaderBank,  # noqa: F401
+                    band_layout, range_kind, section_of)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NO_SOURCE = "(none)"
 OFL_RAW = "https://raw.githubusercontent.com/OpenLightingProject/open-fixture-library/master/fixtures/{}.json"
 
-BAND_COLOURS = ["#24272a", "#34383c"]  # plain greys; only a range that does something special has a colour
-ACTION_COLOURS = {"open": "#2f6b3a", "closed": "#3a3a3a", "strobe": "#7a6a1c", "slot": None, "spin": "#2b4a75",
-                  "lamp_on": "#7a5020", "lamp_off": "#7a5020", "reset": "#7a2c2c"}
-
-def _mix(c1, c2, f):
-    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
-    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#" + "".join(f"{round(x + (y - x) * f):02x}" for x, y in zip(a, b))
-
-
 def _fit(text, chars):
     return text if len(text) <= chars else text[:max(chars - 1, 1)] + "…"
-
-
-# One strip per channel (or per group of cells). Sizes are for a 96-dpi screen and scaled to the real screen, so
-# the drawing grows with the text when Windows display scaling is above 100%. The fader is 45% larger than before
-# (58 px wide); its height fills the space the window gives it.
-BASE = {"strip_w": 148, "fader_x": 8, "fader_w": 58, "head_h": 62, "label_gap": 10, "min_band": 15,
-        "fader_h": 392, "min_fader_h": 200, "below_h": 74}
-
-
-class Geometry:
-    def __init__(self, scale: float, fader_h=None):
-        self.scale = scale
-        for k, v in BASE.items():
-            setattr(self, k, round(v * scale))
-        if fader_h:
-            self.fader_h = max(self.min_fader_h, int(fader_h))
-        self.canvas_h = self.head_h + self.fader_h + round(6 * scale)
-        self.label_x = self.fader_x + self.fader_w + self.label_gap
-
-
-def band_layout(ranges, top, height, min_band):
-    """Ranges (gaps filled) -> [(start, end, y_top, y_bottom, range or None)], each band at least min_band tall,
-    so short ranges such as the special-function settings are big enough to hit. Value 255 is at the top."""
-    bands, value = [], 0
-    for r in sorted(ranges, key=lambda r: r.start):
-        if r.start > value:
-            bands.append((value, r.start - 1, None))
-        bands.append((max(r.start, value), r.end, r))
-        value = r.end + 1
-    if value <= 255:
-        bands.append((value, 255, None))
-    spans = [e - s + 1 for s, e, _ in bands]
-    least = min(min_band, height / len(bands))
-    fixed = set()
-    while True:  # bands that would be too thin get the minimum; the rest share what's left by value span
-        free = height - least * len(fixed)
-        total = sum(sp for i, sp in enumerate(spans) if i not in fixed) or 1
-        thin = {i for i, sp in enumerate(spans) if i not in fixed and free * sp / total < least}
-        if not thin:
-            break
-        fixed |= thin
-    heights = [least if i in fixed else free * sp / total for i, sp in enumerate(spans)]
-    out, bottom = [], top + height
-    for (s, e, r), h in zip(bands, heights):
-        out.append((s, e, bottom - h, bottom, r))
-        bottom -= h
-    return out
-
-
-def group_label(name: str):
-    return re.sub(r"\s*(?:\(?cell\s*)?\d+\)?$", "", name, flags=re.I).strip() or name
-
-
-class FaderStrip:
-    """One channel - or the same channel of every cell, moved together - with a vertical fader drawn over its value
-    ranges, the value, and what that value does."""
-
-    def __init__(self, tab: "DmxTab", parent, channels: list, geo: Geometry):
-        self.tab, self.channels, self.g = tab, channels, geo
-        self.ch = ch = channels[0]
-        g = geo
-        self.top = g.head_h
-        self.bands = band_layout(ch.ranges, self.top + 2, g.fader_h - 4, g.min_band) if ch.ranges else None
-        self.frame = ttk.Frame(parent, padding=(2, 0))
-        self.canvas = tk.Canvas(self.frame, width=g.strip_w, height=g.canvas_h, highlightthickness=0, bg=theme.BG)
-        self.canvas.pack()
-        self._draw_head()
-        self._draw_fader()
-        x0, x1 = g.fader_x, g.fader_x + g.fader_w
-        self.live = self.canvas.create_line(0, 0, 0, 0, fill=theme.INFO, width=max(3, round(3 * g.scale)),
-                                            state="hidden")
-        self.live_tip = self.canvas.create_polygon(0, 0, 0, 0, 0, 0, fill=theme.INFO, state="hidden")
-        self.line = self.canvas.create_line(x0, 0, x1, 0, fill="#ffffff", width=max(2, round(2 * g.scale)))
-        self.marker = self.canvas.create_polygon(0, 0, 0, 0, 0, 0, fill="#ffffff", outline=theme.BG)
-
-        controls = ttk.Frame(self.frame)
-        controls.pack(fill="x", pady=(2, 0))
-        self.value_var = tk.StringVar()
-        spin = ttk.Spinbox(controls, from_=0, to=255, width=4, style="Fader.TSpinbox", font=theme.NUMBERS, textvariable=self.value_var, command=self._typed)
-        spin.pack(side="left", padx=(4, 2))
-        spin.bind("<Return>", lambda e: self._typed())
-        spin.bind("<FocusOut>", lambda e: self._typed())
-        menu_button = ttk.Menubutton(controls, width=1)  # only its arrow
-        menu_button.pack(side="left")
-        menu = tk.Menu(menu_button, tearoff=False, bg=theme.PANEL, fg=theme.TEXT, activebackground=theme.SELECT)
-        for r in ch.ranges:
-            span = f"{r.start}" if r.start == r.end else f"{r.start}-{r.end}"
-            target = r.start if r.action in ("lamp_on", "lamp_off", "reset") else r.middle
-            menu.add_command(label=f"{span:>8}   {r.label}", command=lambda v=target: self.set(v))
-        if ch.ranges:
-            menu.add_separator()
-        menu.add_command(label=f"Home ({ch.default})", command=lambda: self.set(ch.default))
-        if tab.editable:
-            menu.add_command(label="Edit this channel...", command=lambda: tab.edit_channel(ch))
-        menu_button["menu"] = menu
-        self.desc_var = tk.StringVar()
-        self.desc = tk.Label(self.frame, textvariable=self.desc_var, height=2, wraplength=g.strip_w - 4,
-                             justify="left", anchor="nw", padx=4, bg=theme.BG, fg=theme.TEXT, font=theme.SMALL)
-        self.desc.pack(fill="x", pady=(2, 0))
-
-        c = self.canvas
-        for seq in ("<Button-1>", "<B1-Motion>"):
-            c.bind(seq, self._mouse)
-        c.bind("<Double-1>", self._double)
-        c.bind("<MouseWheel>", self._wheel)
-        c.bind("<Motion>", self._hover)
-        c.bind("<Leave>", lambda e: tab.hint_var.set(""))
-        for w in (self.frame, controls, self.desc):
-            w.bind("<MouseWheel>", tab.scroll_strips)
-        self.value = None
-        self.show(tab.engine.levels.get(ch.offset, ch.default))
-
-    # value <-> position
-    def y_of(self, value):
-        value = max(0, min(255, value))
-        if self.bands:
-            for s, e, y0, y1, _r in self.bands:
-                if s <= value <= e or value < s:
-                    frac = (min(max(value, s), e) - s + 0.5) / (e - s + 1)
-                    return y1 - frac * (y1 - y0)
-        return self.top + 2 + (255 - value) * (self.g.fader_h - 4) / 255
-
-    def value_at(self, y):
-        if self.bands:
-            if y >= self.bands[0][3]:
-                return 0
-            for s, e, y0, y1, _r in self.bands:
-                if y0 <= y <= y1:
-                    return min(e, s + int((y1 - y) / max(y1 - y0, 1e-6) * (e - s + 1)))
-            return 255
-        return max(0, min(255, round(255 - (y - self.top - 2) * 255 / (self.g.fader_h - 4))))
-
-    def _draw_head(self):
-        c, ch, g = self.canvas, self.ch, self.g
-        grouped = len(self.channels) > 1
-        number = f"{ch.offset}" if not grouped else f"{ch.offset}…{self.channels[-1].offset}"
-        c.create_text(4, 2, text=number, anchor="nw", fill=theme.TEXT, font=theme.KEY_FONT)
-        role = fp.ROLES.get(ch.role, ("?",))[0]
-        if grouped:
-            sub = f"all {len(self.channels)} cells"
-        else:
-            sub = role + (f" · cell {ch.cell}" if ch.cell else "") + (" · fine" if ch.fine_of else "")
-        c.create_text(g.strip_w - 2, round(5 * g.scale), text=_fit(sub, 16), anchor="ne", fill=theme.MUTED,
-                      font=theme.SMALL)
-        name = group_label(ch.name) if grouped else ch.name
-        c.create_text(4, round(24 * g.scale), text=_fit(name, 34), anchor="nw", width=g.strip_w - 6,
-                      fill=theme.TEXT, font=theme.SMALL_HEAD)
-        c.create_rectangle(g.fader_x - 1, self.top - 1, g.fader_x + g.fader_w + 1, self.top + g.fader_h + 1,
-                           outline=theme.BORDER)
-
-    @staticmethod
-    def _band_label(label, chars, lines, fitted):
-        """Labels that would all be cut to the same start ("LED frequen…") show their end, where they differ."""
-        if lines == 1 and len(label) > chars and fitted[_fit(label, chars)] > 1:
-            end = re.sub(r"\s*\([^()]*\)$", "", label)  # "(hold 3 s)" is on all of them
-            return end if len(end) <= chars else "…" + end[-(chars - 1):].lstrip()
-        return _fit(label, chars * lines)
-
-    def _draw_fader(self):
-        c, ch, g = self.canvas, self.ch, self.g
-        x0, x1 = g.fader_x, g.fader_x + g.fader_w
-        line_h = 12 * g.scale
-        chars = max(6, int((g.strip_w - g.label_x) / (5.6 * g.scale)))
-        if self.bands:
-            fitted = Counter(_fit(r.label, chars) for *_, r in self.bands if r is not None)
-            last_label, last_lines = None, 1  # labels never print over each other
-            colour = 0
-            for s, e, y0, y1, r in self.bands:
-                if r is None:
-                    c.create_rectangle(x0, y0, x1, y1, fill="#202226", outline="#3a3d42")
-                    continue
-                fill = ACTION_COLOURS.get(r.action) or BAND_COLOURS[colour % len(BAND_COLOURS)]
-                colour += 1
-                c.create_rectangle(x0, y0, x1, y1, fill=fill, outline="#5a6068")
-                h, mid = y1 - y0, (y0 + y1) / 2
-                lines = 2 if h >= 2.3 * line_h else 1
-                if h >= 0.55 * line_h and (last_label is None or last_label - mid >= line_h * (lines + last_lines) / 2):
-                    last_label, last_lines = mid, lines
-                    c.create_line(x1, mid, g.label_x - 3, mid, fill="#5a6068")
-                    c.create_text(g.label_x, mid, anchor="w", fill="#cfd3d8", font=theme.SMALL,
-                                  text=self._band_label(r.label, chars, lines, fitted), width=g.strip_w - g.label_x)
-            return
-        full, zero = fp.ROLES.get(ch.role, ("", None, None))[1:]
-        if ch.fine_of or full is None:
-            full, zero = "#8a8f96", "#18191b"
-        steps = 64
-        for i in range(steps):
-            ya, yb = self.y_of(i * 255 / steps), self.y_of((i + 1) * 255 / steps)
-            c.create_rectangle(x0, yb - 1, x1, ya, fill=_mix(zero, full, i / (steps - 1)), width=0)
-        for v in (255, 0):
-            c.create_text(g.label_x, self.y_of(v) + (1 if v == 255 else -1) * 7 * g.scale, anchor="w",
-                          fill=theme.MUTED, font=theme.SMALL, text=_fit(fp.generic_description(ch, v), chars))
-        if ch.role in ("pan", "tilt") and not ch.fine_of:
-            y = self.y_of(127.5)
-            c.create_line(x0, y, x1 + 8, y, fill="#9fb4ff", dash=(2, 2))
-            c.create_text(g.label_x, y, anchor="w", fill=theme.MUTED, font=theme.SMALL, text="centre")
-
-    def show(self, value, live=None):
-        c, g = self.canvas, self.g
-        x0, x1 = g.fader_x, g.fader_x + g.fader_w
-        if value != self.value:
-            self.value = value
-            y = self.y_of(value)
-            t = 7 * g.scale
-            c.coords(self.line, x0, y, x1, y)
-            c.coords(self.marker, x1 + 1, y, x1 + 1.5 * t, y - t, x1 + 1.5 * t, y + t)
-            self.value_var.set(str(value))
-        shown = value if live is None else live
-        text = self.ch.describe(shown)
-        if live is not None and live != value:
-            y = self.y_of(live)
-            t = 6 * g.scale
-            c.coords(self.live, x0, y, x1, y)
-            c.coords(self.live_tip, x0 - 1, y, x0 - 1 - t, y - t, x0 - 1 - t, y + t)
-            c.itemconfigure(self.live, state="normal")
-            c.itemconfigure(self.live_tip, state="normal")
-            text = f"cue {live}: {text}"
-            self.desc.configure(fg=theme.INFO)
-        else:
-            c.itemconfigure(self.live, state="hidden")
-            c.itemconfigure(self.live_tip, state="hidden")
-            self.desc.configure(fg=theme.TEXT)
-        if self.desc_var.get() != text:
-            self.desc_var.set(text)
-
-    def set(self, value):
-        value = max(0, min(255, int(value)))
-        for ch in self.channels:
-            self.tab.engine.set_level(ch.offset, value)
-        self.show(value)
-
-    def _in_fader(self, e):
-        return self.top - 4 <= e.y <= self.top + self.g.fader_h + 4
-
-    def _mouse(self, e):
-        if self._in_fader(e):
-            self.set(self.value_at(e.y))
-            self._hover(e)
-
-    def _double(self, e):
-        if e.y < self.top and self.tab.editable:
-            self.tab.edit_channel(self.ch)
-
-    def _wheel(self, e):
-        if not self._in_fader(e):
-            self.tab.scroll_strips(e)
-            return
-        step = 10 if e.state & 0x0001 else 1
-        self.set(self.value + (step if e.delta > 0 else -step))
-
-    def _typed(self):
-        try:
-            self.set(int(self.value_var.get()))
-        except ValueError:
-            self.value_var.set(str(self.value))
-
-    def _hover(self, e):
-        name = group_label(self.ch.name) + f" (all {len(self.channels)} cells)" if len(self.channels) > 1 \
-            else f"{self.ch.offset} {self.ch.name}"
-        if not self._in_fader(e):
-            self.tab.hint_var.set(name + (" - double-click the name to edit the channel" if self.tab.editable else ""))
-            return
-        v = self.value_at(e.y)
-        r = self.ch.range_at(v)
-        text = f"{name}: {v}"
-        text += f" - {r.label} ({r.start}-{r.end})" if r else f" - {fp.generic_description(self.ch, v)}"
-        self.tab.hint_var.set(text)
-
-
-# Channel sections: only the faders of the sections picked above the fader area are shown.
-SECTIONS = [
-    ("Intensity", {"dimmer", "shutter"}),
-    ("Colour", {"red", "green", "blue", "white", "warm_white", "cool_white", "amber", "lime", "uv", "cyan",
-                "magenta", "yellow", "cto", "hue", "saturation", "color_wheel"}),
-    ("Position", {"pan", "tilt"}),
-    ("Beam", {"gobo_wheel", "gobo_wheel2", "gobo_rotate", "prism", "prism_rotate", "effects_wheel", "frost",
-              "iris", "zoom", "focus"}),
-    ("Effects", {"fx", "speed"}),
-]
-OTHER_SECTION = "Control"
-
-
-def section_of(channel: fp.Channel):
-    return next((name for name, roles in SECTIONS if channel.role in roles), OTHER_SECTION)
 
 
 def section_names(profile: fp.Profile):
@@ -354,10 +62,11 @@ def display_groups(profile: fp.Profile, grouped: bool):
 
 class DmxTab:
     def __init__(self, app, view, library_page, library_dir=None, show_path=None, editable=False,
-                 every_mode=False):
+                 every_mode=False, per_page=MOST):
         self.app = app
         self.root = app.root
         self.editable = editable
+        self.per_page = per_page
         self.library_dir = library_dir or os.path.join(HERE, "library")
         try:
             self.show = onyx_macros.load_show(show_path or os.path.join(HERE, "onyx_test_macros.json"))
@@ -371,7 +80,6 @@ class DmxTab:
         self.library: list[fp.Profile] = []
         self.choices: list[fp.Profile] = []
         self.profile: fp.Profile | None = None
-        self.strips: list[FaderStrip] = []
         self.found = []            # fixtures from the last scan, or the one opened from the Fixtures view
         self.opened_uid = None
         self.problem = False       # the running output reported an error
@@ -379,11 +87,9 @@ class DmxTab:
         self.group_var = tk.BooleanVar(value=True)
         self.default_only_var = tk.BooleanVar(value=not every_mode)
         self.section_vars: dict[str, tk.BooleanVar] = {}
-        self.shown_sections = {"Intensity"}
+        self.shown_sections = {name for name, _ in SECTIONS} | {OTHER_SECTION}
         self.all_choices: list[fp.Profile] = []
         self.scale = max(1.0, self.root.winfo_fpixels("1i") / 96)  # Windows display scaling
-        self._area = None
-        self._relayout_job = None
         self.frame = view
         self._build()
         self._build_library(library_page)
@@ -426,27 +132,21 @@ class DmxTab:
         self.section_bar = ttk.Frame(self.keys_row)
         self.section_bar.pack(side="left")
 
-        ttk.Label(self.frame, textvariable=self.hint_var, style="Muted.TLabel").pack(
-            side="bottom", anchor="w", padx=12, pady=(0, 4))
+        foot = ttk.Frame(self.frame, padding=(12, 0, 12, 4))
+        foot.pack(side="bottom", fill="x")
+        self.legend_bar = ttk.Frame(foot)
+        self.legend_bar.pack(side="right")
+        ttk.Label(foot, textvariable=self.hint_var, style="Muted.TLabel").pack(side="left")
         body = ttk.Frame(self.frame)
         body.pack(fill="both", expand=True)
         self._build_cues(body)
-
-        faders = ttk.Frame(body, padding=(12, 0, 8, 0))
-        faders.pack(side="left", fill="both", expand=True)
-        # Rows of faders are paged, never pixel-scrolled: Tk smears a canvas full of widgets while it scrolls
-        # it on Windows, so the scrollbar and wheel swap whole rows in, which redraw sharp.
-        self.strip_scroll = ttk.Scrollbar(faders, orient="vertical", command=self._scrollbar_moved)
-        self.strip_scroll.pack(side="right", fill="y")
-        self.strip_area = ttk.Frame(faders, height=Geometry(self.scale).canvas_h + round(80 * self.scale))
-        self.strip_area.pack(side="left", fill="both", expand=True)
-        self.strip_area.pack_propagate(False)
-        self.strip_area.bind("<Configure>", self._area_resized)
-        self.strips_frame = ttk.Frame(self.strip_area)
-        self.strips_frame.place(x=0, y=0)
-        self.strip_area.bind("<MouseWheel>", self.scroll_strips)
-        self.strips_frame.bind("<MouseWheel>", self.scroll_strips)
-        self.first_row = 0
+        self.fader_menu = tk.Menu(self.frame, tearoff=False, bg=theme.PANEL, fg=theme.TEXT,
+                                  activebackground=theme.SELECT)
+        self.bank = FaderBank(body, self.scale, on_set=self._set_levels, value_of=self._value_of,
+                              on_hint=self._hint, on_menu=self._fader_menu,
+                              on_edit=lambda f: self.editable and self.edit_channel(f.ch), per_page=self.per_page,
+                              on_drawn=self.show_legend)
+        self.bank.frame.pack(side="left", fill="both", expand=True, padx=(12, 8), pady=(0, 4))
         self.show_route()
 
     def show_route(self):
@@ -464,91 +164,68 @@ class DmxTab:
         else:
             self.warn_label.pack_forget()
 
-    def scroll_strips(self, e):
-        self.show_rows(self.first_row + (-1 if e.delta > 0 else 1))
-
-    def _scrollbar_moved(self, action, amount, unit=None):
-        if action == "moveto":
-            self.show_rows(round(float(amount) * self._row_count()))
-        else:
-            self.show_rows(self.first_row + int(amount))
-
-    def _columns(self):
-        width = self._area[0] if self._area and self._area[0] > 50 else self.strip_area.winfo_width()
-        return max(1, width // (self.strips[0].g.strip_w + 4))
-
-    def _row_count(self):
-        return -(-len(self.strips) // self._columns()) if self.strips else 0
-
-    def _rows_fit(self):
-        g = self.strips[0].g
-        row_h = g.canvas_h + g.below_h + round(14 * self.scale)
-        height = self._area[1] if self._area and self._area[1] > 50 else self.strip_area.winfo_height()
-        return max(1, height // row_h)
-
-    def show_rows(self, first):
-        """Show the rows of faders that fit, starting at row `first`."""
-        if not self.strips:
-            self.strip_scroll.set(0, 1)
-            return
-        rows, fit = self._row_count(), self._rows_fit()
-        self.first_row = max(0, min(first, rows - fit))
-        self.grid_strips()
-
-    # --- fader layout: as many strips across as fit, the rest wrap onto more rows ------------------
-
-    def _area_resized(self, e):
-        size = (e.width, e.height)
-        if size != self._area:
-            self._area = size
-            if self._relayout_job:
-                self.root.after_cancel(self._relayout_job)
-            self._relayout_job = self.root.after(150, self.layout_strips)
-
-    def _fader_height(self):
-        """Fill the height of the fader area with one row of strips."""
-        g = Geometry(self.scale)
-        height = self._area[1] if self._area else 0
-        if height < 100:
-            return g.fader_h
-        return height - g.head_h - g.below_h - round(16 * self.scale)
-
-    def layout_strips(self):
-        self._relayout_job = None
-        if self.profile is None or not self.strips:
-            return
-        fader_h = self._fader_height()
-        if abs(fader_h - self.strips[0].g.fader_h) > 8 * self.scale and fader_h >= Geometry(self.scale).min_fader_h \
-                or (fader_h < Geometry(self.scale).min_fader_h < self.strips[0].g.fader_h):
-            self.build_strips()
-            return
-        self.grid_strips()
-
-    def grid_strips(self):
-        if not self.strips:
-            return
-        cols, rows, fit = self._columns(), self._row_count(), self._rows_fit()
-        self.first_row = max(0, min(self.first_row, rows - fit))
-        shown = range(self.first_row, self.first_row + fit)
-        for i, strip in enumerate(self.strips):
-            if i // cols in shown:
-                strip.frame.grid(row=i // cols, column=i % cols, sticky="n", pady=(0, round(8 * self.scale)))
-            else:
-                strip.frame.grid_remove()
-        self.strip_scroll.set(self.first_row / rows, min(rows, self.first_row + fit) / rows)
+    @property
+    def strips(self):
+        return self.bank.faders
 
     def build_strips(self):
-        for child in self.strips_frame.winfo_children():
+        groups = [channels for channels in display_groups(self.profile, self.group_var.get())
+                  if section_of(channels[0]) in self.shown_sections] if self.profile else []
+        self.bank.set_groups(groups, "Press a section above to see its faders." if self.profile else
+                             "The fixture library is empty. Add fixtures in Settings > Fixture library.")
+
+    def show_legend(self):
+        """What the block colours mean: only the kinds these faders have."""
+        for child in self.legend_bar.winfo_children():
             child.destroy()
-        self.strips = []
-        if self.profile is None:
+        narrow = self.bank.width < WIDE * self.scale  # the blocks then have letters instead of names
+        kinds = {range_kind(r.action) for f in self.strips for r in f.ch.ranges}
+        for kind, name in RANGE_NAMES.items():
+            if kind in kinds:
+                tk.Frame(self.legend_bar, bg=theme.RANGE[kind], width=round(10 * self.scale),
+                         height=round(10 * self.scale)).pack(side="left", padx=(12, 5))
+                ttk.Label(self.legend_bar, text=f"{name} ({RANGE_LETTERS[kind]})" if narrow else name, style="Muted.TLabel", font=theme.LABEL).pack(side="left")
+
+    def _set_levels(self, fader, value):
+        for ch in fader.channels:
+            self.engine.set_level(ch.offset, value)
+
+    def _value_of(self, fader):
+        level = self.engine.levels.get(fader.ch.offset, fader.ch.default)
+        return level, (self.engine.last_output.get(fader.ch.offset) if self.engine.runs else None)
+
+    def _hint(self, fader, value):
+        if fader is None:
+            self.hint_var.set("")
             return
-        geo = Geometry(self.scale, self._fader_height())
-        for channels in display_groups(self.profile, self.group_var.get()):
-            if section_of(channels[0]) in self.shown_sections:
-                self.strips.append(FaderStrip(self, self.strips_frame, channels, geo))
-        self.first_row = 0
-        self.grid_strips()
+        ch = fader.ch
+        text = f"{fader.title} · {fp.ROLES.get(ch.role, ('?',))[0]}"
+        if value is None:
+            text += " · double-click to edit the channel" if self.editable else ""
+        else:
+            r = ch.range_at(value)
+            text += f": {value} = {r.label} ({r.start}-{r.end})" if r else f": {value} = {ch.describe(value)}"
+        self.hint_var.set(text)
+
+    def _fader_menu(self, fader, e):
+        """Every range of the fader, to jump to."""
+        ch = fader.ch
+        menu = self.fader_menu
+        menu.delete(0, "end")
+        for i, r in enumerate(ch.ranges):
+            span = f"{r.start}" if r.start == r.end else f"{r.start}-{r.end}"
+            target = r.start if r.action in ("lamp_on", "lamp_off", "reset") else r.middle
+            menu.add_command(label=f"{span:>8}   {r.label}", columnbreak=bool(i and i % 28 == 0),
+                             command=lambda v=target: fader.set(v))
+        if ch.ranges:
+            menu.add_separator()
+        else:
+            for v, name in ((255, "Full"), (128, "Half"), (0, "Zero")):
+                menu.add_command(label=f"{name} ({v})", command=lambda v=v: fader.set(v))
+        menu.add_command(label=f"Home ({ch.default})", command=lambda: fader.set(ch.default))
+        if self.editable:
+            menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
+        menu.tk_popup(e.x_root, e.y_root)
 
     def _build_cues(self, body):
         box = ttk.Frame(body, style="Panel.TFrame", padding=12)
@@ -695,12 +372,7 @@ class DmxTab:
             self.group_check.pack_forget()
         self.build_section_bar()
         self.build_strips()
-        if profile is None:
-            ttk.Label(self.strips_frame, text="The fixture library is empty. Add fixtures in Settings > Fixture library.",
-                      style="Muted.TLabel").grid(padx=10, pady=20)
-            self.source_var.set("")
-        else:
-            self.source_var.set(f"Channel chart: {profile.source or 'unknown'}")
+        self.source_var.set(f"Channel chart: {profile.source or 'unknown'}" if profile else "")
         self.remove_button.configure(state="normal" if profile is not None and self.editable else "disabled")
         self.update_macro_buttons()
         self.fill_targets()
@@ -711,23 +383,29 @@ class DmxTab:
         self.section_vars = {}
         names = section_names(self.profile)
         if names and not self.shown_sections & set(names):
-            self.shown_sections = {names[0]}  # nothing picked that this fixture has: start with its first
+            self.shown_sections = set(names)  # nothing picked that this fixture has: show them all
         counts = {}
         if self.profile:
             for channels in display_groups(self.profile, self.group_var.get()):
                 counts[section_of(channels[0])] = counts.get(section_of(channels[0]), 0) + 1
         for name in names:
             var = self.section_vars[name] = tk.BooleanVar(value=name in self.shown_sections)
-            ttk.Checkbutton(self.section_bar, text=f"{name} {counts.get(name, 0)}", variable=var,
-                            style="Section.Toolbutton", command=self.on_sections_changed).pack(
-                side="left", padx=(0, 4))
+            box = tk.Frame(self.section_bar, bg=theme.SECTION[name])  # the colour its faders wear
+            box.pack(side="left", padx=(0, 4))
+            key = ttk.Checkbutton(box, text=f"{name} {counts.get(name, 0)}", variable=var,
+                                  style="Section.Toolbutton", command=self.on_sections_changed)
+            key.pack(pady=(0, round(4 * self.scale)))
+            key.bind("<Double-1>", lambda e, n=name: (self.show_sections([n]), "break")[1])
+            key.bind("<Enter>", lambda e, n=name: self.hint_var.set(f"{n}: press to show or hide, double-click to "
+                                                                    "show only these"))
+            key.bind("<Leave>", lambda e: self.hint_var.set(""))
         if len(names) > 1:
             ttk.Button(self.section_bar, text="All", width=4, command=lambda: self.show_sections(names)).pack(
                 side="left", fill="y", padx=(4, 0))
 
     def show_sections(self, names):
-        for name in names:
-            self.section_vars[name].set(True)
+        for name, var in self.section_vars.items():
+            var.set(name in names)
         self.on_sections_changed()
 
     def on_sections_changed(self):
@@ -758,8 +436,7 @@ class DmxTab:
         for offset, v in levels.items():   # keep the faders where they were
             if offset in self.engine.levels:
                 self.engine.set_level(offset, v)
-        for strip in self.strips:
-            strip.show(self.engine.levels.get(strip.ch.offset, strip.ch.default))
+        self.refresh_faders()
 
     def remove_fixture(self):
         p = self.profile
@@ -931,8 +608,7 @@ class DmxTab:
 
     def home_all(self):
         self.engine.home()
-        for strip in self.strips:
-            strip.show(self.engine.levels.get(strip.ch.offset, 0))
+        self.refresh_faders()
 
     def zero_all(self):
         for strip in self.strips:
@@ -992,10 +668,11 @@ class DmxTab:
             numbers = [int(s.split()[0]) for s in statuses]
             if statuses:
                 self.run_list.selection_set(numbers.index(selected) if selected in numbers else len(statuses) - 1)
-        live = self.engine.last_output if self.engine.runs else {}
-        for strip in self.strips:
-            level = self.engine.levels.get(strip.ch.offset, strip.ch.default)
-            strip.show(level, live.get(strip.ch.offset) if live else None)
+        self.refresh_faders()
+
+    def refresh_faders(self):
+        for fader in self.strips:
+            fader.show(*self._value_of(fader))
 
     # --- adding fixtures -----------------------------------------------------------------
 

@@ -184,7 +184,8 @@ class App:
     def _save_prefs(self):
         if not self.prefs_path:
             return
-        prefs = {"bind": self.bind_var.get().strip(), "every_mode": not self.dmx.default_only_var.get()}
+        prefs = {"bind": self.bind_var.get().strip(), "every_mode": not self.dmx.default_only_var.get(),
+                 "faders": self.dmx.bank.per_page.get()}
         try:
             with open(self.prefs_path, "w", encoding="utf-8") as f:
                 json.dump(prefs, f, indent=2)
@@ -236,7 +237,8 @@ class App:
         self._build_settings(self.views["settings"])
         self._build_fixtures(self.views["fixtures"])
         self.dmx = dmx_tab.DmxTab(self, self.views["dmx"], self.pages["library"], self.library_path,
-                                  editable=self.editor, every_mode=bool(self.prefs.get("every_mode")))
+                                  editable=self.editor, every_mode=bool(self.prefs.get("every_mode")),
+                                  per_page=self.prefs.get("faders"))
         self._build_network(self.pages["network"])
         self.show_view("fixtures")
 

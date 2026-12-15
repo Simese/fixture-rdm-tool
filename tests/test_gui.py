@@ -175,6 +175,8 @@ class GuiTests(unittest.TestCase):
         import dmx_tab
         sections = dmx_tab.section_names(tab.profile)
         self.assertEqual(sections[0], "Intensity")
+        self.assertEqual({dmx_tab.section_of(s.ch) for s in tab.strips}, set(sections), "starts with everything")
+        tab.show_sections(["Intensity"])
         self.assertEqual({dmx_tab.section_of(s.ch) for s in tab.strips}, {"Intensity"},
                          "only the picked section's faders are shown")
         tab.section_vars["Colour"].set(True)
@@ -205,7 +207,7 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(tab.profile.channel(14).name, "Cell 2 blue")
 
         tab.strips[3].set(200)  # dimmer
-        self.assertEqual(tab.strips[3].desc_var.get(), "78%")
+        self.assertEqual(tab.strips[3].text, "78%")
         self.assertEqual(len(tab.strips), 10, "cells grouped: 5 fixture channels + W/R/G/B/A for all cells")
         red = tab.strips[6]
         self.assertEqual([c.offset for c in red.channels], list(range(7, 56, 5)))
@@ -214,14 +216,11 @@ class GuiTests(unittest.TestCase):
         tab.group_var.set(False)
         tab.on_group_toggled()
         self.assertEqual(len(tab.strips), 55)
-        tab.show_rows(1)  # paging rows, not pixel-scrolling: the first row is taken off screen
-        self.assertEqual(tab.strips[0].frame.winfo_manager(), "")
-        self.assertEqual(tab.strips[tab._columns()].frame.winfo_manager(), "grid")
-        tab.show_rows(0)
-        self.assertEqual(tab.strips[0].frame.winfo_manager(), "grid")
+        tab.bank.size = (1400, 900)  # the window is hidden here
+        tab.bank.rebuild()
         special = tab.strips[0]
         heights = [y1 - y0 for _s, _e, y0, y1, r in special.bands]
-        least = min(special.g.min_band, (special.g.fader_h - 4) / len(heights))
+        least = min(15 * tab.scale, (tab.bank.bottom - tab.bank.top) / len(heights))
         self.assertGreaterEqual(min(heights), least - 0.01, "every special-function range gets its share")
         self.assertGreater(min(heights), 10, "and is big enough to click")
         for s_, e_, y0, y1, r in special.bands:
@@ -261,6 +260,129 @@ class GuiTests(unittest.TestCase):
             tab.toggle_output()
             rx.close()
         self.assertIsNone(tab.sender)
+
+    def test_fader_bank_sizes_pages_mouse_and_keys(self):
+        import faders
+        self.run_and_wait("list")
+        tab, bank = self.app.dmx, self.app.dmx.bank
+        self.app.show_view("dmx")
+        self.root.geometry("1800x1000+0+0")
+        self.root.deiconify()
+        tab.group_var.set(False)
+        tab.on_group_toggled()
+
+        def settle(seconds=0.15):
+            end = time.monotonic() + seconds
+            while time.monotonic() < end:
+                self.root.update()
+
+        def wait_slide():
+            end = time.monotonic() + 3
+            while bank._slide and time.monotonic() < end:
+                self.root.update()
+            self.assertIsNone(bank._slide)
+
+        settle(0.4)
+        c, area = bank.canvas, bank.size[0]
+        self.assertEqual((len(bank.faders), bank.pages, len(bank.visible())), (55, 3, 24), "24 on screen")
+        self.assertAlmostEqual(bank.width * 24, area, delta=1)
+        narrow = bank.width
+        bank.per_page.set(8)
+        bank.rebuild()
+        self.assertAlmostEqual(bank.width, narrow * 3, delta=1, msg="fewer faders on a page are wider")
+        self.assertEqual(len(bank.visible()), 8)
+        bank.per_page.set(24)
+        bank.rebuild()
+
+        places, look = [], bank._look
+        bank._look = lambda: (places.append(bank.x), look())
+        animated, faders.animations_on = faders.animations_on, lambda: True
+        try:
+            bank.turn_page(1)
+            wait_slide()
+            self.assertEqual(places, sorted(places), "it only ever moves forward")
+            self.assertGreater(len(places), 4, "a page slides in, it doesn't jump")
+            self.assertEqual((bank.page, bank.visible()[0].ch.offset), (1, 25))
+            bank.turn_page(1)
+            bank.turn_page(1)  # past the end
+            wait_slide()
+            self.assertEqual((bank.page, bank.visible()[-1].ch.offset), (2, 55), "the last page is a full one")
+            self.assertEqual(len(bank.visible()), 24)
+            faders.animations_on = lambda: False
+            bank.show_page(0)
+            self.assertEqual((bank.x, bank._slide), (0, None), "at once when Windows shows no animations")
+        finally:
+            faders.animations_on = animated
+            bank._look = look
+
+        dimmer, levels = bank.faders[3], tab.engine.levels
+        x = round((dimmer.x0 + dimmer.x1) / 2)
+        c.event_generate("<Button-1>", x=x, y=bank.top)
+        self.assertEqual(levels[4], 255)
+        c.event_generate("<B1-Motion>", x=x + 300, y=bank.bottom)
+        self.assertEqual(levels[4], 0, "a drag keeps the fader it took hold of")
+        c.event_generate("<ButtonRelease-1>", x=x + 300, y=bank.bottom)
+        c.event_generate("<MouseWheel>", x=x, y=bank.top + 50, delta=120)
+        c.event_generate("<MouseWheel>", x=x, y=bank.top + 50, delta=120, state=4)
+        self.assertEqual(levels[4], 11, "wheel: one step, with Ctrl ten")
+        c.event_generate("<Motion>", x=x, y=bank.top + 5)
+        self.assertIn("Dimmer", tab.hint_var.get())
+        self.assertEqual(c.itemcget(bank.tip, "state"), "normal")
+
+        c.event_generate("<Button-1>", x=x, y=bank.bottom + round(16 * tab.scale))
+        bank.entry[0].delete(0, "end")
+        bank.entry[0].insert(0, "130")
+        bank.entry[0].focus_force()
+        self.root.update()
+        bank.entry[0].event_generate("<Return>")
+        self.assertEqual((levels[4], bank.entry), (130, None), "a typed value")
+        c.focus_force()
+        self.root.update()
+        c.event_generate("<Up>")
+        self.assertEqual(levels[4], 131)
+        c.event_generate("<Right>")
+        self.assertIs(bank.selected, bank.faders[4])
+        tab.show_sections([])
+        self.assertEqual(bank.faders, [])
+        for event in ("<Button-1>", "<MouseWheel>", "<Motion>"):  # nothing there: nothing happens
+            c.event_generate(event, x=50, y=100)
+        c.event_generate("<Right>")
+
+    def test_colour_faders_and_dimmers_are_gradients_of_their_light(self):
+        import faders
+        import fixture_profiles as fp
+
+        def channel(role, *ranges, **more):
+            return fp.Channel(1, role, role, ranges=[fp.Range(*r) for r in ranges], **more)
+
+        self.assertEqual(faders.light_colours(channel("dimmer")), ["#000000", "#ffffff"])
+        self.assertEqual(faders.light_colours(channel("red")), ["#000000", fp.ROLES["red"][1]])
+        self.assertIsNotNone(faders.light_colours(channel("dimmer", (0, 5, "Off"), (6, 255, "Dimmer 0-100%"))),
+                             "a dimmer described with ranges is one too")
+        self.assertIsNone(faders.light_colours(channel("dimmer", (0, 200, "Dimmer"), (201, 255, "Strobe", "strobe"))),
+                          "but not when a range does something else")
+        self.assertIsNone(faders.light_colours(channel("zoom")))
+        cool_to_warm = faders.light_colours(channel("cto"))
+        self.assertEqual(faders.light_colours(channel("cto", (0, 255, "2000K to 10000K"))), cool_to_warm[::-1])
+
+        self.run_and_wait("list")
+        bank = self.app.dmx.bank
+        bank.size = (1400, 900)
+        bank.rebuild()
+        red = next(f for f in bank.faders if f.ch.role == "red")
+        red.set(0)
+        top, bottom = red.picture.get(3, 0), red.picture.get(3, red.picture.height() - 1)
+        red.ch.ranges = [fp.Range(0, 255, "Red")]
+        red.set(128)
+        self.assertEqual(red.text, "50%", "its level, not its name again")
+        self.assertEqual((top, bottom), ((255, 32, 32), (0, 0, 0)), "all of it, also with the fader at 0")
+
+    def test_wheel_slots_show_the_colour_they_are_named_after(self):
+        import faders
+        self.assertEqual(faders.slot_colour("Light blue"), faders.SLOT_COLOURS["light blue"])
+        self.assertEqual(faders.slot_colour("Red to yellow"), faders.SLOT_COLOURS["red"])
+        self.assertIsNone(faders.slot_colour("Reserved"), "'red' inside a word isn't a colour")
+        self.assertIsNone(faders.slot_colour("Color Macro 1"))
 
     def test_fixture_sheet_states_and_keys(self):
         app = self.app
@@ -331,7 +453,7 @@ class GuiTests(unittest.TestCase):
         self.app.bind_var.set("2.0.0.10")
         self.app.dmx.default_only_var.set(False)
         self.app._save_prefs()
-        self.assertEqual(self.app._load_prefs(), {"bind": "2.0.0.10", "every_mode": True})
+        self.assertEqual(self.app._load_prefs(), {"bind": "2.0.0.10", "every_mode": True, "faders": 24})
 
     def test_invalid_value_is_refused(self):
         self.run_and_wait("learn")

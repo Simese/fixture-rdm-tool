@@ -198,12 +198,21 @@ Check a fixture after its reset, with ONYX closed.
 
 - **Fixture / Address / to**: a scan fills these in: the profile (matched by the fixture's RDM name), its address, and the node and universe it sits on. Open a single fixture from the FIXTURES view.
 - **START OUTPUT**: sends Art-Net DMX 40 times a second. Stopping sends a blackout, so the node doesn't hold the last look.
-- **Channel sections**: the keys above the faders (Intensity, Colour, Position, Beam, Effects, Control, each with its fader count) choose which faders are shown. Light up several at once, or press **All**. The choice is kept when you switch fixtures.
-- **Faders**: one per channel. As many as fit go across the window; the rest wrap onto more rows.
-  - The fader shows what each value range does, with labels beside it. Short ranges get a minimum height, so each one can be clicked.
-  - Hover to read a range. The ▾ menu under a fader jumps to any range.
+- **Channel sections**: the keys above the faders (Intensity, Colour, Position, Beam, Effects, Control, each with its fader count) choose which faders are shown. All are on to start with. Press one to hide or show it, double-click to see only that one, or press **All**. The choice is kept when you switch fixtures.
+- **Faders**: one per channel, up to 24 side by side. Fewer faders are wider: they share the whole window.
+  - **Faders per page** (8, 12, 16 or 24) sets how many are on screen. Wider faders have room for longer names. The choice is remembered.
+  - **Pages** slide in: use the page keys, ◀ ▶, the scroll bar, Page Up / Page Down, or the mouse wheel over a fader's name (or with Shift, anywhere).
+  - **Set a value**: drag or click in the fader, turn the mouse wheel over it (Ctrl: steps of 10), or click the number and type (Enter sets it, Tab goes on to the next fader).
+  - **Keyboard**: Left / Right choose a fader, Up / Down change it (Shift: steps of 10), or just type a number.
+  - **Hover** over a fader to read what each value does. Right-click it (or click the text under the number) for all its ranges, to jump to one.
   - **Cells together** (for fixtures with cells): one fader per colour drives that colour in every cell. Untick it for a fader per cell.
-- **Cues**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Only the cues this fixture can play are shown. Step and stop them with **GO**, **Back**, **Release** and **Release all**. A blue line on a fader is the value a cue is sending. The line under CUES says where they come from:
+- **Fader colours**, each in its own place:
+  - The **bar on top** is the channel's section, in the same colour as the section's key.
+  - A **colour fader or dimmer** is a gradient of the light it gives, over its whole height: black to red, black to cyan, black to white for a dimmer. Colour temperature goes between cool and warm white. "Fine" channels are darker.
+  - Any **other level** (pan, zoom, speed...) fills up in its section's colour.
+  - The **blocks** of a fader with ranges show what each range does: open is green, closed grey, strobe yellow, rotate blue, lamp tan, reset red. The key at the bottom right lists the ones on screen. Colour wheel slots show the colour they are named after. The block in use is brighter. Where a name has no room, a letter stands in for it (O = open, see the key).
+  - The **white line** is the fader's value. A **blue line** is the value a cue is sending.
+- **Cues**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Only the cues this fixture can play are shown. Step and stop them with **GO**, **Back**, **Release** and **Release all**. The line under CUES says where they come from:
   - From the ONYX show: exact DMX values, ONYX tracking, follow times and releases. FX are drawn as sine waves, so the rainbow and dimmer waves play at roughly ONYX's speed.
   - Copied from another show fixture, by channel function (**Copy cues from** in Settings > Fixture library). Dimmer, colour, pan/tilt, zoom, focus, frost and iris are copied; shutter values go open to open and strobe to strobe. Wheel, gobo and control values differ on every fixture and are never copied.
 
@@ -223,11 +232,12 @@ Check a fixture after its reset, with ONYX closed.
 | Martin MAC Axiom Hybrid | Standard, 23 ch | Open Fixture Library (no manual yet) |
 | Elation ZW19 | 14 ch | Open Fixture Library (no manual yet) |
 | GLP JDC1 | Normal, 23 ch | Open Fixture Library (no manual yet) |
-| Robe MegaPointe, Martin MAC Quantum Wash | as in the show | the ONYX show: only the channels the show uses are named (no DMX chart yet) |
+| Robe MegaPointe | Mode 1 (39 ch, 16-bit, in the show), Mode 2 (34 ch, 8-bit) | Robe's DMX chart, protocol v1.6 |
+| Martin MAC Quantum Wash | as in the show | the ONYX show: only the channels the show uses are named (no DMX chart yet) |
 
 Modes other than the one in the show get the show's cues carried across by channel function. A scan picks the mode the fixture is set to.
 
-The DMX view lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH). A fixture a scan finds is listed in whatever mode it is set to. To pick any mode, tick **List every mode** in Settings > Fixture library (remembered).
+The DMX view lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH; MegaPointe: Mode 1). A fixture a scan finds is listed in whatever mode it is set to. To pick any mode, tick **List every mode** in Settings > Fixture library (remembered).
 
 Where the library may be edited: to fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Changes are saved to its file in `library/`; **Remove this fixture...** (Settings > Fixture library) deletes it. **Publish...** in Settings > Standards sends the changes to every PC.
 

@@ -270,9 +270,9 @@ class LibraryTests(unittest.TestCase):
         modes = {}
         for p in lib:
             modes[p.model] = modes.get(p.model, 0) + 1
-        self.assertEqual({m: modes.get(m) for m in ("iForte", "iForte LTX", "Rayzor Blade L", "MagicPanel FX",
+        self.assertEqual({m: modes.get(m) for m in ("iForte", "iForte LTX", "MegaPointe", "Rayzor Blade L", "MagicPanel FX",
                                                     "Cuepix Blinder WW4", "Pixel Line IP")},
-                         {"iForte": 2, "iForte LTX": 1, "Rayzor Blade L": 4, "MagicPanel FX": 3,
+                         {"iForte": 2, "iForte LTX": 1, "MegaPointe": 2, "Rayzor Blade L": 4, "MagicPanel FX": 3,
                           "Cuepix Blinder WW4": 6, "Pixel Line IP": 15}, "every mode in the manuals")
 
     def test_rdm_fixture_finds_its_profile(self):
@@ -285,6 +285,23 @@ class LibraryTests(unittest.TestCase):
         pixel = fp.best_match(lib, "ACME EFFECTS LTD.", "PIXEL LINE IP", (0x3806, 0x0999), personality=8)
         self.assertEqual((pixel.model, pixel.mode, pixel.footprint), ("Pixel Line IP", "65CH", 65),
                          "the mode the fixture is set to")
+
+    def test_megapointe_modes_from_the_chart(self):
+        lib = fp.load_profiles(self.LIB, builtin=True)
+        one, two = (fp.best_match(lib, "Robe lighting", "Robin MegaPointe", personality=n) for n in (1, 2))
+        self.assertEqual((one.footprint, two.footprint), (39, 34))
+        self.assertEqual([p.default_mode for p in (one, two)], [True, False])
+        # the values the ONYX show sends mean what the chart says
+        for offset, value, action in ((6, 134, "lamp_on"), (6, 234, "lamp_off"), (6, 204, "reset"), (37, 47, "open"),
+                                      (37, 64, "strobe")):
+            self.assertEqual(one.channel(offset).range_at(value).action, action, (offset, value))
+        self.assertEqual([one.channel(19).describe(v) for v in (6, 60, 66)], ["Gobo 1", "Gobo 10", "Beam reducer 1"])
+        ones = {c.name: c for c in one.channels}
+        for c in two.channels:  # mode 2 only leaves out five fine channels
+            self.assertEqual((c.role, c.default, c.ranges), (ones[c.name].role, ones[c.name].default, ones[c.name].ranges))
+        self.assertEqual({n for n in ones if n not in {c.name for c in two.channels}},
+                         {"Colour wheel fine", "Rot. gobo indexing/rotation fine", "Zoom fine", "Focus fine",
+                          "Dimmer intensity fine"})
 
     def test_pixel_line_modes_from_the_manual(self):
         lib = [p for p in fp.load_profiles(self.LIB, builtin=True) if p.model == "Pixel Line IP"]
