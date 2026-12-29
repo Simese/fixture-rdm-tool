@@ -75,7 +75,8 @@ class OnyxShow:
                 name=cue.get("name") or f"Cue {cue.get('row', i + 1)}", follow=follow,
                 home_others=command.startswith("REL ALL"),
                 raw={off: tuple(s) for off, s in tracked.items()},
-                release=("RELEASE" in command or "REL THIS" in command)))
+                # "REL ALL NormalRelease EXCEPT IL 24" lets go of the other cues, not of this one
+                release=command.startswith(("RELEASE ", "REL THIS"))))
         return out
 
 

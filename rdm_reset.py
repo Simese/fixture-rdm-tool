@@ -394,7 +394,7 @@ def poll_targets(nodes_arg, bind_ip):
     return sorted(targets)
 
 
-KNOWN_NODE_WAIT = 0.6  # a node polled directly answers within milliseconds
+KNOWN_NODE_WAIT = 1.3  # Art-Net lets a node wait up to 1 s before it answers a broadcast
 
 
 def discover_nodes(link: ArtNetLink, targets, wait: float):
@@ -1047,10 +1047,12 @@ def scan(args, timing: Timing, ui: Console):
     client = RdmClient(link, timing)
     nodes = []
     known = [] if args.node else list(getattr(args, "known_nodes", None) or [])
-    if known:  # the node from the last scan: ask it directly rather than search the network again
-        nodes = discover_nodes(link, known, min(timing.poll_wait, KNOWN_NODE_WAIT))
-        if not nodes:
-            ui.say("The node from the last scan didn't answer.")
+    if known:  # ask the nodes of the last scan directly, and listen for new ones in the same, shorter, wait
+        targets = known + [t for t in poll_targets(args.node, args.bind) if t not in known]
+        nodes = discover_nodes(link, targets, min(timing.poll_wait, KNOWN_NODE_WAIT))
+        if not {tuple(k) for k in known} <= {n.addr for n in nodes}:
+            ui.say("A node from the last scan didn't answer.")
+            nodes = []  # search again, for longer
     if not nodes:
         ui.say("Looking for Art-Net nodes...")
         nodes = discover_nodes(link, poll_targets(args.node, args.bind), timing.poll_wait)
@@ -1150,7 +1152,7 @@ def assess(client: RdmClient, fx: Fixture, mode_defaults, model_settings, csv_na
         return a
     if warning:
         a.notes.append(warning)
-    changes = []
+    changes, unread = [], []
     factory_reset_enabled = False
     for s in model_settings.get(fx.key, []):
         if not s.apply:
@@ -1165,6 +1167,7 @@ def assess(client: RdmClient, fx: Fixture, mode_defaults, model_settings, csv_na
             current = client.read_setting(fx, s)
         except RdmError as e:
             a.notes.append(f"{s.display_name}: can't read ({e})")
+            unread.append(s.display_name)
             continue
         if current != s.standard_value:
             a.setting_changes.append((s, current))
@@ -1184,6 +1187,8 @@ def assess(client: RdmClient, fx: Fixture, mode_defaults, model_settings, csv_na
             changes.insert(0, "factory reset")
     if changes:
         a.kind, a.message = "change", ", ".join(changes)
+    elif unread:  # nothing known to be wrong, but not known to be right either
+        a.kind, a.message = "skip", f"couldn't read {', '.join(unread)}"
     else:
         a.message = f"already at default (mode {a.target_mode}, addr 1)"
     return a

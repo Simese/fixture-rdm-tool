@@ -286,6 +286,32 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual((pixel.model, pixel.mode, pixel.footprint), ("Pixel Line IP", "65CH", 65),
                          "the mode the fixture is set to")
 
+    def test_a_fixture_outside_the_library_matches_nothing(self):
+        library = fp.load_profiles(self.LIB, builtin=True)
+        for mode in (None, 1, 2, 9):
+            self.assertIsNone(fp.best_match(library, "Unknown Co", "Mystery Spot", (0x1234, 0x99), mode))
+
+    def test_reset_all_holds_the_reset_value(self):
+        library = fp.load_profiles(self.LIB, builtin=True)
+        show = om.load_show(self.SHOW)
+        tried = 0
+        for profile in library:
+            macro = next(m for m, _src in om.macros_for(profile, show, library) if m.number == 3)
+            if not macro.available(profile)[0]:
+                continue
+            tried += 1
+            engine, clock = dmx.Engine(), FakeClock()
+            engine.clock = clock
+            engine.set_profile(profile)
+            before = engine.frame()
+            engine.start_macro(macro)
+            for _ in range(2):
+                self.assertNotEqual(engine.frame(), before, f"{profile.title}: the reset value is sent")
+                clock.t += 9
+            self.assertEqual(engine.frame(), before, f"{profile.title}: and let go after 10 s")
+            self.assertEqual(engine.runs, [])
+        self.assertGreater(tried, 5)
+
     def test_megapointe_modes_from_the_chart(self):
         lib = fp.load_profiles(self.LIB, builtin=True)
         one, two = (fp.best_match(lib, "Robe lighting", "Robin MegaPointe", personality=n) for n in (1, 2))

@@ -8,6 +8,7 @@ import socket
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -154,6 +155,25 @@ class ListTests(ToolTestCase):
             self.assertEqual(rdm_reset.run_command(args, again), 0)
             self.assertNotIn("Looking for Art-Net nodes...", again.lines, "no new search")
             self.assertTrue(any("Found 1 fixture" in line for line in again.lines))
+
+    def test_a_node_added_after_the_last_scan_is_found(self):
+        class Ui(rdm_reset.Console):
+            nodes = ()
+
+            def say(self, text=""):
+                pass
+
+            def found_nodes(self, addrs):
+                self.nodes = addrs
+
+        with SimNode([(0, [acme_fixture(1)])]) as old, SimNode([(5, [acme_fixture(2)])]) as new:
+            argv = [a for a in self.args(old, "list") if a not in (old.target, "--node")]
+            args = rdm_reset.build_parser().parse_args(argv)
+            args.known_nodes = [old.addr]
+            ui = Ui()
+            with mock.patch.object(rdm_reset, "poll_targets", lambda *a: [old.addr, new.addr]):
+                self.assertEqual(rdm_reset.run_command(args, ui), 0)
+        self.assertEqual(set(ui.nodes), {old.addr, new.addr})
 
     def test_no_node_found(self):
         node = SimNode([])
@@ -498,6 +518,16 @@ class ResetSettingsTests(ToolTestCase):
             rdm_reset.save_settings(self.settings_path, rows)
             code, out = run(self.args(node, "reset", "--yes"))
         self.assertEqual(fx.settings[0xA007], 1)
+
+    def test_a_setting_that_cant_be_read_is_not_at_standard(self):
+        fx = acme_fixture()
+        with SimNode([(0, [fx])]) as node:
+            self.learn(node)
+            del fx.settings[0xA007]
+            code, out = run(self.args(node, "list"))
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("at standard", out)
+        self.assertIn("couldn't read INVERT_PIXEL_ORDER", out)
 
     def test_rejected_setting_is_a_failure(self):
         fx = acme_fixture(factory=None)

@@ -109,6 +109,7 @@ class DmxTab:
         self.fixture_combo.bind("<<ComboboxSelected>>", lambda e: self.on_fixture_chosen())
         ttk.Label(top, text="Address", style="Muted.TLabel").pack(side="left")
         self.address_var = tk.StringVar(value="1")
+        self.good_address = 1
         addr = ttk.Spinbox(top, from_=1, to=512, width=5, textvariable=self.address_var, font=theme.NUMBERS,
                            command=self.on_address_changed)
         addr.pack(side="left", padx=(8, 16))
@@ -120,6 +121,7 @@ class DmxTab:
         self.targets_var.trace_add("write", lambda *a: self.show_route())
 
         self.warn_var = tk.StringVar()
+        self.notices = {}  # what the warning line says, by subject
         self.warn_label = ttk.Label(self.frame, textvariable=self.warn_var, style="Warn.TLabel")
 
         self.keys_row = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
@@ -157,7 +159,9 @@ class DmxTab:
         if self.sender is None:
             self.output_button.configure(state="normal" if route else "disabled")
 
-    def warn(self, text):
+    def warn(self, text, subject="fixture"):
+        self.notices[subject] = text
+        text = "   ".join(t for t in self.notices.values() if t)
         self.warn_var.set(text)
         if text:
             self.warn_label.pack(fill="x", padx=12, pady=(0, 8), before=self.keys_row)
@@ -376,6 +380,7 @@ class DmxTab:
         self.remove_button.configure(state="normal" if profile is not None and self.editable else "disabled")
         self.update_macro_buttons()
         self.fill_targets()
+        self.check_room()
 
     def build_section_bar(self):
         for child in self.section_bar.winfo_children():
@@ -513,6 +518,8 @@ class DmxTab:
 
     def fixtures_found(self, fixtures):
         self.found = [f for f in fixtures if f.info]
+        if self.sender is not None:
+            return  # a scan never changes what a running output drives
         self.opened_uid = None
         self._show_found()
 
@@ -567,19 +574,33 @@ class DmxTab:
     # --- output -----------------------------------------------------------------------
 
     def _address(self):
-        try:
-            return max(1, min(512, int(self.address_var.get())))
-        except ValueError:
-            return 1
+        """The address in the box, or the last good one if that isn't an address."""
+        text = self.address_var.get().strip()
+        if text.isdecimal() and 1 <= int(text) <= 512:
+            self.good_address = int(text)
+        return self.good_address
 
     def on_address_changed(self):
+        typed, address = self.address_var.get().strip(), self._address()
         with self.engine.lock:
-            self.engine.address = self._address()
+            self.engine.address = address
+        self.check_room()
+        if typed != str(address):
+            self.address_var.set(str(address))
+            if not typed.isdecimal() or int(typed) != address:  # "007" is fine, "600" isn't
+                self.warn(f"The address must be 1 to 512: still {address}.", "address")
+
+    def check_room(self):
+        """Warns when the fixture's last channels don't fit in the universe."""
+        end = self._address() + self.profile.footprint - 1 if self.profile else 0
+        self.warn(f"{end - 512} of this fixture's {self.profile.footprint} channels are past 512 and aren't sent."
+                  if end > 512 else "", "address")
 
     def toggle_output(self):
         if self.sender is not None:
             self.stop_output()
             return
+        self.on_address_changed()
         try:
             targets = self.parse_targets()
         except ValueError as e:
@@ -611,8 +632,9 @@ class DmxTab:
         self.refresh_faders()
 
     def zero_all(self):
-        for strip in self.strips:
-            strip.set(0)
+        for ch in self.profile.channels if self.profile else []:  # also the ones not on screen
+            self.engine.set_level(ch.offset, 0)
+        self.refresh_faders()
 
     # --- running macros -------------------------------------------------------------------------
 
@@ -737,6 +759,7 @@ class DmxTab:
         ttk.Button(buttons, text="Get", command=fetch).pack(side="left", padx=4)
         ttk.Button(buttons, text="Cancel", command=win.destroy).pack(side="left")
         entry.bind("<Return>", lambda e: fetch())
+        win.bind("<Escape>", lambda e: win.destroy())
         win.grab_set()
         return win, var, fetch
 
@@ -801,6 +824,7 @@ class DmxTab:
         buttons.grid(row=5, column=0, columnspan=2, sticky="e", pady=(10, 0))
         ttk.Button(buttons, text="Add", command=ok).pack(side="left", padx=4)
         ttk.Button(buttons, text="Cancel", command=win.destroy).pack(side="left")
+        win.bind("<Escape>", lambda e: win.destroy())
         win.grab_set()
         return win, ok, mode_combo, copy_combo
 
@@ -864,6 +888,7 @@ class DmxTab:
         buttons.grid(row=8, column=0, columnspan=2, sticky="e", pady=(10, 0))
         ttk.Button(buttons, text="Save", command=ok).pack(side="left", padx=4)
         ttk.Button(buttons, text="Cancel", command=win.destroy).pack(side="left")
+        win.bind("<Escape>", lambda e: win.destroy())
         win.grab_set()
         return win, ok, text, name_var, role_var
 

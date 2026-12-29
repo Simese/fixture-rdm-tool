@@ -372,6 +372,14 @@ class Fader:
                         fill=theme.SOFT if live is None else theme.INFO)
 
 
+def typed_value(text):
+    """What someone typed on a fader as a DMX value: "128" or "50%". None if it is neither."""
+    m = re.fullmatch(r"([0-9]+)\s*(%?)", text.strip())
+    if not m:
+        return None
+    return min(255, (int(m[1]) * 255 + 50) // 100 if m[2] else int(m[1]))
+
+
 class FaderBank:
     """The canvas with the faders, and under it the page keys and how many faders a page holds."""
 
@@ -823,10 +831,10 @@ class FaderBank:
         def done(keep, step=0):
             if self.entry is None or self.entry[0] is not entry:
                 return
-            text = entry.get().strip()
+            value = typed_value(entry.get())
             self._close_entry()
-            if keep and text.isdigit():
-                fader.set(int(text))
+            if keep and value is not None:
+                fader.set(value)
             if step:
                 self._move_selection(step)
                 self.type_value(self.selected)

@@ -151,6 +151,7 @@ class App:
         self.filter = None         # show only this kind; None for all
         self.rows = {}             # table row id -> Assessment
         self.command = ""          # the running (or last) command
+        self.closing_risk = ""     # why closing the window now would do harm
         self.last_error = ""
         self.known_nodes = []      # node(s) the last scan used; the next scan asks them first
         self.known_bind = None
@@ -159,6 +160,9 @@ class App:
         self.updating = False
 
         theme.apply(root)
+        for wheel in root.bind_class("TCombobox"):  # scrolling past a list must not pick something else in it
+            if "MouseWheel" in wheel:
+                root.unbind_class("TCombobox", wheel)
         set_icon(root)
         root.title("Fixture RDM Tool")
         scale = theme.scale_of(root)
@@ -825,6 +829,8 @@ class App:
         preview = "--dry-run" in extra
         if command in ("reset", "learn") and not preview:
             self.dmx.stop_output()  # the fixtures may reboot: don't drive them meanwhile
+            self.closing_risk = f"{'A reset' if command == 'reset' else 'Learning'} is still running. " \
+                                "Closing now can leave fixtures half done."
         if command == "list" or (command == "reset" and not preview):
             self.show_view("fixtures")
         self.command, self.last_error = command, ""
@@ -845,6 +851,8 @@ class App:
 
     def _set_busy(self, busy: bool, text: str = ""):
         self.busy = busy
+        if not busy:
+            self.closing_risk = ""
         for b in self.buttons:
             b.configure(state="disabled" if busy or (b in self.edit_buttons and not self.editor) else "normal")
         self.root.configure(cursor="watch" if busy else "")
@@ -1097,6 +1105,7 @@ class App:
         if not messagebox.askyesno(self._update_text(), "\n\n".join(parts)):
             return
         self.updating = True
+        self.command, self.closing_risk = "update", "The update isn't finished yet."
         self._set_update("Updating...", "disabled")
         self._set_busy(True, "Updating...")
 
@@ -1164,6 +1173,7 @@ class App:
         def ok():
             message = var.get().strip() or "Update standards"
             win.destroy()
+            self.command, self.closing_risk = "publish", "Your changes are still being published."
             self._set_busy(True, "Publishing...")
 
             def work():
@@ -1203,6 +1213,9 @@ class App:
         subprocess.Popen([exe, os.path.abspath(__file__), *sys.argv[1:]], cwd=os.path.dirname(os.path.abspath(__file__)))
 
     def on_close(self):
+        if self.closing_risk and not messagebox.askyesno(
+                "Close the app?", f"{self.closing_risk}\n\nClose anyway?", icon="warning", default="no"):
+            return False
         if self.dirty:
             answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes before closing?")
             if answer is None or (answer and not self.save()):

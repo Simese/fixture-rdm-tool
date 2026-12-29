@@ -232,9 +232,9 @@ def load_profiles(folder, builtin=False):
 
 def best_match(profiles, manufacturer, model, key=None, personality=None):
     """The profile for a fixture found by RDM; of a fixture's modes, the one it is set to (personality = mode no.)."""
-    scored = [(p.matches(manufacturer, model, key) + (0.5 if personality and p.personality == personality else 0), p)
-              for p in profiles]
-    scored = [x for x in scored if x[0] > 0]
+    scored = [(p.matches(manufacturer, model, key), p) for p in profiles]
+    # the mode only decides between modes of a fixture that matched: on its own it says nothing
+    scored = [(score + (0.5 if personality and p.personality == personality else 0), p) for score, p in scored if score]
     return max(scored, key=lambda x: x[0])[1] if scored else None
 
 

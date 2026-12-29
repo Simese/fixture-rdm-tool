@@ -447,6 +447,91 @@ class GuiTests(unittest.TestCase):
         tab.targets_var.set("")
         self.assertEqual(str(tab.output_button.cget("state")), "disabled", "nowhere to send")
 
+    def test_fixture_outside_the_library_is_warned_about(self):
+        self.fx.model, self.fx.model_id, self.fx.manufacturer = "Mystery Spot", 0x99, "Unknown Co"
+        self.run_and_wait("list")
+        self.assertIn("No faders for Unknown Co Mystery Spot", self.app.dmx.warn_var.get())
+
+    def test_scan_leaves_live_output_alone(self):
+        tab = self.app.dmx
+        tab.dmx_port = 9
+        mega = next(p for p in tab.library if p.model == "MegaPointe" and p.personality == 1)
+        tab.load_profiles(select=tab._filename(mega))
+        tab.targets_var.set("127.0.0.1 0:0:0")
+        tab.toggle_output()
+        tab.strips[0].set(200)
+        self.run_and_wait("list")
+        self.assertEqual(tab.profile.model, "MegaPointe")
+        self.assertEqual(tab.engine.levels[1], 200)
+        self.assertIsNotNone(tab.sender)
+        tab.stop_output()
+        self.run_and_wait("list")
+        self.assertEqual(tab.profile.model, "Blinder Line 10 IP", "with the output off a scan picks the fixture")
+
+    def test_mouse_wheel_never_changes_a_list(self):
+        self.assertFalse([b for b in self.root.bind_class("TCombobox") if "Wheel" in b])
+
+    def test_all_to_zero_includes_hidden_faders(self):
+        tab = self.app.dmx
+        tab.engine.set_level(4, 255)
+        tab.show_sections(["Colour"])
+        tab.zero_all()
+        self.assertEqual(set(tab.engine.levels.values()), {0})
+
+    def test_wrong_address_is_refused_and_overrun_is_warned_about(self):
+        tab = self.app.dmx
+        tab.address_var.set("20")
+        tab.on_address_changed()
+        for text in ("600", "0", "abc", ""):
+            tab.address_var.set(text)
+            tab.on_address_changed()
+            self.assertEqual((tab.address_var.get(), tab.engine.address), ("20", 20))
+            self.assertIn("1 to 512", tab.warn_var.get())
+        tab.address_var.set("500")
+        tab.on_address_changed()
+        self.assertEqual(tab.engine.address, 500)
+        self.assertIn("past 512", tab.warn_var.get())
+        tab.address_var.set("458")  # 55 channels: the last one is exactly 512
+        tab.on_address_changed()
+        self.assertEqual(tab.warn_var.get(), "")
+
+    def test_percent_typed_on_a_fader(self):
+        import faders
+        self.assertEqual([faders.typed_value(t) for t in ("50%", "100 %", "0%", "77", "999", "150%")],
+                         [128, 255, 0, 77, 255, 255])
+        self.assertEqual([faders.typed_value(t) for t in ("", "abc", "-5", "%")], [None] * 4)
+
+    def test_escape_closes_the_dmx_dialogs(self):
+        tab = self.app.dmx
+        self.root.deiconify()
+        for win in (tab.edit_channel(tab.profile.channel(1))[0], tab.import_from_ofl_site()[0],
+                    tab.open_import_dialog([tab.profile], "test")[0]):
+            win.update()
+            win.focus_force()
+            win.event_generate("<Escape>")
+            self.root.update()
+            self.assertFalse(win.winfo_exists())
+
+    def test_closing_during_a_reset_asks_first(self):
+        from tkinter import messagebox
+        asked = []
+        messagebox.askyesno = lambda title, text, **k: asked.append(text)  # None: keep it open
+        self.app.command, self.app.closing_risk = "reset", "A reset is still running."
+        self.app._set_busy(True)
+        self.assertFalse(self.app.on_close())
+        self.assertIn("reset is still running", asked[0])
+        self.app._set_busy(False)
+        self.assertEqual(self.app.closing_risk, "")
+        self.run_and_wait("learn")
+        self.app.run("reset")
+        self.assertIn("reset", self.app.closing_risk)
+        while self.app.busy:
+            self.root.update()
+        self.app.run("list")
+        self.assertEqual(self.app.closing_risk, "", "a scan changes nothing: just close")
+        while self.app.busy:
+            self.root.update()
+
     def test_window_settings_are_remembered(self):
         path = os.path.join(self.tmp.name, "gui_settings.json")
         self.app.prefs_path = path
