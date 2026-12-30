@@ -703,7 +703,7 @@ class GuiTests(unittest.TestCase):
         self.root.update()
         for width, own_row in ((1000, True), (3000, False)):
             tab.fit_keys(round(width * tab.scale))
-            self.assertEqual(tab.all_keys.pack_info()["in"] is tab.frame, own_row, width)
+            self.assertEqual(tab.all_keys.pack_info()["in"] is tab.bank_side, own_row, width)
 
     def test_wrong_address_is_refused_and_overrun_is_warned_about(self):
         tab = self.app.dmx
@@ -721,6 +721,93 @@ class GuiTests(unittest.TestCase):
         tab.address_var.set("458")  # 55 channels: the last one is exactly 512
         tab.on_address_changed()
         self.assertEqual(tab.warn_var.get(), "")
+
+    def test_nothing_is_sent_to_an_address_that_was_not_typed(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        tab.dmx_port = int(self.node.target.rsplit(":", 1)[1])
+        tab.targets_var.set("127.0.0.1 0:0:0")
+        tab.address_var.set("101")
+        tab.on_address_changed()
+        for text in ("600", "0", "", "abc"):
+            for press in (lambda: tab.lamp(1), lambda: tab.lamp(2), tab.toggle_output):
+                tab.address_var.set(text)
+                press()
+                self.assertIsNone(tab.sender, text)
+                self.assertEqual(tab.engine.runs, [], text)
+                self.assertEqual(tab.address_var.get(), "101")
+                self.assertIn("still 101", tab.warn_var.get(), "the warning stays")
+        tab.lamp(1)  # pressed again, now that the box shows a good one
+        self.assertIsNotNone(tab.sender)
+        self.assertEqual(tab.warn_var.get(), "")
+        tab.address_var.set("600")
+        tab.toggle_output()
+        self.assertIsNone(tab.sender, "stopping always works")
+
+    def test_every_cue_fits_in_the_smallest_window(self):
+        import dmx_output
+        import onyx_macros
+        tab = self.app.dmx
+        self.root.deiconify()
+        self.app.show_view("dmx")
+        tab.targets_var.set("127.0.0.1 0:0:0")
+        fullest = sorted(tab.choices, key=lambda p: -sum(m.available(p)[0] for m, _source in onyx_macros.macros_for(
+            p, tab.show, tab.library)))[:2]
+        width, height = self.root.minsize()
+        for size in (f"{width}x{height}", f"{width}x{height + round(120 * tab.scale)}", f"{width * 2}x{height * 2}"):
+            self.root.geometry(size)
+            for profile in fullest:
+                tab.load_profiles(select=tab._filename(profile))
+                for warning in ("", "3 of this fixture's channels are past 512 and aren't sent."):
+                    tab.warn(warning)
+                    for _ in range(3):
+                        self.root.update()
+                    where = (size, profile.title, warning)
+                    self.assertTrue(tab.cue_view.winfo_ismapped() and tab.run_list.winfo_ismapped(), where)
+                    self.assertGreaterEqual(tab.cue_view.winfo_height(), tab.cue_grid.winfo_reqheight(), where)
+                    self.assertFalse(tab.cue_bar.winfo_ismapped(), where)
+                    self.assertGreaterEqual(tab.run_list.winfo_height(), tab.run_list.winfo_reqheight(), where)
+
+        tab.warn("")
+        self.root.minsize(1, 1)  # a small screen at a high zoom has less room than that
+        self.root.geometry(f"{width}x{round(height * 0.75)}")
+        for _ in range(4):
+            self.root.update()
+        self.assertTrue(tab.cue_bar.winfo_ismapped())
+        shown = [b for b in tab.macro_buttons.values() if b.winfo_manager()]
+
+        def in_view(key):
+            top, bottom = tab.cue_view.canvasy(0), tab.cue_view.canvasy(tab.cue_view.winfo_height())
+            return top <= key.winfo_y() + 1 and key.winfo_y() + key.winfo_height() <= bottom + 1
+
+        self.assertFalse(in_view(shown[-1]))
+        tab._see_cue(shown[-1])  # what Tab does
+        self.root.update()
+        self.assertTrue(in_view(shown[-1]))
+        for _ in range(20):
+            shown[0].event_generate("<MouseWheel>", delta=120)
+        self.assertTrue(in_view(shown[0]))
+
+        tab.cue_view.yview_moveto(1)
+        fewest = min((p for p in tab.choices if any(m.available(p)[0] for m, _source in onyx_macros.macros_for(
+            p, tab.show, tab.library))), key=lambda p: sum(m.available(p)[0] for m, _source in onyx_macros.macros_for(
+                p, tab.show, tab.library)))
+        tab.load_profiles(select=tab._filename(fewest))
+        for _ in range(4):
+            self.root.update()
+        first = next(b for b in tab.macro_buttons.values() if b.winfo_manager())
+        self.assertTrue(first.winfo_viewable() and in_view(first), "a short list after a long one that was scrolled")
+        self.assertFalse(tab.cue_bar.winfo_ismapped())
+        with mock.patch.object(dmx_output.Macro, "available", lambda *a: (False, "")):
+            tab.update_macro_buttons()
+            self.root.update()
+            self.assertFalse(tab.cue_view.winfo_ismapped() or tab.cue_bar.winfo_ismapped(), "no cues at all")
+        tab.load_profiles(select=tab._filename(fullest[0]))
+        self.root.geometry(f"{width}x{height * 2}")
+        for _ in range(4):
+            self.root.update()
+        self.assertTrue(in_view(shown[-1]))
+        self.assertFalse(tab.cue_bar.winfo_ismapped())
 
     def test_percent_typed_on_a_fader(self):
         import faders
