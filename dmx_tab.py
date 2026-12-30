@@ -32,9 +32,9 @@ def _fit(text, chars):
     return text if len(text) <= chars else text[:max(chars - 1, 1)] + "…"
 
 
-def section_names(profile: fp.Profile):
-    """The sections this fixture has channels in, in panel order."""
-    present = {section_of(c) for c in profile.channels} if profile else set()
+def section_names(profile: fp.Profile, hidden=()):
+    """The sections this fixture has channels in (other than the hidden offsets), in panel order."""
+    present = {section_of(c) for c in profile.channels if c.offset not in hidden} if profile else set()
     return [name for name in [s for s, _ in SECTIONS] + [OTHER_SECTION] if name in present]
 
 
@@ -60,12 +60,38 @@ def display_groups(profile: fp.Profile, grouped: bool):
     return out
 
 
+def model_key(profile: fp.Profile):
+    """What hidden faders are remembered by: they are the same in every mode of a model."""
+    return f"{profile.manufacturer} {profile.model}".strip().lower()
+
+
+def channel_keys(profile: fp.Profile):
+    """offset -> the channel's name, numbered where a name comes back ("Gobo", "Gobo #2"). Offsets differ between
+    modes, names don't."""
+    seen, keys = Counter(), {}
+    for c in profile.channels:
+        seen[c.name] += 1
+        keys[c.offset] = c.name if seen[c.name] == 1 else f"{c.name} #{seen[c.name]}"
+    return keys
+
+
+def read_hidden(saved):
+    """{model: {channel key}} from the settings file, without anything that doesn't belong there."""
+    out = {}
+    for model, keys in saved.items() if isinstance(saved, dict) else ():
+        names = {k for k in keys if isinstance(k, str)} if isinstance(keys, list) else set()
+        if names:
+            out[model] = names
+    return out
+
+
 class DmxTab:
     def __init__(self, app, view, library_page, library_dir=None, show_path=None,
-                 every_mode=False, per_page=MOST):
+                 every_mode=False, per_page=MOST, hidden=None):
         self.app = app
         self.root = app.root
         self.per_page = per_page
+        self.hidden = read_hidden(hidden)  # faders this PC doesn't show
         self.library_dir = library_dir or os.path.join(HERE, "library")
         try:
             self.show = onyx_macros.load_show(show_path or os.path.join(HERE, "onyx_test_macros.json"))
@@ -125,19 +151,28 @@ class DmxTab:
 
         self.keys_row = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
         self.keys_row.pack(fill="x")
-        ttk.Button(self.keys_row, text="All to zero", command=self.zero_all).pack(side="right")
-        self.home_key = ttk.Button(self.keys_row, text="Home all", command=self.home_all)
+        self.keys_row.bind("<Configure>", lambda e: self.fit_keys(e.width))
+        self.all_keys = ttk.Frame(self.frame)  # to the right of the sections, or in a row of its own (fit_keys)
+        ttk.Button(self.all_keys, text="All to zero", command=self.zero_all).pack(side="right")
+        self.home_key = ttk.Button(self.all_keys, text="Home all", command=self.home_all)
         self.home_key.pack(side="right", padx=8)
-        self.lamp_box = ttk.Frame(self.keys_row)  # only shown for fixtures with a lamp to switch
+        self.lamp_box = ttk.Frame(self.all_keys)  # only shown for fixtures with a lamp to switch
         self.lamp_keys = [ttk.Button(self.lamp_box, text=text, command=lambda n=number: self.lamp(n))
                           for number, text in ((1, "Lamp on"), (2, "Lamp off"))]
         for key in self.lamp_keys:
             key.pack(side="left", padx=(8, 0))
-        self.group_check = ttk.Checkbutton(self.keys_row, text="Cells together", variable=self.group_var,
+        self.group_check = ttk.Checkbutton(self.all_keys, text="Cells together", variable=self.group_var,
                                            command=self.on_group_toggled)
         self.group_check.pack(side="right", padx=8)
         self.section_bar = ttk.Frame(self.keys_row)
         self.section_bar.pack(side="left")
+        self.choose_key = ttk.Button(self.keys_row, text="Choose faders...", command=self.choose_faders)
+        self.choose_key.pack(side="left", padx=(8, 0))
+        self.reset_key = ttk.Button(self.keys_row, command=self.reset_hidden)  # only shown when faders are hidden
+        self.all_keys.pack(in_=self.keys_row, side="right")
+        for widget in (self.section_bar, self.reset_key, self.all_keys):  # other sections, a lamp or not...
+            widget.bind("<Configure>", lambda e: self.fit_keys())
+        self.reset_key.bind("<Unmap>", lambda e: self.fit_keys())
 
         foot = ttk.Frame(self.frame, padding=(12, 0, 12, 4))
         foot.pack(side="bottom", fill="x")
@@ -178,11 +213,153 @@ class DmxTab:
     def strips(self):
         return self.bank.faders
 
-    def build_strips(self):
-        groups = [channels for channels in display_groups(self.profile, self.group_var.get())
-                  if section_of(channels[0]) in self.shown_sections] if self.profile else []
-        self.bank.set_groups(groups, "Press a section above to see its faders." if self.profile else
-                             "The fixture library is empty. Add fixtures in Settings > Fixture library.")
+    def fit_keys(self, width=None):
+        """The keys for all faders go below the section keys when they don't fit beside them."""
+        width = width or self.keys_row.winfo_width()
+        needed = sum(w.winfo_reqwidth() + 8 * self.scale for w in (self.section_bar, self.choose_key, self.reset_key)
+                     if w.winfo_manager()) + self.all_keys.winfo_reqwidth() + 24 * self.scale
+        own_row = 1 < width < needed
+        if own_row != (self.all_keys.pack_info()["in"] is self.frame):
+            self.all_keys.pack_forget()
+            if own_row:
+                self.all_keys.pack(fill="x", padx=12, pady=(0, 8), after=self.keys_row)
+            else:
+                self.all_keys.pack(in_=self.keys_row, side="right")
+            self.all_keys.lift()
+
+    def build_strips(self, stay=False):
+        groups = [channels for channels in self.visible_groups() if section_of(channels[0]) in self.shown_sections]
+        self.bank.set_groups(groups, "The fixture library is empty. Add fixtures in Settings > Fixture library."
+                             if not self.profile else "Press a section above to see its faders."
+                             if self.section_vars else "Every fader of this fixture is hidden. Press Reset hidden to "
+                                                       "show them.", stay)
+
+    # --- hidden faders ----------------------------------------------------------------------
+
+    def hidden_offsets(self, profile=None):
+        profile = profile or self.profile
+        if profile is None:
+            return set()
+        keys = self.hidden.get(model_key(profile), ())
+        return {offset for offset, key in channel_keys(profile).items() if key in keys}
+
+    def visible_groups(self):
+        """The channels of every fader that isn't hidden. A hidden cell isn't driven by the others either."""
+        if self.profile is None:
+            return []
+        hidden = self.hidden_offsets()
+        groups = [[c for c in channels if c.offset not in hidden]
+                  for channels in display_groups(self.profile, self.group_var.get())]
+        return [channels for channels in groups if channels]
+
+    def set_hidden(self, profile, hide=(), show=()):
+        """Hides and shows channels of a fixture model, and remembers it on this PC."""
+        keys = channel_keys(profile)
+        model = model_key(profile)
+        now = (self.hidden.get(model, set()) | {keys[c.offset] for c in hide}) - {keys[c.offset] for c in show}
+        self.hidden[model] = now
+        if not now:
+            del self.hidden[model]
+        self.hidden_changed()
+
+    def hidden_changed(self):
+        self.app._save_prefs()
+        self.home_hidden()
+        self.build_section_bar()
+        self.build_strips(stay=True)
+
+    def home_hidden(self):
+        """Nothing odd stays on out of sight."""
+        for offset in self.hidden_offsets():
+            self.engine.set_level(offset, self.profile.channel(offset).default)
+
+    def hide_fader(self, fader, profile=None):
+        if profile is not None and profile != self.profile:
+            return  # the menu was still open when a scan picked another fixture
+        self.set_hidden(self.profile, hide=fader.channels)
+        self.hint_var.set(f"{fader.title} is hidden. Choose faders brings it back.")
+
+    def reset_hidden(self):
+        p = self.profile
+        if p is None or not messagebox.askyesno(
+                "Reset hidden faders", f"Show every fader of the {p.manufacturer} {p.model} again on this PC?"):
+            return
+        self.hidden.pop(model_key(p), None)
+        self.hidden_changed()
+
+    def choose_faders(self):
+        """A list with every fader of the fixture, to tick the ones to show."""
+        p = self.profile
+        if p is None:
+            return
+        win = tk.Toplevel(self.root, bg=theme.BG)
+        win.title("Choose faders")
+        win.transient(self.root)
+        frm = ttk.Frame(win, padding=16)
+        frm.pack(fill="both", expand=True)
+        ttk.Label(frm, text=f"Faders to show for the {p.manufacturer} {p.model} on this PC, in every mode.\n"
+                            "Hidden channels stay at their home value.", justify="left").pack(anchor="w", pady=(0, 8))
+        hidden = self.hidden_offsets(p)
+        rows = display_groups(p, self.group_var.get())
+        before = []  # True, False, or None: some cells are hidden
+        for channels in rows:
+            states = {c.offset not in hidden for c in channels}
+            before.append(states.pop() if len(states) == 1 else None)
+        shown = list(before)
+        buttons = ttk.Frame(frm)
+        buttons.pack(side="bottom", fill="x", pady=(16, 0))
+        frame, tree = self.app._tree(frm, [("show", "Show"), ("ch", "Ch"), ("name", "Name"), ("section", "Section")],
+                                     [60, 60, 320, 120], height=min(16, max(4, len(rows))), selectmode="extended")
+        frame.pack(fill="both", expand=True)
+        for i, channels in enumerate(rows):
+            name = channels[0].name + (f" (all {len(channels)} cells)" if len(channels) > 1 else "")
+            tree.insert("", "end", iid=str(i), values=("", channels[0].offset, name, section_of(channels[0])))
+        tree.tag_configure("off", foreground=theme.MUTED)
+
+        def draw(i):
+            tree.set(str(i), "show", "some" if shown[i] is None else "✓" if shown[i] else "")
+            tree.item(str(i), tags=("off",) if shown[i] is False else ())
+
+        def toggle(items):
+            """The rows all get what the first one changes to."""
+            to = not shown[int(items[0])] if items else False
+            for item in items:
+                shown[int(item)] = to
+                draw(int(item))
+
+        def set_all(to):
+            for i in range(len(rows)):
+                shown[i] = to
+                draw(i)
+
+        def save():
+            win.destroy()
+            changed = [i for i in range(len(rows)) if shown[i] != before[i]]
+            if changed:
+                self.set_hidden(p, hide=[c for i in changed if not shown[i] for c in rows[i]],
+                                show=[c for i in changed if shown[i] for c in rows[i]])
+
+        def clicked(e):
+            item = tree.identify_row(e.y)
+            if item and tree.identify_region(e.x, e.y) == "cell" and not e.state & 0x5:  # Shift, Ctrl: select more
+                toggle([item])
+        tree.bind("<ButtonRelease-1>", clicked)
+        tree.bind("<space>", lambda e: (toggle(tree.selection()), "break")[1])
+        for i in range(len(rows)):
+            draw(i)
+        ttk.Button(buttons, text="Show all", command=lambda: set_all(True)).pack(side="left")
+        ttk.Button(buttons, text="Hide all", command=lambda: set_all(False)).pack(side="left", padx=8)
+        ttk.Button(buttons, text="Cancel", command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text="Save", command=save).pack(side="right", padx=8)
+        win.bind("<Return>", lambda e: e.widget.invoke() if isinstance(e.widget, ttk.Button) else save())
+        win.bind("<Escape>", lambda e: win.destroy())
+        win.grab_set()
+        tree.focus_set()
+        if rows:
+            tree.focus("0")
+        return win, tree, toggle, set_all, save
+
+    # --- the faders ----------------------------------------------------------------------------
 
     def show_legend(self):
         """What the block colours mean: only the kinds these faders have."""
@@ -233,6 +410,7 @@ class DmxTab:
             for v, name in ((255, "Full"), (128, "Half"), (0, "Zero")):
                 menu.add_command(label=f"{name} ({v})", command=lambda v=v: fader.set(v))
         menu.add_command(label=f"Home ({ch.default})", command=lambda: fader.set(ch.default))
+        menu.add_command(label="Hide this fader", command=lambda p=self.profile: self.hide_fader(fader, p))
         menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
         menu.tk_popup(e.x_root, e.y_root)
 
@@ -381,13 +559,13 @@ class DmxTab:
         for child in self.section_bar.winfo_children():
             child.destroy()
         self.section_vars = {}
-        names = section_names(self.profile)
+        names = section_names(self.profile, self.hidden_offsets())
         if names and not self.shown_sections & set(names):
-            self.shown_sections = set(names)  # nothing picked that this fixture has: show them all
+            # nothing picked that this fixture has: show them all, and keep what is only away because it's hidden
+            self.shown_sections = set(names) | self.shown_sections & set(section_names(self.profile))
         counts = {}
-        if self.profile:
-            for channels in display_groups(self.profile, self.group_var.get()):
-                counts[section_of(channels[0])] = counts.get(section_of(channels[0]), 0) + 1
+        for channels in self.visible_groups():
+            counts[section_of(channels[0])] = counts.get(section_of(channels[0]), 0) + 1
         for name in names:
             var = self.section_vars[name] = tk.BooleanVar(value=name in self.shown_sections)
             box = tk.Frame(self.section_bar, bg=theme.SECTION[name])  # the colour its faders wear
@@ -402,6 +580,15 @@ class DmxTab:
         if len(names) > 1:
             ttk.Button(self.section_bar, text="All", width=4, command=lambda: self.show_sections(names)).pack(
                 side="left", fill="y", padx=(4, 0))
+        hidden = self.hidden_offsets()
+        if hidden:
+            count = sum(1 for channels in display_groups(self.profile, self.group_var.get())
+                        if any(c.offset in hidden for c in channels))
+            self.reset_key.configure(text=f"Reset hidden ({count})")
+            self.reset_key.pack(side="left", padx=(8, 0), after=self.choose_key)
+        else:
+            self.reset_key.pack_forget()
+        self.choose_key.configure(state="normal" if self.profile else "disabled")
 
     def show_sections(self, names):
         for name, var in self.section_vars.items():
@@ -409,12 +596,15 @@ class DmxTab:
         self.on_sections_changed()
 
     def on_sections_changed(self):
-        self.shown_sections = {name for name, var in self.section_vars.items() if var.get()}
+        # a section without a key, because all its faders are hidden, comes back as it was
+        gone = set(section_names(self.profile)) - set(self.section_vars)
+        self.shown_sections = {name for name, var in self.section_vars.items() if var.get()} | (
+            self.shown_sections & gone)
         self.build_strips()
 
     def on_group_toggled(self):
         if self.group_var.get() and self.profile:  # grouped strips show the first cell: bring the others level
-            for strip_channels in display_groups(self.profile, True):
+            for strip_channels in self.visible_groups():
                 first = self.engine.levels.get(strip_channels[0].offset, strip_channels[0].default)
                 for ch in strip_channels[1:]:
                     self.engine.set_level(ch.offset, first)
@@ -434,6 +624,7 @@ class DmxTab:
         for offset, v in levels.items():   # keep the faders where they were
             if offset in self.engine.levels:
                 self.engine.set_level(offset, v)
+        self.home_hidden()  # a new name can be one that is hidden
         self.refresh_faders()
 
     def remove_fixture(self):
@@ -631,8 +822,10 @@ class DmxTab:
         self.refresh_faders()
 
     def zero_all(self):
-        for ch in self.profile.channels if self.profile else []:  # also the ones not on screen
-            self.engine.set_level(ch.offset, 0)
+        hidden = self.hidden_offsets()  # those stay home: a closed shutter nobody can see looks like a dead lamp
+        for ch in self.profile.channels if self.profile else []:  # also the sections not on screen
+            if ch.offset not in hidden:
+                self.engine.set_level(ch.offset, 0)
         self.refresh_faders()
 
     # --- the lamp ---------------------------------------------------------------------------

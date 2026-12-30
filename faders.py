@@ -487,11 +487,12 @@ class FaderBank:
 
     # --- building --------------------------------------------------------------------------
 
-    def set_groups(self, groups, empty_text=""):
-        """New faders: one per group of channels."""
+    def set_groups(self, groups, empty_text="", stay=False):
+        """New faders: one per group of channels. stay: about the same ones as before, so stay on this page."""
         self.groups, self.empty_text = groups, empty_text
         self.selected = None
-        self.x = 0.0
+        if not stay:
+            self.x = 0.0
         self.rebuild()
 
     def rebuild(self):
