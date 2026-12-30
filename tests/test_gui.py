@@ -552,6 +552,107 @@ class GuiTests(unittest.TestCase):
         tab.zero_all()
         self.assertEqual(set(tab.engine.levels.values()), {0})
 
+    def pick(self, model, mode):
+        tab = self.app.dmx
+        p = next(p for p in tab.library if p.model == model and p.personality == mode)
+        tab.load_profiles(select=tab._filename(p))
+        return p
+
+    def names(self):
+        return [s.ch.name for s in self.app.dmx.strips]
+
+    def test_hidden_faders_stay_hidden_on_this_pc(self):
+        import dmx_tab
+        tab = self.app.dmx
+        self.app.prefs_path = os.path.join(self.tmp.name, "gui_settings.json")
+        self.pick("MegaPointe", 1)
+        everything = self.names()
+        self.assertEqual(tab.reset_key.winfo_manager(), "", "nothing to reset yet")
+        fader = next(s for s in tab.strips if s.ch.name == "Cyan")
+        fader.set(200)
+        tab.hide_fader(fader)
+        self.assertNotIn("Cyan", self.names())
+        self.assertEqual(tab.engine.levels[fader.ch.offset], fader.ch.default, "a hidden channel goes home")
+        self.assertEqual((tab.reset_key.winfo_manager(), tab.reset_key.cget("text")), ("pack", "Reset hidden (1)"))
+        self.pick("MegaPointe", 2)
+        self.assertNotIn("Cyan", self.names(), "in every mode of the model")
+        self.assertIn("Magenta", self.names())
+        prefs = self.app._load_prefs()  # saved right away, not only on closing
+        self.assertEqual(prefs["hidden"], {"robe megapointe": ["Cyan"]})
+        self.assertEqual(dmx_tab.read_hidden(prefs["hidden"]), {"robe megapointe": {"Cyan"}})
+
+        self.pick("MegaPointe", 1)
+        tab.reset_hidden()
+        self.assertEqual(self.names(), everything)
+        self.assertEqual(self.app._load_prefs()["hidden"], {})
+        self.assertEqual(tab.reset_key.winfo_manager(), "")
+
+    def test_broken_hidden_setting_is_ignored(self):
+        import dmx_tab
+        for value in (None, [], "x", 3, {"a": None}, {"a": [1, None]}, {"a": []}):
+            self.assertEqual(dmx_tab.read_hidden(value), {}, value)
+
+    def test_hidden_channels_are_left_alone_by_the_other_faders(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        shutter = tab.profile.by_role("shutter")[0]
+        tab.hide_fader(next(s for s in tab.strips if s.ch is shutter))
+        tab.zero_all()
+        self.assertEqual(tab.engine.levels[shutter.offset], shutter.default, "or no light comes out, out of sight")
+        self.assertEqual({v for o, v in tab.engine.levels.items() if o != shutter.offset}, {0})
+
+        self.run_and_wait("list")  # Blinder Line: ten cells
+        tab.group_var.set(False)
+        tab.on_group_toggled()
+        red = next(s for s in tab.strips if s.ch.role == "red")
+        tab.hide_fader(red)
+        tab.group_var.set(True)
+        tab.on_group_toggled()
+        together = next(s for s in tab.strips if s.ch.role == "red")
+        together.set(99)
+        self.assertEqual(tab.engine.levels[red.ch.offset], red.ch.default, "one hidden cell stays out of the group")
+        self.assertEqual({tab.engine.levels[c.offset] for c in together.channels}, {99})
+        tab.hide_fader(together)
+        self.assertFalse([s for s in tab.strips if s.ch.role == "red"], "all cells at once")
+
+    def test_choose_faders_dialog(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        everything = self.names()
+        win, tree, toggle, set_all, save = tab.choose_faders()
+        self.assertEqual(len(tree.get_children()), len(everything))
+        toggle(["0", "1"])
+        self.assertEqual(self.names(), everything, "nothing changes before Save")
+        save()
+        self.assertFalse(win.winfo_exists())
+        self.assertEqual(self.names(), everything[2:])
+        self.assertNotIn("Pan", tab.section_vars)
+
+        win, tree, toggle, set_all, save = tab.choose_faders()
+        self.assertEqual(tree.set("0", "show"), "")
+        toggle(["0"])
+        save()
+        self.assertEqual(self.names(), [everything[0], *everything[2:]])
+
+        win, tree, toggle, set_all, save = tab.choose_faders()
+        set_all(False)
+        save()
+        self.assertEqual((self.names(), list(tab.section_vars)), ([], []))
+        self.assertIn("Reset hidden", tab.bank.empty_text)
+        tab.reset_hidden()
+        self.assertEqual(self.names(), everything)
+
+    def test_keys_get_their_own_row_when_the_window_is_narrow(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 2)
+        tab.hide_fader(tab.strips[0])
+        self.root.deiconify()
+        self.app.show_view("dmx")
+        self.root.update()
+        for width, own_row in ((1000, True), (3000, False)):
+            tab.fit_keys(round(width * tab.scale))
+            self.assertEqual(tab.all_keys.pack_info()["in"] is tab.frame, own_row, width)
+
     def test_wrong_address_is_refused_and_overrun_is_warned_about(self):
         tab = self.app.dmx
         tab.address_var.set("20")
@@ -579,7 +680,7 @@ class GuiTests(unittest.TestCase):
         tab = self.app.dmx
         self.root.deiconify()
         for win in (tab.edit_channel(tab.profile.channel(1))[0], tab.import_from_ofl_site()[0],
-                    tab.open_import_dialog([tab.profile], "test")[0]):
+                    tab.open_import_dialog([tab.profile], "test")[0], tab.choose_faders()[0]):
             win.update()
             win.focus_force()
             win.event_generate("<Escape>")
@@ -612,7 +713,8 @@ class GuiTests(unittest.TestCase):
         self.app.bind_var.set("2.0.0.10")
         self.app.dmx.default_only_var.set(False)
         self.app._save_prefs()
-        self.assertEqual(self.app._load_prefs(), {"bind": "2.0.0.10", "every_mode": True, "faders": 24})
+        self.assertEqual(self.app._load_prefs(), {"bind": "2.0.0.10", "every_mode": True, "faders": 24,
+                                                  "hidden": {}})
 
     def test_invalid_value_is_refused(self):
         self.run_and_wait("learn")

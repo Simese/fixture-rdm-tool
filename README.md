@@ -203,6 +203,7 @@ Check a fixture after its reset, with ONYX closed.
 - **Fixture / Address / to**: a scan fills these in: the profile (matched by the fixture's RDM name), its address, and the node and universe it sits on. Open a single fixture from the FIXTURES view.
 - **START OUTPUT**: sends Art-Net DMX 40 times a second. Stopping sends a blackout, so the node doesn't hold the last look.
 - **Channel sections**: the keys above the faders (Intensity, Colour, Position, Beam, Effects, Control, each with its fader count) choose which faders are shown. All are on to start with. Press one to hide or show it, double-click to see only that one, or press **All**. The choice is kept when you switch fixtures.
+- **Hidden faders**: right-click a fader and pick **Hide this fader**, or press **Choose faders...** (next to the section keys) for a list to tick. Hidden faders stay hidden for that fixture model, in every mode, each time you test one on this PC (`gui_settings.json`, never published or changed by an update). Their channels stay at the home value, also with **All to zero**; cues can still use them. **Reset hidden** shows them all again.
 - **Faders**: one per channel, up to 24 side by side. Fewer faders are wider: they share the whole window.
   - **Faders per page** (8, 12, 16 or 24) sets how many are on screen. Wider faders have room for longer names. The choice is remembered.
   - **Pages** slide in: use the page keys, ◀ ▶, the scroll bar, Page Up / Page Down, or the mouse wheel over a fader's name (or with Shift, anywhere).

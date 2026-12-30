@@ -9,6 +9,7 @@ backup/
 # This PC's window settings, and what GitHub's standards were at its last update
 .standards_base.json
 gui_settings.json
+gui_settings.json.tmp
 
 # Working design notes
 .planning/

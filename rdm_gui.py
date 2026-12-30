@@ -187,13 +187,15 @@ class App:
     def _save_prefs(self):
         if not self.prefs_path:
             return
+        hidden = {model: sorted(keys) for model, keys in sorted(self.dmx.hidden.items())}
         prefs = {"bind": self.bind_var.get().strip(), "every_mode": not self.dmx.default_only_var.get(),
-                 "faders": self.dmx.bank.per_page.get()}
+                 "faders": self.dmx.bank.per_page.get(), "hidden": hidden}
         try:
-            with open(self.prefs_path, "w", encoding="utf-8") as f:
+            with open(self.prefs_path + ".tmp", "w", encoding="utf-8") as f:
                 json.dump(prefs, f, indent=2)
-        except OSError:
-            pass  # not worth stopping the app from closing
+            os.replace(self.prefs_path + ".tmp", self.prefs_path)
+        except OSError as e:  # not worth stopping the app from closing
+            self.write_log(f"Couldn't save this PC's settings: {e}")
 
     # --- layout: top bar, the current view, status line ---------------------------------
 
@@ -240,7 +242,7 @@ class App:
         self._build_fixtures(self.views["fixtures"])
         self.dmx = dmx_tab.DmxTab(self, self.views["dmx"], self.pages["library"], self.library_path,
                                   every_mode=bool(self.prefs.get("every_mode")),
-                                  per_page=self.prefs.get("faders"))
+                                  per_page=self.prefs.get("faders"), hidden=self.prefs.get("hidden"))
         self._build_network(self.pages["network"])
         self.show_view("fixtures")
 
