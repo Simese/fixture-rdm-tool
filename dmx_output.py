@@ -138,6 +138,7 @@ class Macro:
     description: str
     build: object                   # function(profile) -> [Cue]
     unavailable: str = ""           # why it can't run on this fixture ("" = it can)
+    on_top: bool = False            # wins over macros started later
 
     def available(self, profile: Profile):
         if profile is None:
@@ -298,7 +299,7 @@ class Engine:
             for run in self.runs:
                 run.update(now)
             self.runs = [r for r in self.runs if not r.finished]
-            for run in self.runs:  # later macros win where they overlap
+            for run in sorted(self.runs, key=lambda r: r.macro.on_top):  # later macros win where they overlap
                 out.update(run.values(now))
             self.last_output = out
             base = self.address - 1

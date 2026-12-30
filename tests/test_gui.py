@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -47,7 +48,7 @@ class GuiTests(unittest.TestCase):
         shutil.copytree(os.path.join(os.path.dirname(HERE), "library"), self.library)
         self.app = rdm_gui.App(self.root, self.csv, self.settings,
                                ["--node", self.node.target, "--bind", "127.0.0.1", "--listen-port", "0",
-                                "--test-timing"], library_path=self.library, editor=True)
+                                "--test-timing"], library_path=self.library)
 
     def tearDown(self):
         from tkinter import messagebox
@@ -113,30 +114,30 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.app.update_button.cget("text"), "Update standards")
         self.assertIn("1 fixture file(s) new", data.describe())
 
-    def test_read_only_without_repository_access(self):
-        self.app.set_editor(False, "installed from a download")
-        self.assertIn("Read-only", self.app.access_var.get())
-        for b in [self.app.save_button, self.app.publish_button, self.app.remove_button, self.app.learn_button]:
-            self.assertEqual(str(b.cget("state")), "disabled")
-        self.app.run("learn")
-        self.assertFalse(self.app.busy, "Learn writes the standards: not offered")
-        self.assertEqual(self.run_and_wait("list"), 0)
-        self.assertEqual(str(self.app.learn_button.cget("state")), "disabled", "still locked after a command")
-        self.assertEqual(str(self.app.scan_button.cget("state")), "normal")
+    def test_every_pc_can_edit_and_learn_but_publish_needs_github(self):
+        self.app.set_can_publish(False, "installed from a download")
+        self.assertIn("GitHub sign-in", self.app.access_var.get())
+        self.assertEqual(str(self.app.publish_button.cget("state")), "disabled")
         tab = self.app.dmx
-        self.assertFalse(tab.editable)
-        self.assertEqual(str(tab.add_file_button.cget("state")), "disabled")
-        self.assertEqual(str(tab.remove_button.cget("state")), "disabled")
+        for b in [self.app.save_button, self.app.remove_button, self.app.learn_button, self.app.relearn_button,
+                  tab.add_file_button, tab.add_ofl_button, tab.remove_button]:
+            self.assertEqual(str(b.cget("state")), "normal")
+        self.assertEqual(self.run_and_wait("learn"), 0)
+        self.assertTrue(self.app.modes, "learned without access to GitHub")
+        self.assertTrue(self.app.save())
+        self.assertEqual(str(self.app.publish_button.cget("state")), "disabled", "still off after a command")
+        self.app.set_can_publish(True)
+        self.assertEqual(str(self.app.publish_button.cget("state")), "normal")
+
+    def test_updating_the_standards_saves_your_edits_first(self):
+        import standards
+        self.run_and_wait("learn")
+        self.app._set_dirty(True)
+        self.app.update_data = standards.DataUpdate(added=["library/x.json"])
         from tkinter import messagebox
-        saved, messagebox.showinfo = messagebox.showinfo, lambda *a, **k: None
-        try:
-            self.assertIsNone(tab.edit_channel(tab.profile.channel(1)))
-            tab.save_profile()
-        finally:
-            messagebox.showinfo = saved
-        self.app.set_editor(True, "test")
-        self.assertEqual(str(self.app.save_button.cget("state")), "normal")
-        self.assertTrue(tab.editable)
+        messagebox.askyesno = lambda *a, **k: self.assertFalse(self.app.dirty, "saved before asking") or False
+        self.app.on_update_button()
+        self.assertFalse(self.app.updating)
 
     def test_rename_setting_and_options(self):
         self.run_and_wait("learn")
@@ -447,10 +448,83 @@ class GuiTests(unittest.TestCase):
         tab.targets_var.set("")
         self.assertEqual(str(tab.output_button.cget("state")), "disabled", "nowhere to send")
 
+    def test_lamp_buttons(self):
+        from tkinter import messagebox
+        tab = self.app.dmx
+        tab.dmx_port = 9
+        for model, mode in (("MegaPointe", 1), ("MegaPointe", 2), ("MAC Axiom Hybrid", None)):
+            tab.default_only_var.set(False)
+            p = next(p for p in tab.library if p.model == model and mode in (None, p.personality))
+            tab.load_profiles(select=tab._filename(p))
+            self.assertEqual(tab.lamp_box.winfo_manager(), "pack", p.title)
+            tab.targets_var.set("")
+            self.assertEqual({str(b.cget("state")) for b in tab.lamp_keys}, {"disabled"}, "nowhere to send")
+            tab.lamp(1)
+            self.assertIsNone(tab.sender)
+            self.assertEqual(tab.engine.runs, [], "a lamp command that can't be sent isn't left running")
+
+            tab.targets_var.set("127.0.0.1 0:0:0")
+            sent = []
+            real = tab.engine.frame
+            tab.engine.frame = lambda: sent.append(real()) or sent[-1]
+            tab.lamp_keys[0].invoke()
+            self.assertIsNotNone(tab.sender, "one press starts the output")
+            deadline = time.monotonic() + 2
+            while not sent and time.monotonic() < deadline:
+                time.sleep(0.01)
+            shutter = p.by_role("shutter")[0]
+            first = sent[0][int(tab.address_var.get()) - 1 + shutter.offset - 1]
+            self.assertEqual(shutter.range_at(first).action, "closed", "closed from the very first frame")
+            self.assertIn("LAMP ON", tab.engine.statuses()[0])
+
+            messagebox.askyesno = lambda *a, **k: False
+            tab.lamp_keys[1].invoke()
+            self.assertFalse([s for s in tab.engine.statuses() if "LAMP OFF" in s], "Lamp off asks first")
+            messagebox.askyesno = lambda *a, **k: True
+            tab.lamp_keys[1].invoke()
+            self.assertIn("LAMP OFF", tab.engine.statuses()[-1])
+            tab.stop_output()
+            tab.engine.frame = real
+            self.assertEqual(tab.engine.runs, [], "the next start doesn't send Lamp off again")
+
+            tab.start_macro(5)  # a cue tried out with the output off
+            tab.address_var.set("101")  # typed, no Enter
+            tab.lamp(1)
+            self.assertEqual([r.macro.number for r in tab.engine.runs], [1], "only the lamp goes live")
+            self.assertEqual(tab.engine.address, 101)
+            tab.start_macro(5)
+            frame = tab.engine.frame()
+            self.assertEqual(shutter.range_at(frame[100 + shutter.offset - 1]).action, "closed", "whatever starts next")
+            tab.address_var.set("201")
+            tab.lamp(1)
+            self.assertEqual(tab.engine.address, 201, "also with the output running")
+            tab.stop_output()
+
+            def scan_finishes(*a, **k):
+                tab.set_profile(next(q for q in tab.library if q.model == "Blinder Line 10 IP"))
+                return True
+            messagebox.askyesno = scan_finishes
+            tab.lamp(2)
+            self.assertEqual((tab.engine.runs, tab.sender), ([], None), "never sent to a different fixture")
+            messagebox.askyesno = lambda *a, **k: True
+        wash = next(p for p in tab.library if p.model == "Blinder Line 10 IP")
+        tab.load_profiles(select=tab._filename(wash))
+        self.assertEqual(tab.lamp_box.winfo_manager(), "", "no lamp, no buttons")
+
     def test_fixture_outside_the_library_is_warned_about(self):
         self.fx.model, self.fx.model_id, self.fx.manufacturer = "Mystery Spot", 0x99, "Unknown Co"
         self.run_and_wait("list")
         self.assertIn("No faders for Unknown Co Mystery Spot", self.app.dmx.warn_var.get())
+
+    def test_reading_the_library_again_leaves_live_output_alone(self):
+        tab = self.app.dmx
+        tab.engine.set_level(1, 200)
+        tab.start_macro(9)
+        with mock.patch("tkinter.messagebox.showinfo"):
+            self.app.published(None, "no network")
+            self.app.published("Published", None, True)
+        self.assertEqual(tab.engine.levels[1], 200)
+        self.assertEqual([r.macro.number for r in tab.engine.runs], [9])
 
     def test_scan_leaves_live_output_alone(self):
         tab = self.app.dmx

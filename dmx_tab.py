@@ -1,9 +1,9 @@
 """DMX view of the desktop window: a vertical fader per channel of the fixture on the truss (drawn by faders.py), each
 showing what its values do, and a cue panel with the cues from the ONYX show. The fixture library's page in Settings is here too.
 
-Fixtures come from library/, which lives on GitHub with the standards (see standards.py). On most PCs it is
-read-only. Where the standards may be edited (editable), adding a fixture, editing its channels or its cue source,
-and removing it change the library files here; Publish (Settings > Standards) sends them to everyone.
+Fixtures come from library/, which is shared through GitHub with the standards (see standards.py). Adding a fixture,
+editing its channels or its cue source, and removing it change the library files on this PC; Publish (Settings >
+Standards) sends them to everyone.
 """
 
 from __future__ import annotations
@@ -61,11 +61,10 @@ def display_groups(profile: fp.Profile, grouped: bool):
 
 
 class DmxTab:
-    def __init__(self, app, view, library_page, library_dir=None, show_path=None, editable=False,
+    def __init__(self, app, view, library_page, library_dir=None, show_path=None,
                  every_mode=False, per_page=MOST):
         self.app = app
         self.root = app.root
-        self.editable = editable
         self.per_page = per_page
         self.library_dir = library_dir or os.path.join(HERE, "library")
         try:
@@ -93,7 +92,7 @@ class DmxTab:
         self.frame = view
         self._build()
         self._build_library(library_page)
-        self.set_editable(editable)  # also loads the fixtures
+        self.load_profiles()
 
     # --- layout ---------------------------------------------------------------
 
@@ -127,7 +126,13 @@ class DmxTab:
         self.keys_row = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
         self.keys_row.pack(fill="x")
         ttk.Button(self.keys_row, text="All to zero", command=self.zero_all).pack(side="right")
-        ttk.Button(self.keys_row, text="Home all", command=self.home_all).pack(side="right", padx=8)
+        self.home_key = ttk.Button(self.keys_row, text="Home all", command=self.home_all)
+        self.home_key.pack(side="right", padx=8)
+        self.lamp_box = ttk.Frame(self.keys_row)  # only shown for fixtures with a lamp to switch
+        self.lamp_keys = [ttk.Button(self.lamp_box, text=text, command=lambda n=number: self.lamp(n))
+                          for number, text in ((1, "Lamp on"), (2, "Lamp off"))]
+        for key in self.lamp_keys:
+            key.pack(side="left", padx=(8, 0))
         self.group_check = ttk.Checkbutton(self.keys_row, text="Cells together", variable=self.group_var,
                                            command=self.on_group_toggled)
         self.group_check.pack(side="right", padx=8)
@@ -146,7 +151,7 @@ class DmxTab:
                                   activebackground=theme.SELECT)
         self.bank = FaderBank(body, self.scale, on_set=self._set_levels, value_of=self._value_of,
                               on_hint=self._hint, on_menu=self._fader_menu,
-                              on_edit=lambda f: self.editable and self.edit_channel(f.ch), per_page=self.per_page,
+                              on_edit=lambda f: self.edit_channel(f.ch), per_page=self.per_page,
                               on_drawn=self.show_legend)
         self.bank.frame.pack(side="left", fill="both", expand=True, padx=(12, 8), pady=(0, 4))
         self.show_route()
@@ -157,7 +162,8 @@ class DmxTab:
         self.route_label.configure(text=f"to {_fit(route, 44)}" if route else "Scan first: no node to send to",
                                    style="Number.TLabel" if route else "Warn.TLabel")
         if self.sender is None:
-            self.output_button.configure(state="normal" if route else "disabled")
+            for key in (self.output_button, *self.lamp_keys):
+                key.configure(state="normal" if route else "disabled")
 
     def warn(self, text, subject="fixture"):
         self.notices[subject] = text
@@ -205,7 +211,7 @@ class DmxTab:
         ch = fader.ch
         text = f"{fader.title} · {fp.ROLES.get(ch.role, ('?',))[0]}"
         if value is None:
-            text += " · double-click to edit the channel" if self.editable else ""
+            text += " · double-click to edit the channel"
         else:
             r = ch.range_at(value)
             text += f": {value} = {r.label} ({r.start}-{r.end})" if r else f": {value} = {ch.describe(value)}"
@@ -227,8 +233,7 @@ class DmxTab:
             for v, name in ((255, "Full"), (128, "Half"), (0, "Zero")):
                 menu.add_command(label=f"{name} ({v})", command=lambda v=v: fader.set(v))
         menu.add_command(label=f"Home ({ch.default})", command=lambda: fader.set(ch.default))
-        if self.editable:
-            menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
+        menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
         menu.tk_popup(e.x_root, e.y_root)
 
     def _build_cues(self, body):
@@ -309,27 +314,13 @@ class DmxTab:
         self.add_ofl_button.pack(side="left", padx=8)
         self.remove_button = ttk.Button(tools, text="Remove this fixture...", command=self.remove_fixture)
         self.remove_button.pack(side="left")
-        self.library_access_var = tk.StringVar()
-        ttk.Label(page, textvariable=self.library_access_var, style="Muted.TLabel").pack(anchor="w", pady=(12, 0))
+        ttk.Label(page, text="To edit a channel, double-click its name in the DMX view.", style="Muted.TLabel").pack(
+            anchor="w", pady=(12, 0))
 
     # --- profiles ---------------------------------------------------------------
 
     def _filename(self, p):
         return fp.profile_filename(p)
-
-    def set_editable(self, editable: bool):
-        self.editable = editable
-        state = "normal" if editable else "disabled"
-        self.add_file_button.configure(state=state)
-        self.add_ofl_button.configure(state=state)
-        self.library_access_var.set(
-            "To edit a channel, double-click its name in the DMX view. Publish (Standards page) sends changes to "
-            "every PC." if editable else "Read-only on this PC: the fixture library comes from GitHub.")
-        self.load_profiles()
-
-    def _read_only(self):
-        messagebox.showinfo("Fixture library", "The fixture library comes from GitHub and is read-only on this "
-                                               "PC. Only someone who can change the repository can edit it.")
 
     def load_profiles(self, select=None):
         self.library = fp.load_profiles(self.library_dir, builtin=True)
@@ -368,7 +359,11 @@ class DmxTab:
     def set_profile(self, profile):
         self.profile = profile
         self.warn("")
-        self.engine.set_profile(profile, self._address())
+        if profile is not None and profile == self.engine.profile:  # only read again: a running output carries on
+            with self.engine.lock:
+                self.engine.profile, self.engine.address = profile, self._address()
+        else:
+            self.engine.set_profile(profile, self._address())
         cells = len(profile.cells()) if profile else 0
         if cells > 1:
             self.group_check.pack(side="right", padx=8)
@@ -377,7 +372,7 @@ class DmxTab:
         self.build_section_bar()
         self.build_strips()
         self.source_var.set(f"Channel chart: {profile.source or 'unknown'}" if profile else "")
-        self.remove_button.configure(state="normal" if profile is not None and self.editable else "disabled")
+        self.remove_button.configure(state="normal" if profile is not None else "disabled")
         self.update_macro_buttons()
         self.fill_targets()
         self.check_room()
@@ -427,16 +422,14 @@ class DmxTab:
         self.build_strips()
 
     def save_profile(self, profile=None):
-        """Writes the fixture to the library folder (only where the library may be edited)."""
+        """Writes the fixture to the library folder."""
         p = profile or self.profile
         if p is None:
-            return
-        if not self.editable:
-            self._read_only()
             return
         p.builtin = True
         fp.save_profile(self.library_dir, p)
         levels = dict(self.engine.levels)
+        self.engine.release()  # running cues were made for the channels as they were
         self.load_profiles(select=self._filename(p))
         for offset, v in levels.items():   # keep the faders where they were
             if offset in self.engine.levels:
@@ -445,11 +438,11 @@ class DmxTab:
 
     def remove_fixture(self):
         p = self.profile
-        if p is None or not self.editable:
+        if p is None:
             return
         path = os.path.join(self.library_dir, self._filename(p))
         if not messagebox.askyesno("Remove fixture", f"Remove {p.title} ({p.footprint} ch) from the library?\n\n"
-                                                     "Its file is deleted. Publish sends the change to everyone."):
+                                                     "Its file is deleted on this PC."):
             return
         try:
             os.remove(path)
@@ -475,6 +468,10 @@ class DmxTab:
             else:
                 button.grid_remove()
         self.fit_cues(self.cue_box.winfo_height())
+        if self.has_lamp():
+            self.lamp_box.pack(side="right", after=self.home_key)
+        else:
+            self.lamp_box.pack_forget()
         if not shown:
             self.legend_var.set("No cues for this fixture.")
         elif p.onyx_model:
@@ -491,7 +488,7 @@ class DmxTab:
             self.copy_combo.configure(state="disabled")
         else:
             self.copy_var.set(p.macros_from or NO_SOURCE)
-            self.copy_combo.configure(state="readonly" if self.show and self.editable else "disabled")
+            self.copy_combo.configure(state="readonly" if self.show else "disabled")
 
     def _macro_hint(self, number):
         m, source = self.macros.get(number, (None, ""))
@@ -622,6 +619,8 @@ class DmxTab:
             return
         sender, self.sender = self.sender, None
         sender.stop(blackout=True)
+        for number in onyx_macros.LAMP_MACROS:  # never sent again by the next start
+            self.engine.release(number)
         self.output_button.configure(text="START OUTPUT", style="Primary.TButton")
         self.show_route()
         self.app.output_changed()
@@ -635,6 +634,38 @@ class DmxTab:
         for ch in self.profile.channels if self.profile else []:  # also the ones not on screen
             self.engine.set_level(ch.offset, 0)
         self.refresh_faders()
+
+    # --- the lamp ---------------------------------------------------------------------------
+
+    def has_lamp(self):
+        return self.profile is not None and all(onyx_macros.lamp_cues(self.profile, action)
+                                                for action in onyx_macros.LAMP_MACROS.values())
+
+    def lamp(self, number):
+        """Runs LAMP ON (1) or LAMP OFF (2), starting the output if it's off."""
+        entry = self.macros.get(number)
+        if entry is None or not self.has_lamp():
+            return
+        self.on_address_changed()  # typed without Enter: pressing a key doesn't leave the box
+        meant = self.profile, self._address()
+        name = "Lamp on" if number == 1 else "Lamp off"
+        if number == 2 and not messagebox.askyesno(
+                "Lamp off", f"Switch off the lamp of the {self.profile.title} at address {self._address()}?\n\n"
+                            "It has to cool down before it can be switched on again."
+                            + ("" if self.sender else "\n\nThis starts the DMX output.")):
+            return
+        if (self.profile, self._address()) != meant:  # a scan finished while the question was open
+            self.app.write_log(f"{name}: not sent, another fixture was picked meanwhile.")
+            return
+        if self.sender is None:
+            self.engine.release()  # cues tried out on the faders don't go live with the lamp
+        self.engine.start_macro(entry[0])  # before the output, so the shutter is closed from the first frame
+        if self.sender is None:
+            self.toggle_output()
+            if self.sender is None:  # it couldn't start, and has said why
+                self.engine.release(number)
+                return
+        self.app.write_log(f"{name}: sent for {onyx_macros.LAMP_HOLD:g} seconds with the shutter closed.")
 
     # --- running macros -------------------------------------------------------------------------
 
@@ -699,9 +730,6 @@ class DmxTab:
     # --- adding fixtures -----------------------------------------------------------------
 
     def import_file(self):
-        if not self.editable:
-            self._read_only()
-            return
         path = filedialog.askopenfilename(
             title="Fixture file: Open Fixture Library JSON (open-fixture-library.org > fixture > Download > OFL), "
                   "or a profile saved by this app",
@@ -719,9 +747,6 @@ class DmxTab:
         self.open_import_dialog(profiles, os.path.basename(path))
 
     def import_from_ofl_site(self):
-        if not self.editable:
-            self._read_only()
-            return
         win = tk.Toplevel(self.root, bg=theme.BG)
         win.title("Add from Open Fixture Library")
         win.transient(self.root)
@@ -829,9 +854,6 @@ class DmxTab:
         return win, ok, mode_combo, copy_combo
 
     def edit_channel(self, ch: fp.Channel):
-        if not self.editable:
-            self._read_only()
-            return None
         win = tk.Toplevel(self.root, bg=theme.BG)
         win.title(f"Channel {ch.offset}")
         win.transient(self.root)

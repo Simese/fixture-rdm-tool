@@ -1349,8 +1349,8 @@ def merge_settings(old_rows, new_rows):
 def cmd_learn(args, timing, ui):
     for path in (args.csv, args.settings):  # check before any fixture is factory-reset
         if os.path.exists(path) and not os.access(path, os.W_OK):
-            raise ToolError(f"{os.path.basename(path)} is read-only: the standards come from GitHub, and only "
-                            f"someone who can change the repository can learn new models.")
+            raise ToolError(f"{os.path.basename(path)} is read-only, so nothing can be learned. "
+                            f"Untick Read-only in the file's Properties.")
     table = load_table(args.csv)
     settings = load_settings(args.settings)
     known_modes, known_settings = {r.key for r in table}, {r.key for r in settings}
@@ -1604,6 +1604,11 @@ def main(argv=None):
         except (AttributeError, ValueError):
             pass
     args = build_parser().parse_args(argv)
+    if args.command == "learn":
+        import standards
+        folder = os.path.dirname(os.path.abspath(args.csv))
+        if os.path.normcase(folder) == os.path.normcase(standards.HERE):  # not for tables kept somewhere else
+            standards.prepare()
     try:
         return run_command(args, Console())
     except KeyboardInterrupt:
