@@ -427,13 +427,20 @@ class DmxTab:
         self.legend_var = tk.StringVar()
         ttk.Label(head, textvariable=self.legend_var, style="PanelMuted.TLabel", font=theme.LABEL).pack(
             side="left", padx=(8, 0))
-        self.cue_grid = ttk.Frame(box, style="Panel.TFrame")  # packed last: GO and Release never get squeezed out
+        # packed last, so GO and Release never get squeezed out; scrolls when even the small keys don't all fit
+        self.cue_view = tk.Canvas(box, bg=theme.PANEL, highlightthickness=0, bd=0, takefocus=False)
+        self.cue_bar = ttk.Scrollbar(box, command=self.cue_view.yview)
+        self.cue_view.configure(yscrollcommand=self.cue_bar.set)
+        self.cue_grid = ttk.Frame(self.cue_view, style="Panel.TFrame")
+        self.cue_view.create_window(0, 0, window=self.cue_grid, anchor="nw")
         self.macro_buttons = {}
         for number, name in self.macro_names.items():
             b = ttk.Button(self.cue_grid, text=f"{number}  {name}", width=16, style="Cue.TButton",
                            command=lambda n=number: self.start_macro(n))
             b.bind("<Enter>", lambda e, n=number: self.hint_var.set(self._macro_hint(n)))
             b.bind("<Leave>", lambda e: self.hint_var.set(""))
+            b.bind("<MouseWheel>", self._cue_wheel)
+            b.bind("<FocusIn>", lambda e: self._see_cue(e.widget))
             self.macro_buttons[number] = b
 
         row = ttk.Frame(box, style="Panel.TFrame")  # playback keys at the bottom, where a console has them
@@ -452,10 +459,37 @@ class DmxTab:
         self.run_list = tk.Listbox(running, height=3, width=20, exportselection=False, font=theme.BODY)
         theme.text_widget(self.run_list)
         self.run_list.pack(side="left", fill="x", expand=True)
-        self.cue_grid.pack(anchor="w")
+        self.cue_view.pack(side="left", anchor="n")
+        self.cue_grid.bind("<Configure>", lambda e: self.cue_view.configure(
+            width=e.width, height=e.height, scrollregion=(0, 0, e.width, e.height)))
+        for widget in (self.cue_view, self.cue_grid):
+            widget.bind("<Configure>", lambda e: self._fit_cue_bar(), add="+")
+            widget.bind("<MouseWheel>", self._cue_wheel)
         self.cue_box = box
         self.cues_small = False
         box.bind("<Configure>", lambda e: self.fit_cues(e.height))
+
+    def _cues_cut_off(self):
+        return self.cue_view.winfo_height() < self.cue_grid.winfo_reqheight()
+
+    def _fit_cue_bar(self):
+        if self._cues_cut_off():
+            self.cue_bar.pack(side="right", fill="y", before=self.cue_view)
+        else:
+            self.cue_bar.pack_forget()
+            self.cue_view.yview_moveto(0)
+
+    def _cue_wheel(self, e):
+        if self._cues_cut_off():
+            self.cue_view.yview_scroll(-1 if e.delta > 0 else 1, "units")
+
+    def _see_cue(self, key):
+        """Tab can reach a key that is scrolled away."""
+        top, total = self.cue_view.canvasy(0), max(1, self.cue_grid.winfo_reqheight())
+        if key.winfo_y() < top:
+            self.cue_view.yview_moveto(key.winfo_y() / total)
+        elif key.winfo_y() + key.winfo_height() > top + self.cue_view.winfo_height():
+            self.cue_view.yview_moveto((key.winfo_y() + key.winfo_height() - self.cue_view.winfo_height()) / total)
 
     def fit_cues(self, height):
         """Smaller keys when the panel is too short for this fixture's cues at full size."""

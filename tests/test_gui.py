@@ -761,10 +761,35 @@ class GuiTests(unittest.TestCase):
                     tab.warn(warning)
                     for _ in range(3):
                         self.root.update()
-                    grid = tab.cue_grid
-                    self.assertGreaterEqual(grid.winfo_height(), grid.winfo_reqheight(),
-                                            (size, profile.title, warning))
-                    self.assertGreaterEqual(tab.run_list.winfo_height(), tab.run_list.winfo_reqheight(), size)
+                    where = (size, profile.title, warning)
+                    self.assertTrue(tab.cue_view.winfo_ismapped() and tab.run_list.winfo_ismapped(), where)
+                    self.assertGreaterEqual(tab.cue_view.winfo_height(), tab.cue_grid.winfo_reqheight(), where)
+                    self.assertFalse(tab.cue_bar.winfo_ismapped(), where)
+                    self.assertGreaterEqual(tab.run_list.winfo_height(), tab.run_list.winfo_reqheight(), where)
+
+        tab.warn("")
+        self.root.minsize(1, 1)  # a small screen at a high zoom has less room than that
+        self.root.geometry(f"{width}x{round(height * 0.75)}")
+        for _ in range(4):
+            self.root.update()
+        self.assertTrue(tab.cue_bar.winfo_ismapped())
+        shown = [b for b in tab.macro_buttons.values() if b.winfo_manager()]
+
+        def in_view(key):
+            top, bottom = tab.cue_view.canvasy(0), tab.cue_view.canvasy(tab.cue_view.winfo_height())
+            return top <= key.winfo_y() + 1 and key.winfo_y() + key.winfo_height() <= bottom + 1
+
+        self.assertFalse(in_view(shown[-1]))
+        tab._see_cue(shown[-1])  # what Tab does
+        self.root.update()
+        self.assertTrue(in_view(shown[-1]))
+        for _ in range(20):
+            shown[0].event_generate("<MouseWheel>", delta=120)
+        self.assertTrue(in_view(shown[0]))
+        self.root.geometry(f"{width}x{height * 2}")
+        for _ in range(4):
+            self.root.update()
+        self.assertFalse(tab.cue_bar.winfo_ismapped())
 
     def test_percent_typed_on_a_fader(self):
         import faders
