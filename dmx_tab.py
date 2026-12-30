@@ -273,8 +273,8 @@ class DmxTab:
         for offset in self.hidden_offsets():
             self.engine.set_level(offset, self.profile.channel(offset).default)
 
-    def hide_fader(self, fader):
-        if fader not in self.strips:
+    def hide_fader(self, fader, profile=None):
+        if profile is not None and profile != self.profile:
             return  # the menu was still open when a scan picked another fixture
         self.set_hidden(self.profile, hide=fader.channels)
         self.hint_var.set(f"{fader.title} is hidden. Choose faders brings it back.")
@@ -410,7 +410,7 @@ class DmxTab:
             for v, name in ((255, "Full"), (128, "Half"), (0, "Zero")):
                 menu.add_command(label=f"{name} ({v})", command=lambda v=v: fader.set(v))
         menu.add_command(label=f"Home ({ch.default})", command=lambda: fader.set(ch.default))
-        menu.add_command(label="Hide this fader", command=lambda: self.hide_fader(fader))
+        menu.add_command(label="Hide this fader", command=lambda p=self.profile: self.hide_fader(fader, p))
         menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
         menu.tk_popup(e.x_root, e.y_root)
 
@@ -561,7 +561,8 @@ class DmxTab:
         self.section_vars = {}
         names = section_names(self.profile, self.hidden_offsets())
         if names and not self.shown_sections & set(names):
-            self.shown_sections = set(names)  # nothing picked that this fixture has: show them all
+            # nothing picked that this fixture has: show them all, and keep what is only away because it's hidden
+            self.shown_sections = set(names) | self.shown_sections & set(section_names(self.profile))
         counts = {}
         for channels in self.visible_groups():
             counts[section_of(channels[0])] = counts.get(section_of(channels[0]), 0) + 1

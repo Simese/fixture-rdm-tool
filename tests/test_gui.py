@@ -656,7 +656,10 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(tab.section_vars["Colour"].get())
         self.assertIn("Cyan", self.names())
         self.assertFalse(tab.section_vars["Beam"].get(), "that one was switched off, not hidden")
-        tab.show_sections(list(tab.section_vars))
+        tab.show_sections(["Colour"])
+        tab.set_hidden(tab.profile, hide=colours)  # the only section on screen
+        tab.reset_hidden()
+        self.assertTrue(tab.section_vars["Colour"].get())
         self.assertEqual(self.names(), everything)
 
     def test_a_partly_hidden_group_can_be_shown_again(self):
@@ -676,10 +679,10 @@ class GuiTests(unittest.TestCase):
 
     def test_hiding_never_touches_the_wrong_channel(self):
         tab = self.app.dmx
-        self.pick("MegaPointe", 1)
+        before = self.pick("MegaPointe", 1)
         stale = tab.strips[5]
         self.pick("MegaPointe", 2)
-        tab.hide_fader(stale)
+        tab.hide_fader(stale, before)
         self.assertEqual(tab.hidden, {}, "the menu belonged to another fixture")
 
         cyan, magenta = (next(c for c in tab.profile.channels if c.name == n) for n in ("Cyan", "Magenta"))
