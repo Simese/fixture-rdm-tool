@@ -745,6 +745,7 @@ class GuiTests(unittest.TestCase):
         self.assertIsNone(tab.sender, "stopping always works")
 
     def test_every_cue_fits_in_the_smallest_window(self):
+        import dmx_output
         import onyx_macros
         tab = self.app.dmx
         self.root.deiconify()
@@ -786,9 +787,26 @@ class GuiTests(unittest.TestCase):
         for _ in range(20):
             shown[0].event_generate("<MouseWheel>", delta=120)
         self.assertTrue(in_view(shown[0]))
+
+        tab.cue_view.yview_moveto(1)
+        fewest = min((p for p in tab.choices if any(m.available(p)[0] for m, _source in onyx_macros.macros_for(
+            p, tab.show, tab.library))), key=lambda p: sum(m.available(p)[0] for m, _source in onyx_macros.macros_for(
+                p, tab.show, tab.library)))
+        tab.load_profiles(select=tab._filename(fewest))
+        for _ in range(4):
+            self.root.update()
+        first = next(b for b in tab.macro_buttons.values() if b.winfo_manager())
+        self.assertTrue(first.winfo_viewable() and in_view(first), "a short list after a long one that was scrolled")
+        self.assertFalse(tab.cue_bar.winfo_ismapped())
+        with mock.patch.object(dmx_output.Macro, "available", lambda *a: (False, "")):
+            tab.update_macro_buttons()
+            self.root.update()
+            self.assertFalse(tab.cue_view.winfo_ismapped() or tab.cue_bar.winfo_ismapped(), "no cues at all")
+        tab.load_profiles(select=tab._filename(fullest[0]))
         self.root.geometry(f"{width}x{height * 2}")
         for _ in range(4):
             self.root.update()
+        self.assertTrue(in_view(shown[-1]))
         self.assertFalse(tab.cue_bar.winfo_ismapped())
 
     def test_percent_typed_on_a_fader(self):

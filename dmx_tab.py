@@ -470,7 +470,7 @@ class DmxTab:
         box.bind("<Configure>", lambda e: self.fit_cues(e.height))
 
     def _cues_cut_off(self):
-        return self.cue_view.winfo_height() < self.cue_grid.winfo_reqheight()
+        return bool(self.cue_view.winfo_manager()) and self.cue_view.winfo_height() < self.cue_grid.winfo_reqheight()
 
     def _fit_cue_bar(self):
         if self._cues_cut_off():
@@ -693,6 +693,7 @@ class DmxTab:
     def update_macro_buttons(self):
         p = self.profile
         self.macros = {m.number: (m, src) for m, src in onyx_macros.macros_for(p, self.show, self.library)}
+        self.cue_view.yview_moveto(0)  # a shorter list than the last one would be scrolled out of sight
         shown = 0
         for number, (m, source) in self.macros.items():
             button = self.macro_buttons[number]
@@ -703,6 +704,11 @@ class DmxTab:
                 shown += 1
             else:
                 button.grid_remove()
+        if shown:
+            self.cue_view.pack(side="left", anchor="n")
+        else:
+            self.cue_bar.pack_forget()
+            self.cue_view.pack_forget()
         self.fit_cues(self.cue_box.winfo_height())
         if self.has_lamp():
             self.lamp_box.pack(side="right", after=self.home_key)
