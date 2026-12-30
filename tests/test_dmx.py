@@ -361,6 +361,37 @@ class LibraryTests(unittest.TestCase):
                     self.assertEqual(engine.frame(), before, "then the faders are back")
         self.assertEqual(len(tried), 3, "the Axiom and both MegaPointe modes")
 
+    def test_megapointe_reset_closes_the_shutter(self):
+        lib = fp.load_profiles(self.LIB, builtin=True)
+        for show in (om.load_show(self.SHOW), None):
+            for p in (p for p in lib if p.model == "MegaPointe"):
+                macros = {m.number: m for m, _src in om.macros_for(p, show, lib)}
+                self.assertTrue(macros[3].available(p)[0], p.title)
+                shutter = p.by_role("shutter")[0]
+                engine, clock = dmx.Engine(), FakeClock()
+                engine.clock = clock
+                engine.set_profile(p)
+                engine.set_level(shutter.offset, 40)
+                engine.set_level(1, 200)
+                before = engine.frame()
+                engine.start_macro(macros[3])
+                strobe = dmx.Macro(10, "STROBE", "", build=lambda _p: [dmx.Cue("on", raw={shutter.offset: (40, None, 8)})])
+                engine.start_macro(strobe)  # pressed meanwhile
+                for t in (0, 4.9, 4.9):  # well over the 3 seconds the chart asks for
+                    clock.t += t
+                    frame = engine.frame()
+                    self.assertEqual(p.channel(6).describe(frame[5]), "Total reset (hold 3 sec.)", p.title)
+                    self.assertEqual(shutter.range_at(frame[shutter.offset - 1]).action, "closed", p.title)
+                    self.assertEqual(frame[0], p.channel(1).default, "everything else goes home, as in the show")
+                engine.release(10)
+                clock.t += 1
+                self.assertEqual(engine.frame(), before, "then the faders are back")
+        show = om.load_show(self.SHOW)
+        for p in (p for p in lib if p.model != "MegaPointe" and p.onyx_model):
+            macro = next(m for m, _src in om.macros_for(p, show, lib) if m.number == 3)
+            self.assertEqual([c.raw for c in macro.build(p)], [c.raw for c in show.cues_for(show.cuelist(3), p.onyx_model)],
+                             f"{p.title}: as recorded")
+
     def test_pixel_line_modes_from_the_manual(self):
         lib = [p for p in fp.load_profiles(self.LIB, builtin=True) if p.model == "Pixel Line IP"]
         expected = {1: 7, 2: 15, 3: 21, 4: 39, 5: 112, 6: 17, 7: 33, 8: 65, 9: 68, 10: 117, 11: 70, 12: 70,
