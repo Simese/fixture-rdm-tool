@@ -184,11 +184,13 @@ class DmxTab:
         self._build_cues(body)
         self.fader_menu = tk.Menu(self.frame, tearoff=False, bg=theme.PANEL, fg=theme.TEXT,
                                   activebackground=theme.SELECT)
-        self.bank = FaderBank(body, self.scale, on_set=self._set_levels, value_of=self._value_of,
+        self.bank_side = ttk.Frame(body)
+        self.bank_side.pack(side="left", fill="both", expand=True, padx=(12, 8))
+        self.bank = FaderBank(self.bank_side, self.scale, on_set=self._set_levels, value_of=self._value_of,
                               on_hint=self._hint, on_menu=self._fader_menu,
                               on_edit=lambda f: self.edit_channel(f.ch), per_page=self.per_page,
                               on_drawn=self.show_legend)
-        self.bank.frame.pack(side="left", fill="both", expand=True, padx=(12, 8), pady=(0, 4))
+        self.bank.frame.pack(side="bottom", fill="both", expand=True, pady=(0, 4))
         self.show_route()
 
     def show_route(self):
@@ -214,15 +216,17 @@ class DmxTab:
         return self.bank.faders
 
     def fit_keys(self, width=None):
-        """The keys for all faders go below the section keys when they don't fit beside them."""
+        """The keys for all faders go below the section keys when they don't fit beside them: above the faders only,
+        so the cues keep their height."""
         width = width or self.keys_row.winfo_width()
         needed = sum(w.winfo_reqwidth() + 8 * self.scale for w in (self.section_bar, self.choose_key, self.reset_key)
                      if w.winfo_manager()) + self.all_keys.winfo_reqwidth() + 24 * self.scale
         own_row = 1 < width < needed
-        if own_row != (self.all_keys.pack_info()["in"] is self.frame):
+        if own_row != (self.all_keys.pack_info()["in"] is self.bank_side):
             self.all_keys.pack_forget()
             if own_row:
-                self.all_keys.pack(fill="x", padx=12, pady=(0, 8), after=self.keys_row)
+                self.all_keys.pack(in_=self.bank_side, side="top", fill="x", pady=(0, 8),
+                                   before=self.bank.frame)
             else:
                 self.all_keys.pack(in_=self.keys_row, side="right")
             self.all_keys.lift()
@@ -417,10 +421,12 @@ class DmxTab:
     def _build_cues(self, body):
         box = ttk.Frame(body, style="Panel.TFrame", padding=12)
         box.pack(side="right", fill="y")
-        ttk.Label(box, text="CUES", style="PanelHead.TLabel").pack(anchor="w")
+        head = ttk.Frame(box, style="Panel.TFrame")
+        head.pack(fill="x", pady=(0, 8))
+        ttk.Label(head, text="CUES", style="PanelHead.TLabel").pack(side="left")
         self.legend_var = tk.StringVar()
-        ttk.Label(box, textvariable=self.legend_var, style="PanelMuted.TLabel", font=theme.LABEL).pack(
-            anchor="w", pady=(0, 8))
+        ttk.Label(head, textvariable=self.legend_var, style="PanelMuted.TLabel", font=theme.LABEL).pack(
+            side="left", padx=(8, 0))
         self.cue_grid = ttk.Frame(box, style="Panel.TFrame")  # packed last: GO and Release never get squeezed out
         self.macro_buttons = {}
         for number, name in self.macro_names.items():
@@ -439,10 +445,13 @@ class DmxTab:
         self.go_key = ttk.Button(row, text="GO  ▶", style="Big.TButton", command=self.go)
         self.go_key.grid(row=0, column=1, sticky="ew", padx=2, pady=2)
         row.columnconfigure((0, 1), weight=1, uniform="playback")
-        self.run_list = tk.Listbox(box, height=3, width=30, exportselection=False, font=theme.BODY)
+        running = ttk.Frame(box, style="Panel.TFrame")
+        running.pack(side="bottom", fill="x", pady=(8, 0))
+        self.run_label = ttk.Label(running, text="RUNNING", style="PanelHead.TLabel")
+        self.run_label.pack(anchor="w", pady=(0, 4))
+        self.run_list = tk.Listbox(running, height=3, width=20, exportselection=False, font=theme.BODY)
         theme.text_widget(self.run_list)
-        self.run_list.pack(side="bottom", fill="x")
-        ttk.Label(box, text="RUNNING", style="PanelHead.TLabel").pack(side="bottom", anchor="w", pady=(8, 4))
+        self.run_list.pack(side="left", fill="x", expand=True)
         self.cue_grid.pack(anchor="w")
         self.cue_box = box
         self.cues_small = False
@@ -451,7 +460,7 @@ class DmxTab:
     def fit_cues(self, height):
         """Smaller keys when the panel is too short for this fixture's cues at full size."""
         rows = -(-sum(1 for b in self.macro_buttons.values() if b.winfo_manager()) // 2)
-        small = height > 1 and height < (rows * 46 + 270) * self.scale
+        small = height > 1 and height < (rows * 46 + 250) * self.scale
         if small == self.cues_small:
             return
         self.cues_small = small
@@ -462,6 +471,8 @@ class DmxTab:
         for b in (self.back_key, self.go_key):
             b.configure(style="TButton" if small else "Big.TButton")
         self.run_list.configure(height=1 if small else 3)
+        self.run_label.pack_configure(before=self.run_list, **(dict(side="left", padx=(0, 8), pady=0) if small else
+                                                               dict(side="top", padx=0, pady=(0, 4))))
 
     def _build_library(self, page):
         """Settings > Fixture library."""
@@ -769,6 +780,7 @@ class DmxTab:
         return self.good_address
 
     def on_address_changed(self):
+        """Takes over the typed address. False: it isn't one, and the box shows the last good one again."""
         typed, address = self.address_var.get().strip(), self._address()
         with self.engine.lock:
             self.engine.address = address
@@ -777,6 +789,8 @@ class DmxTab:
             self.address_var.set(str(address))
             if not typed.isdecimal() or int(typed) != address:  # "007" is fine, "600" isn't
                 self.warn(f"The address must be 1 to 512: still {address}.", "address")
+                return False
+        return True
 
     def check_room(self):
         """Warns when the fixture's last channels don't fit in the universe."""
@@ -788,7 +802,8 @@ class DmxTab:
         if self.sender is not None:
             self.stop_output()
             return
-        self.on_address_changed()
+        if not self.on_address_changed():
+            return  # never to a fixture that wasn't asked for; the warning says why
         try:
             targets = self.parse_targets()
         except ValueError as e:
@@ -839,7 +854,8 @@ class DmxTab:
         entry = self.macros.get(number)
         if entry is None or not self.has_lamp():
             return
-        self.on_address_changed()  # typed without Enter: pressing a key doesn't leave the box
+        if not self.on_address_changed():  # typed without Enter: pressing a key doesn't leave the box
+            return  # never the lamp of another fixture; the warning says why
         meant = self.profile, self._address()
         name = "Lamp on" if number == 1 else "Lamp off"
         if number == 2 and not messagebox.askyesno(
