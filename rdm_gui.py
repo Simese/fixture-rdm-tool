@@ -1111,7 +1111,7 @@ class App:
                 try:
                     done.append(updater.install(rel))
                     app_updated = True
-                except updater.UpdateError as e:
+                except (updater.UpdateError, OSError) as e:
                     errors.append(str(e))
             self.events.put(("updated", " ".join(done), "\n".join(errors) or None, bool(data), app_updated))
 
@@ -1166,10 +1166,17 @@ class App:
             self._set_busy(True, "Publishing...")
 
             def work():
+                before, summary, error = None, None, None
                 try:
-                    self.events.put(("published", standards.publish(message), None))
-                except updater.UpdateError as e:
-                    self.events.put(("published", None, str(e)))
+                    before = standards.read_local()
+                    summary = standards.publish(message)
+                except (updater.UpdateError, OSError) as e:
+                    error = str(e)
+                try:
+                    merged = before is not None and standards.read_local() != before
+                except OSError:
+                    merged = True
+                self.events.put(("published", summary, error, merged))
 
             threading.Thread(target=work, daemon=True).start()
 
@@ -1182,9 +1189,10 @@ class App:
         win.grab_set()
         return win, var, ok
 
-    def published(self, summary, error):
-        if not self.dirty:
-            self.load_files()  # publishing merges what other PCs published
+    def published(self, summary, error, merged=False):
+        if merged:  # publishing merges what other PCs published
+            self.load_files()
+            self.forget_scan()
         self._set_busy(False, "Published." if summary else "Publish failed - see log.")
         if error:
             self.write_log(f"Publish failed: {error}")

@@ -174,6 +174,8 @@ class MergeTests(Folder):
 
     def test_a_broken_table_on_github_never_replaces_a_good_one(self):
         self.assertFalse(self.github(files={"personalities.csv": "<html>oops</html>"}))
+        update = self.github(files={"personalities.csv": self.modes((1, 5), (2, 1), (3, 1))})  # repaired
+        self.assertEqual((update.changed, update.kept), (["personalities.csv"], []))
 
     def test_app_update_doesnt_bring_back_removed_fixtures(self):
         os.remove(os.path.join(self.dir, "library", "b.json"))
@@ -296,10 +298,78 @@ class PublishTests(Folder):
         self.git("commit", "-m", "new version", cwd=other)
         self.git("push", cwd=other)
         self.put(self.clone, "rdm_gui.py", "work in progress")  # git refuses to overwrite this
-        before = standards._read_local(self.clone)
+        before = standards.read_local(self.clone)
         with self.assertRaises(updater.UpdateError):
             standards.pull(self.clone)
-        self.assertEqual(standards._read_local(self.clone), before)
+        self.assertEqual(standards.read_local(self.clone), before)
+
+    def test_a_file_open_in_another_program_stops_the_pull_first(self):
+        other = self.two_pcs()
+        standards.publish("from the other PC", other)
+        before = standards.read_local(self.clone)
+        real, locked = standards.prepare, os.path.join(self.clone, "personalities.csv")
+
+        def prepare(app_dir):
+            real(app_dir)
+            os.chmod(locked, stat.S_IREAD)  # can't be opened for writing, as when Excel has it
+        standards.prepare = prepare
+        try:
+            with self.assertRaisesRegex(updater.UpdateError, "personalities.csv can't be changed"):
+                standards.pull(self.clone)
+        finally:
+            standards.prepare = real
+        self.assertEqual(standards.read_local(self.clone), before)
+
+    def test_putting_back_goes_on_past_a_file_that_fails(self):
+        saved = {"personalities.csv": b"mine", "library/a.json": b"mine", "library/b.json": b"mine"}
+        self.put(self.clone, "personalities.csv", "theirs")
+        path = os.path.join(self.clone, "personalities.csv")
+        os.chmod(path, stat.S_IREAD)
+        with self.assertRaises(OSError):
+            standards._put_back(saved, self.clone)
+        left = standards.read_local(self.clone)
+        self.assertEqual((left["library/a.json"], left["library/b.json"]), (b"mine", b"mine"))
+        self.assertNotIn("library/x.json", left)
+
+    def test_a_later_change_from_another_pc_arrives_after_publishing(self):
+        other = self.two_pcs()
+        standards.publish("from here", self.clone)
+        self.put(other, "personalities.csv", MergeTests.modes(MergeTests, (1, 1), (2, 1)))
+        standards.pull(other)
+        self.put(other, "personalities.csv", MergeTests.modes(MergeTests, (1, 1), (2, 6), (7, 1)))
+        standards.publish("model 2 again", other)
+        self.assertEqual(standards.pull(self.clone).kept, [])
+        self.assertEqual(self.models(self.clone)[2], 6)
+
+    def test_a_failed_push_can_be_tried_again(self):
+        other = self.two_pcs()
+
+        def no_push(cmd, app_dir, timeout=60):
+            if cmd[1] == "push":
+                return types.SimpleNamespace(returncode=1, stdout="", stderr="no network")
+            return standards._run(cmd, app_dir, timeout)
+        with self.assertRaisesRegex(updater.UpdateError, "no network"):
+            standards.publish("first try", self.clone, run=no_push)
+        standards.publish("from the other PC", other)
+        self.assertIn("Published", standards.publish("second try", self.clone))
+        self.assert_merged(self.clone)
+
+    def test_a_clone_where_git_doesnt_work_keeps_local_changes(self):
+        self.two_pcs()
+        real = standards._git_files
+
+        def broken(*a):
+            raise updater.UpdateError("git didn't run")
+        standards._git_files = broken
+        try:
+            standards.prepare(self.clone)
+            self.assertFalse(os.path.exists(os.path.join(self.clone, standards.BASE_FILE)))
+            files = {"personalities.csv": MergeTests.modes(MergeTests, (1, 1), (2, 1)), "library/x.json": "{}"}
+            standards.install(standards.check(self.clone, repo="o/r", fetch=lambda url, **k: make_zip(files)),
+                              self.clone)
+        finally:
+            standards._git_files = real
+        self.assertEqual(self.models(self.clone), {1: 1, 2: 9, 7: 1})
 
     def test_publish_merges_what_another_pc_published(self):
         other = self.two_pcs()

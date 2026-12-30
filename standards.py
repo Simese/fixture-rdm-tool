@@ -102,7 +102,20 @@ def _write_base(files, app_dir):
     os.replace(path + ".tmp", path)
 
 
-def _read_local(app_dir):
+def _remember(files, app_dir):
+    """GitHub's files are the base from now on. A table that can't be read there keeps its old one."""
+    base = _read_base(app_dir) or {}
+    new = dict(files)
+    for rel in FILES:
+        if rel not in new or not _readable(new[rel]):
+            new.pop(rel, None)
+            if rel in base:
+                new[rel] = base[rel]
+    _write_base(new, app_dir)
+
+
+def read_local(app_dir=HERE):
+    """rel -> bytes of the data files on this PC."""
     found = {}
     for rel in data_paths(app_dir):
         with open(os.path.join(app_dir, *rel.split("/")), "rb") as f:
@@ -112,7 +125,7 @@ def _read_local(app_dir):
 
 def _first_base(app_dir):
     """The base when none was written yet. A git clone knows what it got from GitHub, so edits made before are
-    seen. Without git the files are taken as they are."""
+    seen; None if git can't tell. A downloaded app takes its files as they are."""
     if updater.is_git_clone(app_dir):
         try:
             try:
@@ -121,8 +134,8 @@ def _first_base(app_dir):
                 rev = "HEAD"
             return _git_files(app_dir, rev)
         except updater.UpdateError:
-            pass
-    return _read_local(app_dir)
+            return None
+    return read_local(app_dir)
 
 
 def prepare(app_dir: str = HERE):
@@ -130,7 +143,9 @@ def prepare(app_dir: str = HERE):
     protect(app_dir, read_only=False)  # versions up to 1.3.2 marked them read-only
     if _read_base(app_dir) is None:
         try:
-            _write_base(_first_base(app_dir), app_dir)
+            base = _first_base(app_dir)
+            if base is not None:
+                _write_base(base, app_dir)
         except OSError:
             pass
 
@@ -188,10 +203,10 @@ def merge_table(base: bytes, ours: bytes, theirs: bytes):
 def compare(files: dict, app_dir: str = HERE) -> DataUpdate:
     """What GitHub's `files` (rel -> bytes) change on this PC. Changes made here are kept."""
     upd = DataUpdate(files=files)
-    local = _read_local(app_dir)
+    local = read_local(app_dir)
     base = _read_base(app_dir)
     if base is None:
-        base = _first_base(app_dir)
+        base = _first_base(app_dir) or {}  # unknown: whatever differs counts as changed here, and stays
     for rel in sorted({*files, *local}):
         ours, theirs, was = local.get(rel), files.get(rel), base.get(rel)
         if theirs is None and rel in FILES:
@@ -246,7 +261,7 @@ def check(app_dir: str = HERE, repo: str = None, fetch=updater._get) -> DataUpda
     upd = compare(files, app_dir)
     if not upd:  # nothing to install, so this is what the next check compares with
         try:
-            _write_base(files, app_dir)
+            _remember(files, app_dir)
         except OSError:
             pass
     return upd
@@ -261,7 +276,7 @@ def install(update: DataUpdate, app_dir: str = HERE) -> str:
     """Merges GitHub's standards and library into this PC's, keeping the replaced files in backup/."""
     update = compare(update.files, app_dir)  # something may have been learned or edited since the check
     if not update:
-        _write_base(update.files, app_dir)
+        _remember(update.files, app_dir)
         return "The standards and library are up to date."
     backup = os.path.join(app_dir, updater.BACKUP_DIR, f"standards-{time.strftime('%Y%m%d-%H%M%S')}")
     for rel in update.changed + update.removed:
@@ -282,7 +297,7 @@ def install(update: DataUpdate, app_dir: str = HERE) -> str:
         path = os.path.join(app_dir, *rel.split("/"))
         _writable(path)
         os.remove(path)
-    _write_base(update.files, app_dir)
+    _remember(update.files, app_dir)
     where = f" The old files are in {updater.BACKUP_DIR}\\{os.path.basename(backup)}." if (
         update.changed or update.removed) else ""
     kept = f" Also changed on this PC, so left as they are: {', '.join(update.kept)}." if update.kept else ""
@@ -330,48 +345,73 @@ def _git_files(app_dir, rev):
 
 
 def _put_back(saved, app_dir):
-    """Makes the data files exactly `saved` again."""
-    for rel in data_paths(app_dir):
-        if rel not in saved:
-            os.remove(os.path.join(app_dir, *rel.split("/")))
-    for rel, body in saved.items():
+    """Makes the data files exactly `saved` again. One file that can't be written doesn't stop the others."""
+    failed = []
+    now = read_local(app_dir)
+    for rel in sorted({*now, *saved}):
+        if now.get(rel) == saved.get(rel):
+            continue
         path = os.path.join(app_dir, *rel.split("/"))
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "wb") as f:
-            f.write(body)
+        try:
+            if rel not in saved:
+                os.remove(path)
+                continue
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(saved[rel])
+        except OSError as e:
+            failed.append(e)
+    if failed:
+        raise failed[0]
+
+
+def _check_not_locked(app_dir):
+    """Raises before anything is touched when another program (Excel...) holds a data file."""
+    for rel in data_paths(app_dir):
+        try:
+            with open(os.path.join(app_dir, *rel.split("/")), "r+b"):
+                pass
+        except OSError as e:
+            raise updater.UpdateError(f"{rel} can't be changed: close the program that has it open, "
+                                      f"then try again. ({e.strerror})") from e
+
+
+def _fast_forward(app_dir, run):
+    """Git refuses to move on over changed files, so changed data files are set aside meanwhile."""
+    _check_not_locked(app_dir)
+    saved = read_local(app_dir)
+    keep = os.path.join(app_dir, updater.BACKUP_DIR, f"standards-{time.strftime('%Y%m%d-%H%M%S')}-before-pull")
+    os.makedirs(os.path.join(keep, LIBRARY), exist_ok=True)
+    _put_back(saved, keep)  # in case the PC goes off halfway
+    try:
+        _git(app_dir, "reset", "-q", "--", *FILES, LIBRARY, run=run)
+        tracked = [r for r in _git(app_dir, "ls-tree", "-r", "--name-only", "HEAD", run=run).stdout.splitlines()
+                   if is_data(r)]
+        for rel in saved:
+            if rel not in tracked:
+                os.remove(os.path.join(app_dir, *rel.split("/")))
+        if tracked:
+            _git(app_dir, "checkout", "-q", "HEAD", "--", *tracked, run=run)
+        _git(app_dir, "merge", "--ff-only", "@{u}", run=run)
+    finally:
+        try:
+            _put_back(saved, app_dir)
+        except OSError as e:
+            raise updater.UpdateError(f"Couldn't put this PC's standards back: {e}. They are in {keep}.") from e
 
 
 def pull(app_dir: str = HERE, run=_run) -> DataUpdate:
-    """Brings a git clone up to date and merges GitHub's standards with this PC's. Git itself refuses to pull over
-    changed files, so changed data files are set aside meanwhile. Returns what the merge changed."""
-    prepare(app_dir)  # the base has to be known before git moves on
-    _git(app_dir, "fetch", run=run)
-    if _git(app_dir, "rev-list", "--count", "HEAD..@{u}", run=run).stdout.strip() != "0":
-        saved = _read_local(app_dir)
-        keep = os.path.join(app_dir, updater.BACKUP_DIR, f"standards-{time.strftime('%Y%m%d-%H%M%S')}-before-pull")
-        try:
-            os.makedirs(os.path.join(keep, LIBRARY), exist_ok=True)
-            _put_back(saved, keep)  # in case the PC goes off halfway
-            _git(app_dir, "reset", "-q", "--", *FILES, LIBRARY, run=run)
-            tracked = [r for r in _git(app_dir, "ls-tree", "-r", "--name-only", "HEAD", run=run).stdout.splitlines()
-                       if is_data(r)]
-            try:
-                for rel in saved:
-                    if rel not in tracked:
-                        os.remove(os.path.join(app_dir, *rel.split("/")))
-                if tracked:
-                    _git(app_dir, "checkout", "-q", "HEAD", "--", *tracked, run=run)
-                _git(app_dir, "merge", "--ff-only", "@{u}", run=run)
-            finally:
-                _put_back(saved, app_dir)
-        except OSError as e:
-            raise updater.UpdateError(f"Couldn't update the standards: {e}. A copy is in {keep}.") from e
-    update = compare(_git_files(app_dir, "@{u}"), app_dir)
+    """Brings a git clone up to date and merges GitHub's standards with this PC's. Returns what the merge changed."""
     try:
+        prepare(app_dir)  # the base has to be known before git moves on
+        _git(app_dir, "fetch", run=run)
+        if _git(app_dir, "rev-list", "--count", "HEAD..@{u}", run=run).stdout.strip() != "0":
+            _fast_forward(app_dir, run)
+        update = compare(_git_files(app_dir, "@{u}"), app_dir)
         install(update, app_dir)
+        return update
     except OSError as e:
         raise updater.UpdateError(f"Couldn't update the standards: {e}") from e
-    return update
 
 
 # --- who may publish -----------------------------------------------------------------------------
@@ -420,6 +460,13 @@ def publish(message: str, app_dir: str = HERE, run=_run) -> str:
     ahead = git("rev-list", "--count", "@{u}..HEAD").stdout.strip()
     if ahead == "0":
         return "Nothing to publish: GitHub already has these standards."
-    git("push")
+    try:
+        git("push")
+    except updater.UpdateError:
+        if staged:  # take the commit back (the files stay), or the next pull finds two versions of the history
+            git("reset", "-q", "--soft", "HEAD~1")
+            git("reset", "-q", "--", *paths)
+        raise
+    _remember(_git_files(app_dir, "HEAD"), app_dir)  # GitHub has this PC's changes now
     kept = f" Also changed on GitHub; this PC's version replaced it: {', '.join(merged.kept)}." if merged.kept else ""
     return f"Published to GitHub ({ahead} commit(s)). Other PCs get it with their next update.{kept}"

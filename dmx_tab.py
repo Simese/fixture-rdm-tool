@@ -359,7 +359,11 @@ class DmxTab:
     def set_profile(self, profile):
         self.profile = profile
         self.warn("")
-        self.engine.set_profile(profile, self._address())
+        if profile is not None and profile == self.engine.profile:  # only read again: a running output carries on
+            with self.engine.lock:
+                self.engine.profile, self.engine.address = profile, self._address()
+        else:
+            self.engine.set_profile(profile, self._address())
         cells = len(profile.cells()) if profile else 0
         if cells > 1:
             self.group_check.pack(side="right", padx=8)

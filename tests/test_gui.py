@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -514,6 +515,16 @@ class GuiTests(unittest.TestCase):
         self.fx.model, self.fx.model_id, self.fx.manufacturer = "Mystery Spot", 0x99, "Unknown Co"
         self.run_and_wait("list")
         self.assertIn("No faders for Unknown Co Mystery Spot", self.app.dmx.warn_var.get())
+
+    def test_reading_the_library_again_leaves_live_output_alone(self):
+        tab = self.app.dmx
+        tab.engine.set_level(1, 200)
+        tab.start_macro(9)
+        with mock.patch("tkinter.messagebox.showinfo"):
+            self.app.published(None, "no network")
+            self.app.published("Published", None, True)
+        self.assertEqual(tab.engine.levels[1], 200)
+        self.assertEqual([r.macro.number for r in tab.engine.runs], [9])
 
     def test_scan_leaves_live_output_alone(self):
         tab = self.app.dmx
