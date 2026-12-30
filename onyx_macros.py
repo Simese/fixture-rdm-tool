@@ -7,7 +7,8 @@ Each macro number is one cuelist of that show. For a fixture, a macro's cues com
    dimmer, red to red in the same cell, pan to pan... Wheel, gobo and control values mean different things on
    every fixture, so those are not copied; shutter values are mapped open-to-open and strobe-to-strobe.
 
-Otherwise the macro is not available for that fixture.
+Otherwise the macro is not available for that fixture. LAMP ON and LAMP OFF come from the fixture's own channel
+chart instead, when it has them (lamp_cues).
 """
 
 from __future__ import annotations
@@ -23,6 +24,9 @@ import fixture_profiles as fp
 DEFAULT_NAMES = {1: "LAMP ON", 2: "LAMP OFF", 3: "RESET ALL", 4: "PAN/TILT TEST", 5: "DIMMER TEST",
                  6: "COLOR TEST", 7: "GOBO TEST", 8: "BEAM TEST", 9: "DIMMER", 10: "STROBE", 11: "ZOOM",
                  12: "FOCUS", 13: "GOBO", 14: "PAN", 15: "TILT", 16: "RGB", 17: "PIXEL TEST"}
+
+LAMP_MACROS = {1: "lamp_on", 2: "lamp_off"}  # macro number -> the range action it sends
+LAMP_HOLD = 10.0  # seconds, as in the show; the MegaPointe needs the value and a closed shutter for at least 3
 
 # Channel functions whose values mean the same on every fixture, so they can be copied across.
 COPYABLE = set(fp.ADDITIVE) | set(fp.SUBTRACTIVE) | {"dimmer", "cto", "pan", "tilt", "zoom", "focus", "frost",
@@ -150,6 +154,20 @@ def translate(cues, source_names: dict, profile: fp.Profile, source_profile: fp.
     return out
 
 
+def lamp_cues(profile: fp.Profile, action: str):
+    """Cues that hold the chart's lamp_on or lamp_off value, or None if the chart has none. The shutter is closed
+    meanwhile: Robe fixtures ignore lamp commands while it is open."""
+    raw = {}
+    for ch in profile.channels:
+        for r in ch.ranges:
+            if r.action == action or (ch.role == "shutter" and r.action == "closed"):
+                raw.setdefault(ch.offset, (r.middle, None, 8))
+    if not any(r.action == action for ch in profile.channels for r in ch.ranges):
+        return None
+    name = "Lamp On" if action == "lamp_on" else "Lamp Off"
+    return [dmx.Cue(name, follow=LAMP_HOLD, raw=raw), dmx.Cue("Off Cue", release=True)]
+
+
 # --- the macro list for a fixture -------------------------------------------------------------
 
 def macro_names(show: OnyxShow | None):
@@ -169,8 +187,11 @@ def macros_for(profile: fp.Profile | None, show: OnyxShow | None, library=()):
         cl = show.cuelist(number) if show else None
         full = (cl or {}).get("full_name", name)
         cues, source, why = [], "", ""
+        lamp = lamp_cues(profile, LAMP_MACROS[number]) if profile and number in LAMP_MACROS else None
         if profile is None:
             why = "no fixture chosen"
+        elif lamp:
+            cues, source = lamp, "channel chart"
         elif show is None:
             why = "onyx_test_macros.json not found"
         elif cl is None:

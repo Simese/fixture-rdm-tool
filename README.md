@@ -212,9 +212,11 @@ Check a fixture after its reset, with ONYX closed.
   - Any **other level** (pan, zoom, speed...) fills up in its section's colour.
   - The **blocks** of a fader with ranges show what each range does: open is green, closed grey, strobe yellow, rotate blue, lamp tan, reset red. The key at the bottom right lists the ones on screen. Colour wheel slots show the colour they are named after. The block in use is brighter. Where a name has no room, a letter stands in for it (O = open, see the key).
   - The **white line** is the fader's value. A **blue line** is the value a cue is sending.
+- **Lamp on / Lamp off** (top right, only for fixtures with a lamp to switch: MAC Axiom Hybrid and MegaPointe): sends the lamp command for 10 seconds with the shutter closed, then goes back to the faders. If the output is off, the button starts it, so the light also gets every other fader's value. Lamp off asks first, because a hot lamp has to cool down before it strikes again. The LAMP ON and LAMP OFF cues do the same.
 - **Cues**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Only the cues this fixture can play are shown. Step and stop them with **GO**, **Back**, **Release** and **Release all**. The line under CUES says where they come from:
   - From the ONYX show: exact DMX values, ONYX tracking, follow times and releases. FX are drawn as sine waves, so the rainbow and dimmer waves play at roughly ONYX's speed.
   - Copied from another show fixture, by channel function (**Copy cues from** in Settings > Fixture library). Dimmer, colour, pan/tilt, zoom, focus, frost and iris are copied; shutter values go open to open and strobe to strobe. Wheel, gobo and control values differ on every fixture and are never copied.
+  - From the channel chart: LAMP ON and LAMP OFF, for fixtures whose chart has them.
 
 ### Fixture library
 

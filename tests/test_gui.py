@@ -447,6 +447,47 @@ class GuiTests(unittest.TestCase):
         tab.targets_var.set("")
         self.assertEqual(str(tab.output_button.cget("state")), "disabled", "nowhere to send")
 
+    def test_lamp_buttons(self):
+        from tkinter import messagebox
+        tab = self.app.dmx
+        tab.dmx_port = 9
+        for model, mode in (("MegaPointe", 1), ("MegaPointe", 2), ("MAC Axiom Hybrid", None)):
+            tab.default_only_var.set(False)
+            p = next(p for p in tab.library if p.model == model and mode in (None, p.personality))
+            tab.load_profiles(select=tab._filename(p))
+            self.assertEqual(tab.lamp_box.winfo_manager(), "pack", p.title)
+            tab.targets_var.set("")
+            self.assertEqual({str(b.cget("state")) for b in tab.lamp_keys}, {"disabled"}, "nowhere to send")
+            tab.lamp(1)
+            self.assertIsNone(tab.sender)
+            self.assertEqual(tab.engine.runs, [], "a lamp command that can't be sent isn't left running")
+
+            tab.targets_var.set("127.0.0.1 0:0:0")
+            sent = []
+            real = tab.engine.frame
+            tab.engine.frame = lambda: sent.append(real()) or sent[-1]
+            tab.lamp_keys[0].invoke()
+            self.assertIsNotNone(tab.sender, "one press starts the output")
+            deadline = time.monotonic() + 2
+            while not sent and time.monotonic() < deadline:
+                time.sleep(0.01)
+            shutter = p.by_role("shutter")[0]
+            first = sent[0][int(tab.address_var.get()) - 1 + shutter.offset - 1]
+            self.assertEqual(shutter.range_at(first).action, "closed", "closed from the very first frame")
+            self.assertIn("LAMP ON", tab.engine.statuses()[0])
+
+            messagebox.askyesno = lambda *a, **k: False
+            tab.lamp_keys[1].invoke()
+            self.assertFalse([s for s in tab.engine.statuses() if "LAMP OFF" in s], "Lamp off asks first")
+            messagebox.askyesno = lambda *a, **k: True
+            tab.lamp_keys[1].invoke()
+            self.assertIn("LAMP OFF", tab.engine.statuses()[-1])
+            tab.stop_output()
+            tab.engine.frame = real
+        wash = next(p for p in tab.library if p.model == "Blinder Line 10 IP")
+        tab.load_profiles(select=tab._filename(wash))
+        self.assertEqual(tab.lamp_box.winfo_manager(), "", "no lamp, no buttons")
+
     def test_fixture_outside_the_library_is_warned_about(self):
         self.fx.model, self.fx.model_id, self.fx.manufacturer = "Mystery Spot", 0x99, "Unknown Co"
         self.run_and_wait("list")

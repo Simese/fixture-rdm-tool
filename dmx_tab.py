@@ -101,6 +101,11 @@ class DmxTab:
         top.pack(fill="x")
         self.output_button = ttk.Button(top, text="START OUTPUT", style="Primary.TButton", command=self.toggle_output)
         self.output_button.pack(side="right")
+        self.lamp_box = ttk.Frame(top)  # only shown for fixtures with a lamp to switch
+        self.lamp_keys = [ttk.Button(self.lamp_box, text=text, command=lambda n=number: self.lamp(n))
+                          for number, text in ((1, "Lamp on"), (2, "Lamp off"))]
+        for key in self.lamp_keys:
+            key.pack(side="left", padx=(0, 8))
         ttk.Label(top, text="Fixture", style="Muted.TLabel").pack(side="left")
         self.fixture_var = tk.StringVar()
         self.fixture_combo = ttk.Combobox(top, textvariable=self.fixture_var, state="readonly", width=42)
@@ -156,7 +161,8 @@ class DmxTab:
         self.route_label.configure(text=f"to {_fit(route, 44)}" if route else "Scan first: no node to send to",
                                    style="Number.TLabel" if route else "Warn.TLabel")
         if self.sender is None:
-            self.output_button.configure(state="normal" if route else "disabled")
+            for key in (self.output_button, *self.lamp_keys):
+                key.configure(state="normal" if route else "disabled")
 
     def warn(self, text, subject="fixture"):
         self.notices[subject] = text
@@ -456,6 +462,10 @@ class DmxTab:
             else:
                 button.grid_remove()
         self.fit_cues(self.cue_box.winfo_height())
+        if self.has_lamp():
+            self.lamp_box.pack(side="right", after=self.output_button)
+        else:
+            self.lamp_box.pack_forget()
         if not shown:
             self.legend_var.set("No cues for this fixture.")
         elif p.onyx_model:
@@ -616,6 +626,31 @@ class DmxTab:
         for ch in self.profile.channels if self.profile else []:  # also the ones not on screen
             self.engine.set_level(ch.offset, 0)
         self.refresh_faders()
+
+    # --- the lamp ---------------------------------------------------------------------------
+
+    def has_lamp(self):
+        return self.profile is not None and all(onyx_macros.lamp_cues(self.profile, action)
+                                                for action in onyx_macros.LAMP_MACROS.values())
+
+    def lamp(self, number):
+        """Runs LAMP ON (1) or LAMP OFF (2), starting the output if it's off."""
+        entry = self.macros.get(number)
+        if entry is None or not self.has_lamp():
+            return
+        name = "Lamp on" if number == 1 else "Lamp off"
+        if number == 2 and not messagebox.askyesno(
+                "Lamp off", f"Switch off the lamp of the {self.profile.title} at address {self._address()}?\n\n"
+                            "It has to cool down before it can be switched on again."
+                            + ("" if self.sender else "\n\nThis starts the DMX output.")):
+            return
+        self.engine.start_macro(entry[0])  # before the output, so the shutter is closed from the first frame
+        if self.sender is None:
+            self.toggle_output()
+            if self.sender is None:  # it couldn't start, and has said why
+                self.engine.release(number)
+                return
+        self.app.write_log(f"{name}: sent for {onyx_macros.LAMP_HOLD:g} seconds with the shutter closed.")
 
     # --- running macros -------------------------------------------------------------------------
 

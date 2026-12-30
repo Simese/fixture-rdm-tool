@@ -204,7 +204,8 @@ class OnyxReplayTests(unittest.TestCase):
         self.assertFalse(macros[4][0].available(self.profile)[0], "the show has no pan/tilt cues: greyed out")
         self.assertEqual(macros[4][1], "")
         other = moving_head()
-        self.assertFalse(any(src for _m, src in om.macros_for(other, self.show)), "not set up: nothing to run")
+        self.assertEqual({m.number for m, src in om.macros_for(other, self.show) if src}, {1},
+                         "not set up: only what its own chart gives")
 
     def test_band_layout_gives_short_ranges_room(self):
         import dmx_tab
@@ -328,6 +329,37 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual({n for n in ones if n not in {c.name for c in two.channels}},
                          {"Colour wheel fine", "Rot. gobo indexing/rotation fine", "Zoom fine", "Focus fine",
                           "Dimmer intensity fine"})
+
+    def test_lamp_cues_follow_the_chart_with_the_shutter_closed(self):
+        lib = fp.load_profiles(self.LIB, builtin=True)
+        tried = set()
+        for show in (om.load_show(self.SHOW), None):  # the chart is enough: no show file needed
+            for p in lib:
+                if p.model not in ("MegaPointe", "MAC Axiom Hybrid"):
+                    self.assertIsNone(om.lamp_cues(p, "lamp_on"), f"{p.title} has no lamp to strike")
+                    continue
+                tried.add((p.model, p.personality))
+                macros = {m.number: m for m, _src in om.macros_for(p, show, lib)}
+                shutter = p.by_role("shutter")[0]
+                control = p.by_role("control")[0] if p.model == "MAC Axiom Hybrid" else p.channel(6)
+                for number, action in ((1, "lamp_on"), (2, "lamp_off")):
+                    self.assertTrue(macros[number].available(p)[0], (p.title, action))
+                    engine, clock = dmx.Engine(), FakeClock()
+                    engine.clock = clock
+                    engine.set_profile(p)
+                    engine.set_level(shutter.offset, next(r for r in shutter.ranges if r.action == "open").middle)
+                    before = engine.frame()
+                    engine.start_macro(macros[number])
+                    for t in (0, 4.9, 4.9):  # well over the 3 seconds the MegaPointe asks for
+                        clock.t += t
+                        frame = engine.frame()
+                        self.assertEqual(control.range_at(frame[control.offset - 1]).action, action, p.title)
+                        self.assertEqual(shutter.range_at(frame[shutter.offset - 1]).action, "closed", p.title)
+                        changed = {i + 1 for i in range(512) if frame[i] != before[i]}
+                        self.assertEqual(changed, {control.offset, shutter.offset}, "nothing else moves")
+                    clock.t += 1
+                    self.assertEqual(engine.frame(), before, "then the faders are back")
+        self.assertEqual(len(tried), 3, "the Axiom and both MegaPointe modes")
 
     def test_pixel_line_modes_from_the_manual(self):
         lib = [p for p in fp.load_profiles(self.LIB, builtin=True) if p.model == "Pixel Line IP"]
