@@ -642,6 +642,55 @@ class GuiTests(unittest.TestCase):
         tab.reset_hidden()
         self.assertEqual(self.names(), everything)
 
+    def test_a_section_comes_back_with_its_faders(self):
+        from faders import section_of
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        everything = self.names()
+        colours = [c for c in tab.profile.channels if section_of(c) == "Colour"]
+        tab.set_hidden(tab.profile, hide=colours)
+        self.assertNotIn("Colour", tab.section_vars)
+        tab.section_vars["Beam"].set(False)
+        tab.on_sections_changed()
+        tab.reset_hidden()
+        self.assertTrue(tab.section_vars["Colour"].get())
+        self.assertIn("Cyan", self.names())
+        self.assertFalse(tab.section_vars["Beam"].get(), "that one was switched off, not hidden")
+        tab.show_sections(list(tab.section_vars))
+        self.assertEqual(self.names(), everything)
+
+    def test_a_partly_hidden_group_can_be_shown_again(self):
+        tab = self.app.dmx
+        self.run_and_wait("list")
+        red = next(c for c in tab.profile.channels if c.role == "red")
+        tab.set_hidden(tab.profile, hide=[red])
+        self.assertEqual(tab.reset_key.cget("text"), "Reset hidden (1)")
+        win, tree, toggle, set_all, save = tab.choose_faders()
+        self.assertEqual([tree.set(i, "show") for i in tree.get_children()].count("some"), 1)
+        save()
+        self.assertEqual(tab.hidden_offsets(), {red.offset}, "untouched rows stay as they are")
+        win, tree, toggle, set_all, save = tab.choose_faders()
+        set_all(True)
+        save()
+        self.assertEqual(tab.hidden, {})
+
+    def test_hiding_never_touches_the_wrong_channel(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        stale = tab.strips[5]
+        self.pick("MegaPointe", 2)
+        tab.hide_fader(stale)
+        self.assertEqual(tab.hidden, {}, "the menu belonged to another fixture")
+
+        cyan, magenta = (next(c for c in tab.profile.channels if c.name == n) for n in ("Cyan", "Magenta"))
+        tab.set_hidden(tab.profile, hide=[magenta])
+        tab.engine.set_level(cyan.offset, 200)
+        _win, ok, _text, name_var, _role = tab.edit_channel(cyan)
+        name_var.set("Magenta")
+        ok()
+        self.assertIn(cyan.offset, tab.hidden_offsets())
+        self.assertEqual(tab.engine.levels[cyan.offset], cyan.default)
+
     def test_keys_get_their_own_row_when_the_window_is_narrow(self):
         tab = self.app.dmx
         self.pick("MegaPointe", 2)

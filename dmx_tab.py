@@ -264,12 +264,18 @@ class DmxTab:
 
     def hidden_changed(self):
         self.app._save_prefs()
-        for offset in self.hidden_offsets():  # nothing odd stays on out of sight
-            self.engine.set_level(offset, self.profile.channel(offset).default)
+        self.home_hidden()
         self.build_section_bar()
         self.build_strips(stay=True)
 
+    def home_hidden(self):
+        """Nothing odd stays on out of sight."""
+        for offset in self.hidden_offsets():
+            self.engine.set_level(offset, self.profile.channel(offset).default)
+
     def hide_fader(self, fader):
+        if fader not in self.strips:
+            return  # the menu was still open when a scan picked another fixture
         self.set_hidden(self.profile, hide=fader.channels)
         self.hint_var.set(f"{fader.title} is hidden. Choose faders brings it back.")
 
@@ -295,7 +301,10 @@ class DmxTab:
                             "Hidden channels stay at their home value.", justify="left").pack(anchor="w", pady=(0, 8))
         hidden = self.hidden_offsets(p)
         rows = display_groups(p, self.group_var.get())
-        before = [any(c.offset not in hidden for c in channels) for channels in rows]
+        before = []  # True, False, or None: some cells are hidden
+        for channels in rows:
+            states = {c.offset not in hidden for c in channels}
+            before.append(states.pop() if len(states) == 1 else None)
         shown = list(before)
         buttons = ttk.Frame(frm)
         buttons.pack(side="bottom", fill="x", pady=(16, 0))
@@ -308,8 +317,8 @@ class DmxTab:
         tree.tag_configure("off", foreground=theme.MUTED)
 
         def draw(i):
-            tree.set(str(i), "show", "✓" if shown[i] else "")
-            tree.item(str(i), tags=() if shown[i] else ("off",))
+            tree.set(str(i), "show", "some" if shown[i] is None else "✓" if shown[i] else "")
+            tree.item(str(i), tags=("off",) if shown[i] is False else ())
 
         def toggle(items):
             """The rows all get what the first one changes to."""
@@ -342,7 +351,7 @@ class DmxTab:
         ttk.Button(buttons, text="Hide all", command=lambda: set_all(False)).pack(side="left", padx=8)
         ttk.Button(buttons, text="Cancel", command=win.destroy).pack(side="right")
         ttk.Button(buttons, text="Save", command=save).pack(side="right", padx=8)
-        win.bind("<Return>", lambda e: save())
+        win.bind("<Return>", lambda e: e.widget.invoke() if isinstance(e.widget, ttk.Button) else save())
         win.bind("<Escape>", lambda e: win.destroy())
         win.grab_set()
         tree.focus_set()
@@ -570,10 +579,11 @@ class DmxTab:
         if len(names) > 1:
             ttk.Button(self.section_bar, text="All", width=4, command=lambda: self.show_sections(names)).pack(
                 side="left", fill="y", padx=(4, 0))
-        gone = len(display_groups(self.profile, self.group_var.get())) - len(self.visible_groups()) if self.profile \
-            else 0
-        if self.hidden_offsets():
-            self.reset_key.configure(text=f"Reset hidden ({gone})" if gone else "Reset hidden")
+        hidden = self.hidden_offsets()
+        if hidden:
+            count = sum(1 for channels in display_groups(self.profile, self.group_var.get())
+                        if any(c.offset in hidden for c in channels))
+            self.reset_key.configure(text=f"Reset hidden ({count})")
             self.reset_key.pack(side="left", padx=(8, 0), after=self.choose_key)
         else:
             self.reset_key.pack_forget()
@@ -585,7 +595,10 @@ class DmxTab:
         self.on_sections_changed()
 
     def on_sections_changed(self):
-        self.shown_sections = {name for name, var in self.section_vars.items() if var.get()}
+        # a section without a key, because all its faders are hidden, comes back as it was
+        gone = set(section_names(self.profile)) - set(self.section_vars)
+        self.shown_sections = {name for name, var in self.section_vars.items() if var.get()} | (
+            self.shown_sections & gone)
         self.build_strips()
 
     def on_group_toggled(self):
@@ -610,6 +623,7 @@ class DmxTab:
         for offset, v in levels.items():   # keep the faders where they were
             if offset in self.engine.levels:
                 self.engine.set_level(offset, v)
+        self.home_hidden()  # a new name can be one that is hidden
         self.refresh_faders()
 
     def remove_fixture(self):
