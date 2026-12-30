@@ -718,10 +718,13 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(tab.cue_box.winfo_ismapped() and tab.cues_key.winfo_ismapped(), "shown until switched off")
         tab.start_macro(4)
         tab.engine.start_macro(tab.macros[1][0])
+        tab.macro_buttons[4].focus_force()
+        self.root.update()
         tab.cues_key.invoke()
         for _ in range(3):
             self.root.update()
         self.assertFalse(tab.cue_box.winfo_ismapped())
+        self.assertEqual(str(self.root.tk.call("focus")), str(tab.cues_key), "Space can't start a cue out of sight")
         self.assertTrue(tab.cues_key.winfo_ismapped(), "the way back")
         self.assertGreater(tab.bank.frame.winfo_width(), narrow, "the faders get the room")
         self.assertEqual([r.macro.number for r in tab.engine.runs], [1],
@@ -741,6 +744,18 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(tab.cue_box.winfo_ismapped())
         self.assertGreater(tab.cue_box.winfo_rootx(), tab.bank.frame.winfo_rootx(), "back on the right")
         self.assertIs(self.app._load_prefs()["cues"], True)
+
+    def test_a_stopped_reset_is_not_sent_by_the_next_start(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        tab.dmx_port = int(self.node.target.rsplit(":", 1)[1])
+        tab.targets_var.set("127.0.0.1 0:0:0")
+        tab.toggle_output()
+        self.assertIsNotNone(tab.sender)
+        tab.start_macro(3)
+        self.assertEqual([r.macro.number for r in tab.engine.runs], [3])
+        tab.stop_output()
+        self.assertEqual(tab.engine.runs, [])
 
     def test_wrong_address_is_refused_and_overrun_is_warned_about(self):
         tab = self.app.dmx

@@ -487,6 +487,8 @@ class DmxTab:
             for run in list(self.engine.runs):
                 if run.macro.number not in onyx_macros.LAMP_MACROS:
                     self.engine.release(run.macro.number)
+            if str(self.root.tk.call("focus")).startswith(str(self.cue_box)):
+                self.cues_key.focus_set()  # or Space would still press the hidden key
         self.app._save_prefs()
 
     def _cues_cut_off(self):
@@ -885,7 +887,7 @@ class DmxTab:
             return
         sender, self.sender = self.sender, None
         sender.stop(blackout=True)
-        for number in onyx_macros.LAMP_MACROS:  # never sent again by the next start
+        for number in (*onyx_macros.LAMP_MACROS, onyx_macros.RESET_MACRO):  # never sent again by the next start
             self.engine.release(number)
         self.output_button.configure(text="START OUTPUT", style="Primary.TButton")
         self.show_route()
