@@ -1606,7 +1606,9 @@ def main(argv=None):
     args = build_parser().parse_args(argv)
     if args.command == "learn":
         import standards
-        standards.prepare()
+        folder = os.path.dirname(os.path.abspath(args.csv))
+        if os.path.normcase(folder) == os.path.normcase(standards.HERE):  # not for tables kept somewhere else
+            standards.prepare()
     try:
         return run_command(args, Console())
     except KeyboardInterrupt:

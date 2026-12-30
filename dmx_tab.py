@@ -101,11 +101,6 @@ class DmxTab:
         top.pack(fill="x")
         self.output_button = ttk.Button(top, text="START OUTPUT", style="Primary.TButton", command=self.toggle_output)
         self.output_button.pack(side="right")
-        self.lamp_box = ttk.Frame(top)  # only shown for fixtures with a lamp to switch
-        self.lamp_keys = [ttk.Button(self.lamp_box, text=text, command=lambda n=number: self.lamp(n))
-                          for number, text in ((1, "Lamp on"), (2, "Lamp off"))]
-        for key in self.lamp_keys:
-            key.pack(side="left", padx=(0, 8))
         ttk.Label(top, text="Fixture", style="Muted.TLabel").pack(side="left")
         self.fixture_var = tk.StringVar()
         self.fixture_combo = ttk.Combobox(top, textvariable=self.fixture_var, state="readonly", width=42)
@@ -131,7 +126,13 @@ class DmxTab:
         self.keys_row = ttk.Frame(self.frame, padding=(12, 0, 12, 8))
         self.keys_row.pack(fill="x")
         ttk.Button(self.keys_row, text="All to zero", command=self.zero_all).pack(side="right")
-        ttk.Button(self.keys_row, text="Home all", command=self.home_all).pack(side="right", padx=8)
+        self.home_key = ttk.Button(self.keys_row, text="Home all", command=self.home_all)
+        self.home_key.pack(side="right", padx=8)
+        self.lamp_box = ttk.Frame(self.keys_row)  # only shown for fixtures with a lamp to switch
+        self.lamp_keys = [ttk.Button(self.lamp_box, text=text, command=lambda n=number: self.lamp(n))
+                          for number, text in ((1, "Lamp on"), (2, "Lamp off"))]
+        for key in self.lamp_keys:
+            key.pack(side="left", padx=(8, 0))
         self.group_check = ttk.Checkbutton(self.keys_row, text="Cells together", variable=self.group_var,
                                            command=self.on_group_toggled)
         self.group_check.pack(side="right", padx=8)
@@ -463,7 +464,7 @@ class DmxTab:
                 button.grid_remove()
         self.fit_cues(self.cue_box.winfo_height())
         if self.has_lamp():
-            self.lamp_box.pack(side="right", after=self.output_button)
+            self.lamp_box.pack(side="right", after=self.home_key)
         else:
             self.lamp_box.pack_forget()
         if not shown:
@@ -613,6 +614,8 @@ class DmxTab:
             return
         sender, self.sender = self.sender, None
         sender.stop(blackout=True)
+        for number in onyx_macros.LAMP_MACROS:  # never sent again by the next start
+            self.engine.release(number)
         self.output_button.configure(text="START OUTPUT", style="Primary.TButton")
         self.show_route()
         self.app.output_changed()
@@ -638,12 +641,19 @@ class DmxTab:
         entry = self.macros.get(number)
         if entry is None or not self.has_lamp():
             return
+        self.on_address_changed()  # typed without Enter: pressing a key doesn't leave the box
+        meant = self.profile, self._address()
         name = "Lamp on" if number == 1 else "Lamp off"
         if number == 2 and not messagebox.askyesno(
                 "Lamp off", f"Switch off the lamp of the {self.profile.title} at address {self._address()}?\n\n"
                             "It has to cool down before it can be switched on again."
                             + ("" if self.sender else "\n\nThis starts the DMX output.")):
             return
+        if (self.profile, self._address()) != meant:  # a scan finished while the question was open
+            self.app.write_log(f"{name}: not sent, another fixture was picked meanwhile.")
+            return
+        if self.sender is None:
+            self.engine.release()  # cues tried out on the faders don't go live with the lamp
         self.engine.start_macro(entry[0])  # before the output, so the shutter is closed from the first frame
         if self.sender is None:
             self.toggle_output()

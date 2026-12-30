@@ -68,8 +68,9 @@ class SyncTests(Folder):
         self.assertEqual(upd.changed, ["library/changed.json", "settings.csv"])
         self.assertEqual(upd.added, ["library/added.json"])
         self.assertEqual(upd.removed, ["library/gone.json"])
-        self.assertEqual(upd.describe(), "settings.csv changed, 1 fixture file(s) new, "
-                                         "1 fixture file(s) changed, 1 fixture file(s) removed")
+        self.assertEqual(upd.describe(),
+                         "settings.csv changed (settings.csv can't be read here: replaced as a whole), "
+                         "1 fixture file(s) new, 1 fixture file(s) changed, 1 fixture file(s) removed")
 
     def test_install_replaces_and_backs_up(self):
         upd = standards.check(self.dir, repo="o/r", fetch=lambda url, **k: self.github)
@@ -171,6 +172,9 @@ class MergeTests(Folder):
             self.assertEqual(load(os.path.join(self.dir, "copy.csv")), load(os.path.join(repo, name)))
             self.assertEqual(kept, [])
 
+    def test_a_broken_table_on_github_never_replaces_a_good_one(self):
+        self.assertFalse(self.github(files={"personalities.csv": "<html>oops</html>"}))
+
     def test_app_update_doesnt_bring_back_removed_fixtures(self):
         os.remove(os.path.join(self.dir, "library", "b.json"))
         updater.install_zip(make_zip({"rdm_gui.py": "app", **self.start}), self.dir)
@@ -220,7 +224,7 @@ class PublishTests(Folder):
     def test_publish_commits_only_the_data_and_pushes(self):
         self.assertIn("Nothing to publish", standards.publish("x", self.clone))
         with open(os.path.join(self.clone, "settings.csv"), "w") as f:
-            f.write("new standard")
+            f.write(MergeTests.HEAD + "0x0001,0x0002,Model 2,1,Y\n")
         with open(os.path.join(self.clone, "library", "y.json"), "w") as f:
             f.write("{}")
         with open(os.path.join(self.clone, "rdm_gui.py"), "w") as f:
@@ -230,6 +234,80 @@ class PublishTests(Folder):
         self.assertEqual(files[:3], ["New", "fixture", "y"])
         self.assertEqual(sorted(files[3:]), ["library/y.json", "settings.csv"])
         self.assertIn("rdm_gui.py", self.git("status", "--short").stdout)
+
+    def put(self, folder, rel, text):
+        with open(os.path.join(folder, *rel.split("/")), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+
+    def models(self, folder):
+        rows = rdm_reset.load_table(os.path.join(folder, "personalities.csv"))
+        return {r.model_id: r.personality for r in rows}
+
+    def two_pcs(self):
+        """This clone and another PC start alike. The other one changes model 1 and fixture z; this one has model 2
+        and fixture x changed and model 7 and fixture mine added, saved but not published."""
+        modes = MergeTests.modes
+        self.put(self.clone, "personalities.csv", modes(MergeTests, (1, 1), (2, 1)))
+        self.git("commit", "-am", "real table")
+        self.git("push")
+        other = os.path.join(self.dir, "other")
+        subprocess.run(["git", "clone", self.remote, other], capture_output=True, check=True)
+        self.git("config", "user.name", "Other", cwd=other)
+        self.git("config", "user.email", "other@example.com", cwd=other)
+        self.put(other, "personalities.csv", modes(MergeTests, (1, 5), (2, 1)))
+        self.put(other, "library/z.json", "theirs")
+        self.put(self.clone, "personalities.csv", modes(MergeTests, (1, 1), (2, 9), (7, 1)))
+        self.put(self.clone, "library/x.json", "edited here")
+        self.put(self.clone, "library/mine.json", "mine")
+        return other
+
+    def assert_merged(self, folder):
+        self.assertEqual(self.models(folder), {1: 5, 2: 9, 7: 1})
+        for rel, text in (("x", "edited here"), ("mine", "mine"), ("z", "theirs")):
+            with open(os.path.join(folder, "library", rel + ".json"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), text, rel)
+
+    def test_a_clone_without_a_base_keeps_what_was_changed_before(self):
+        other = self.two_pcs()
+        files = {rel: open(os.path.join(other, *rel.split("/")), encoding="utf-8").read()
+                 for rel in standards.data_paths(other)}
+        update = standards.check(self.clone, repo="o/r", fetch=lambda url, **k: make_zip(files))
+        self.assertEqual((update.changed, update.added, update.removed),
+                         (["personalities.csv"], ["library/z.json"], []))
+        standards.install(update, self.clone)
+        self.assert_merged(self.clone)
+
+    def test_app_update_on_a_clone_carries_local_changes_over(self):
+        other = self.two_pcs()
+        self.put(other, "rdm_gui.py", "new app")
+        self.put(other, "library/mine.json", "same name, theirs")
+        self.git("add", "-A", cwd=other)
+        self.git("commit", "-m", "new version", cwd=other)
+        self.git("push", cwd=other)
+        updater.install(updater.Release("9.9.9", "", "", ""), self.clone)
+        self.assert_merged(self.clone)
+        with open(os.path.join(self.clone, "rdm_gui.py")) as f:
+            self.assertEqual(f.read(), "new app")
+
+    def test_a_failed_pull_leaves_everything_as_it_was(self):
+        other = self.two_pcs()
+        self.put(other, "rdm_gui.py", "new app")
+        self.git("add", "-A", cwd=other)
+        self.git("commit", "-m", "new version", cwd=other)
+        self.git("push", cwd=other)
+        self.put(self.clone, "rdm_gui.py", "work in progress")  # git refuses to overwrite this
+        before = standards._read_local(self.clone)
+        with self.assertRaises(updater.UpdateError):
+            standards.pull(self.clone)
+        self.assertEqual(standards._read_local(self.clone), before)
+
+    def test_publish_merges_what_another_pc_published(self):
+        other = self.two_pcs()
+        standards.publish("from the other PC", other)
+        self.assertIn("Published", standards.publish("from here", self.clone))
+        self.assert_merged(self.clone)
+        standards.pull(other)
+        self.assert_merged(other)
 
 
 if __name__ == "__main__":

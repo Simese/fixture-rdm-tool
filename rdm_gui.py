@@ -1145,8 +1145,7 @@ class App:
         if not self.can_publish or self.busy:
             return
         if self.dirty:
-            answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes before publishing?")
-            if answer is None or (answer and not self.save()):
+            if not messagebox.askyesno("Unsaved changes", "Save your changes and publish them?") or not self.save():
                 return
         win = tk.Toplevel(self.root)
         win.title("Publish to GitHub")
@@ -1184,6 +1183,8 @@ class App:
         return win, var, ok
 
     def published(self, summary, error):
+        if not self.dirty:
+            self.load_files()  # publishing merges what other PCs published
         self._set_busy(False, "Published." if summary else "Publish failed - see log.")
         if error:
             self.write_log(f"Publish failed: {error}")

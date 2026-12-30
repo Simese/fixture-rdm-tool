@@ -212,6 +212,7 @@ def macros_for(profile: fp.Profile | None, show: OnyxShow | None, library=()):
         if not cues:
             source = ""
         description = f"{full}: " + (", ".join(c.name for c in cues) if cues else why)
-        macro = dmx.Macro(number, name, description, build=lambda _p, cues=cues: list(cues), unavailable=why)
+        macro = dmx.Macro(number, name, description, build=lambda _p, cues=cues: list(cues), unavailable=why,
+                          on_top=bool(lamp))  # a cue started meanwhile must not open the shutter
         out.append((macro, source))
     return out

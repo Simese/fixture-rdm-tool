@@ -30,13 +30,17 @@ Learn models, edit settings and modes, and add, edit or remove library fixtures.
 
 The shared copy lives in this GitHub repository. **Update standards** merges its changes into the PC's own copy.
 Whatever was changed or learned on the PC stays. If a model or fixture was changed in both places, the PC's version
-stays. To go back to GitHub's copy, close the app, delete `.standards_base.json`, start the app and click
-**Update standards**; this PC's own changes are then replaced (the old files go to `backup\`).
+stays. A table that can't be read (say, damaged by another program) is replaced by GitHub's as a whole.
+The old files go to `backup\`.
+
+To go back to GitHub's copy, close the app, delete `.standards_base.json`, start the app and click
+**Update standards**; this PC's own changes are then replaced. In a `git clone`, run
+`git checkout origin/main -- personalities.csv settings.csv library` instead.
 
 **Publish...** (Settings > Standards) sends a PC's copy to GitHub, so every other PC gets it at its next update.
 GitHub only accepts that from an account that can change the repository: the app folder must be a `git clone`,
 with the GitHub CLI signed in (`gh auth login`). To let someone else publish, add them as a collaborator on the
-GitHub repository. No new version is needed.
+GitHub repository. No new version is needed. What other PCs published meanwhile is merged in first.
 
 ## Updates
 
@@ -50,8 +54,8 @@ Click it, read what changes, and click **Yes**. New standards load straight away
 restarts the app. To look for one yourself: **Settings > Updates > Check for updates**.
 
 An update never overwrites `_config.bat` (this PC's network settings). The files it replaces are copied to
-`backup\` first, so you can look at the old ones. If you installed with `git clone`, the update runs
-`git pull` instead.
+`backup\` first, so you can look at the old ones. If you installed with `git clone`, the app is
+updated with git, and this PC's own standards are kept there too.
 
 The version you have is shown next to the button and in the window title.
 
@@ -212,7 +216,7 @@ Check a fixture after its reset, with ONYX closed.
   - Any **other level** (pan, zoom, speed...) fills up in its section's colour.
   - The **blocks** of a fader with ranges show what each range does: open is green, closed grey, strobe yellow, rotate blue, lamp tan, reset red. The key at the bottom right lists the ones on screen. Colour wheel slots show the colour they are named after. The block in use is brighter. Where a name has no room, a letter stands in for it (O = open, see the key).
   - The **white line** is the fader's value. A **blue line** is the value a cue is sending.
-- **Lamp on / Lamp off** (top right, only for fixtures with a lamp to switch: MAC Axiom Hybrid and MegaPointe): sends the lamp command for 10 seconds with the shutter closed, then goes back to the faders. If the output is off, the button starts it, so the light also gets every other fader's value. Lamp off asks first, because a hot lamp has to cool down before it strikes again. The LAMP ON and LAMP OFF cues do the same.
+- **Lamp on / Lamp off** (next to Home all, only for fixtures with a lamp to switch: MAC Axiom Hybrid and MegaPointe): sends the lamp command for 10 seconds with the shutter closed, then goes back to the faders. If the output is off, the button starts it, so the light also gets every other fader's value. Lamp off asks first, because a hot lamp has to cool down before it strikes again. Cues that were running on the faders only are released first. The LAMP ON and LAMP OFF cues send the same, but they don't start the output or ask.
 - **Cues**: the cuelists of the ONYX test show (`onyx_test_macros.json`). Only the cues this fixture can play are shown. Step and stop them with **GO**, **Back**, **Release** and **Release all**. The line under CUES says where they come from:
   - From the ONYX show: exact DMX values, ONYX tracking, follow times and releases. FX are drawn as sine waves, so the rainbow and dimmer waves play at roughly ONYX's speed.
   - Copied from another show fixture, by channel function (**Copy cues from** in Settings > Fixture library). Dimmer, colour, pan/tilt, zoom, focus, frost and iris are copied; shutter values go open to open and strobe to strobe. Wheel, gobo and control values differ on every fixture and are never copied.

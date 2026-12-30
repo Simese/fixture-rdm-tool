@@ -484,6 +484,28 @@ class GuiTests(unittest.TestCase):
             self.assertIn("LAMP OFF", tab.engine.statuses()[-1])
             tab.stop_output()
             tab.engine.frame = real
+            self.assertEqual(tab.engine.runs, [], "the next start doesn't send Lamp off again")
+
+            tab.start_macro(5)  # a cue tried out with the output off
+            tab.address_var.set("101")  # typed, no Enter
+            tab.lamp(1)
+            self.assertEqual([r.macro.number for r in tab.engine.runs], [1], "only the lamp goes live")
+            self.assertEqual(tab.engine.address, 101)
+            tab.start_macro(5)
+            frame = tab.engine.frame()
+            self.assertEqual(shutter.range_at(frame[100 + shutter.offset - 1]).action, "closed", "whatever starts next")
+            tab.address_var.set("201")
+            tab.lamp(1)
+            self.assertEqual(tab.engine.address, 201, "also with the output running")
+            tab.stop_output()
+
+            def scan_finishes(*a, **k):
+                tab.set_profile(next(q for q in tab.library if q.model == "Blinder Line 10 IP"))
+                return True
+            messagebox.askyesno = scan_finishes
+            tab.lamp(2)
+            self.assertEqual((tab.engine.runs, tab.sender), ([], None), "never sent to a different fixture")
+            messagebox.askyesno = lambda *a, **k: True
         wash = next(p for p in tab.library if p.model == "Blinder Line 10 IP")
         tab.load_profiles(select=tab._filename(wash))
         self.assertEqual(tab.lamp_box.winfo_manager(), "", "no lamp, no buttons")

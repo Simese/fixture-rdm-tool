@@ -3,7 +3,7 @@
 A release is a git tag like v1.2.0 with a GitHub release on it. Installing downloads the
 release's source zip and keeps a backup of the files it replaces. It never overwrites this
 PC's settings (KEEP), nor the standards and fixture library: those come from the main branch
-through standards.py. If the app folder is a git clone, it runs `git pull` instead.
+through standards.py. If the app folder is a git clone, it is updated with git instead.
 """
 
 from __future__ import annotations
@@ -162,21 +162,12 @@ def install_zip(data: bytes, app_dir: str = HERE, old_version: str = None) -> li
     return written
 
 
-def git_pull(app_dir: str = HERE) -> str:
-    try:
-        out = subprocess.run(["git", "-C", app_dir, "pull", "--ff-only"], capture_output=True, text=True,
-                             timeout=120, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise UpdateError(f"git pull didn't run: {e}") from e
-    if out.returncode != 0:
-        raise UpdateError("git pull failed:\n" + (out.stderr or out.stdout).strip())
-    return out.stdout.strip()
-
-
 def install(release: Release, app_dir: str = HERE, fetch=_get) -> str:
     """Installs the release. Returns a one-line summary for the log."""
     if is_git_clone(app_dir):
-        return "git pull: " + (git_pull(app_dir).splitlines() or ["done"])[-1]
+        import standards
+        standards.pull(app_dir)
+        return "Updated with git."
     if not release.zip_url:
         raise UpdateError("The release has no download.")
     try:

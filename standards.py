@@ -19,6 +19,7 @@ import stat
 import subprocess
 import time
 import urllib.error
+import zipfile
 from dataclasses import dataclass, field
 
 import rdm_reset
@@ -62,6 +63,7 @@ class DataUpdate:
     added: list = field(default_factory=list)
     removed: list = field(default_factory=list)
     kept: list = field(default_factory=list)    # changed both here and on GitHub: this PC's version stays
+    unreadable: list = field(default_factory=list)  # broken tables on this PC, replaced by GitHub's
 
     def __bool__(self):
         return bool(self.changed or self.added or self.removed)
@@ -77,6 +79,8 @@ class DataUpdate:
                             (fixtures(self.removed), "removed")]:
             if count:
                 parts.append(f"{count} fixture file(s) {what}")
+        if self.unreadable:
+            parts[0] += f" ({' and '.join(self.unreadable)} can't be read here: replaced as a whole)"
         return ", ".join(parts)
 
 
@@ -106,12 +110,27 @@ def _read_local(app_dir):
     return found
 
 
+def _first_base(app_dir):
+    """The base when none was written yet. A git clone knows what it got from GitHub, so edits made before are
+    seen. Without git the files are taken as they are."""
+    if updater.is_git_clone(app_dir):
+        try:
+            try:
+                rev = _git(app_dir, "merge-base", "HEAD", "@{u}").stdout.strip()
+            except updater.UpdateError:  # no upstream branch
+                rev = "HEAD"
+            return _git_files(app_dir, rev)
+        except updater.UpdateError:
+            pass
+    return _read_local(app_dir)
+
+
 def prepare(app_dir: str = HERE):
     """Run at start: the files are writable, and what GitHub gave this PC is remembered before anyone edits it."""
     protect(app_dir, read_only=False)  # versions up to 1.3.2 marked them read-only
-    if not updater.is_git_clone(app_dir) and not os.path.exists(os.path.join(app_dir, BASE_FILE)):
+    if _read_base(app_dir) is None:
         try:
-            _write_base(_read_local(app_dir), app_dir)
+            _write_base(_first_base(app_dir), app_dir)
         except OSError:
             pass
 
@@ -129,6 +148,14 @@ def _table(body: bytes):
         key = (rdm_reset._parse_hex(row["manufacturer_id"]), rdm_reset._parse_hex(row["model_id"]))
         models.setdefault(key, []).append(row)
     return list(reader.fieldnames or []), models
+
+
+def _readable(body: bytes) -> bool:
+    try:
+        _table(body)
+        return True
+    except (KeyError, ValueError, csv.Error):
+        return False
 
 
 def merge_table(base: bytes, ours: bytes, theirs: bytes):
@@ -164,7 +191,7 @@ def compare(files: dict, app_dir: str = HERE) -> DataUpdate:
     local = _read_local(app_dir)
     base = _read_base(app_dir)
     if base is None:
-        base = local  # nothing known about changes made here: follow GitHub
+        base = _first_base(app_dir)
     for rel in sorted({*files, *local}):
         ours, theirs, was = local.get(rel), files.get(rel), base.get(rel)
         if theirs is None and rel in FILES:
@@ -176,11 +203,14 @@ def compare(files: dict, app_dir: str = HERE) -> DataUpdate:
             continue  # else: removed on this PC
         if theirs is not None and _same(ours, theirs):
             continue
-        if rel in FILES and was is not None:
-            try:
-                merged, kept = merge_table(was, ours, theirs)
-            except (KeyError, ValueError, csv.Error):
-                merged, kept = theirs, []  # not a readable table: take GitHub's (the old one goes to backup/)
+        if rel in FILES:
+            if not _readable(ours):  # take GitHub's (the old one goes to backup/)
+                merged, kept = theirs, []
+                upd.unreadable.append(rel)
+            elif not _readable(theirs):
+                merged, kept = None, [rel]
+            else:
+                merged, kept = merge_table(was if was and _readable(was) else b"", ours, theirs)
             upd.kept += [k for k in kept if k not in upd.kept]
             if merged is not None:
                 upd.changed.append(rel)
@@ -269,6 +299,81 @@ def protect(app_dir: str = HERE, read_only: bool = True):
             pass
 
 
+# --- a git clone ---------------------------------------------------------------------------------
+
+def _run(cmd, app_dir, timeout=60):
+    return subprocess.run(cmd, cwd=app_dir, capture_output=True, text=True, timeout=timeout,
+                          creationflags=NO_WINDOW)
+
+
+def _git(app_dir, *args, ok=(0,), run=_run):
+    try:
+        out = run(["git", *args], app_dir, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise updater.UpdateError(f"git didn't run: {e}") from e
+    if out.returncode not in ok:
+        raise updater.UpdateError(f"git {args[0]} failed:\n" + (out.stderr or out.stdout).strip())
+    return out
+
+
+def _git_files(app_dir, rev):
+    """rel -> bytes of the data files in a commit."""
+    try:
+        out = subprocess.run(["git", "archive", "--format=zip", rev], cwd=app_dir, capture_output=True, timeout=60,
+                             creationflags=NO_WINDOW)
+        if out.returncode != 0:
+            raise updater.UpdateError("git archive failed:\n" + out.stderr.decode("utf-8", "replace").strip())
+        with zipfile.ZipFile(io.BytesIO(out.stdout)) as zf:
+            return {name: zf.read(name) for name in zf.namelist() if is_data(name)}
+    except (OSError, subprocess.TimeoutExpired, zipfile.BadZipFile) as e:
+        raise updater.UpdateError(f"git didn't run: {e}") from e
+
+
+def _put_back(saved, app_dir):
+    """Makes the data files exactly `saved` again."""
+    for rel in data_paths(app_dir):
+        if rel not in saved:
+            os.remove(os.path.join(app_dir, *rel.split("/")))
+    for rel, body in saved.items():
+        path = os.path.join(app_dir, *rel.split("/"))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            f.write(body)
+
+
+def pull(app_dir: str = HERE, run=_run) -> DataUpdate:
+    """Brings a git clone up to date and merges GitHub's standards with this PC's. Git itself refuses to pull over
+    changed files, so changed data files are set aside meanwhile. Returns what the merge changed."""
+    prepare(app_dir)  # the base has to be known before git moves on
+    _git(app_dir, "fetch", run=run)
+    if _git(app_dir, "rev-list", "--count", "HEAD..@{u}", run=run).stdout.strip() != "0":
+        saved = _read_local(app_dir)
+        keep = os.path.join(app_dir, updater.BACKUP_DIR, f"standards-{time.strftime('%Y%m%d-%H%M%S')}-before-pull")
+        try:
+            os.makedirs(os.path.join(keep, LIBRARY), exist_ok=True)
+            _put_back(saved, keep)  # in case the PC goes off halfway
+            _git(app_dir, "reset", "-q", "--", *FILES, LIBRARY, run=run)
+            tracked = [r for r in _git(app_dir, "ls-tree", "-r", "--name-only", "HEAD", run=run).stdout.splitlines()
+                       if is_data(r)]
+            try:
+                for rel in saved:
+                    if rel not in tracked:
+                        os.remove(os.path.join(app_dir, *rel.split("/")))
+                if tracked:
+                    _git(app_dir, "checkout", "-q", "HEAD", "--", *tracked, run=run)
+                _git(app_dir, "merge", "--ff-only", "@{u}", run=run)
+            finally:
+                _put_back(saved, app_dir)
+        except OSError as e:
+            raise updater.UpdateError(f"Couldn't update the standards: {e}. A copy is in {keep}.") from e
+    update = compare(_git_files(app_dir, "@{u}"), app_dir)
+    try:
+        install(update, app_dir)
+    except OSError as e:
+        raise updater.UpdateError(f"Couldn't update the standards: {e}") from e
+    return update
+
+
 # --- who may publish -----------------------------------------------------------------------------
 
 def find_gh():
@@ -280,11 +385,6 @@ def find_gh():
         if base and os.path.exists(path):
             return path
     return None
-
-
-def _run(cmd, app_dir, timeout=60):
-    return subprocess.run(cmd, cwd=app_dir, capture_output=True, text=True, timeout=timeout,
-                          creationflags=NO_WINDOW)
 
 
 def can_publish(app_dir: str = HERE, repo: str = None, run=_run, gh=None):
@@ -308,17 +408,11 @@ def can_publish(app_dir: str = HERE, repo: str = None, run=_run, gh=None):
 
 def publish(message: str, app_dir: str = HERE, run=_run) -> str:
     """Commits the standards and library and pushes them to GitHub. Raises updater.UpdateError."""
-    paths = [p for p in (*FILES, LIBRARY) if os.path.exists(os.path.join(app_dir, p))]
-
     def git(*args, ok=(0,)):
-        try:
-            out = run(["git", *args], app_dir, timeout=120)
-        except (OSError, subprocess.TimeoutExpired) as e:
-            raise updater.UpdateError(f"git didn't run: {e}") from e
-        if out.returncode not in ok:
-            raise updater.UpdateError(f"git {args[0]} failed:\n" + (out.stderr or out.stdout).strip())
-        return out
+        return _git(app_dir, *args, ok=ok, run=run)
 
+    merged = pull(app_dir, run)  # what other PCs published meanwhile goes in first
+    paths = [p for p in (*FILES, LIBRARY) if os.path.exists(os.path.join(app_dir, p))]
     git("add", "-A", "--", *paths)
     staged = git("diff", "--cached", "--quiet", "--", *paths, ok=(0, 1)).returncode == 1
     if staged:
@@ -327,4 +421,5 @@ def publish(message: str, app_dir: str = HERE, run=_run) -> str:
     if ahead == "0":
         return "Nothing to publish: GitHub already has these standards."
     git("push")
-    return f"Published to GitHub ({ahead} commit(s)). Other PCs get it with their next update."
+    kept = f" Also changed on GitHub; this PC's version replaced it: {', '.join(merged.kept)}." if merged.kept else ""
+    return f"Published to GitHub ({ahead} commit(s)). Other PCs get it with their next update.{kept}"
