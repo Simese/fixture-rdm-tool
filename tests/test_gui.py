@@ -47,7 +47,7 @@ class GuiTests(unittest.TestCase):
         shutil.copytree(os.path.join(os.path.dirname(HERE), "library"), self.library)
         self.app = rdm_gui.App(self.root, self.csv, self.settings,
                                ["--node", self.node.target, "--bind", "127.0.0.1", "--listen-port", "0",
-                                "--test-timing"], library_path=self.library, editor=True)
+                                "--test-timing"], library_path=self.library)
 
     def tearDown(self):
         from tkinter import messagebox
@@ -113,30 +113,30 @@ class GuiTests(unittest.TestCase):
         self.assertEqual(self.app.update_button.cget("text"), "Update standards")
         self.assertIn("1 fixture file(s) new", data.describe())
 
-    def test_read_only_without_repository_access(self):
-        self.app.set_editor(False, "installed from a download")
-        self.assertIn("Read-only", self.app.access_var.get())
-        for b in [self.app.save_button, self.app.publish_button, self.app.remove_button, self.app.learn_button]:
-            self.assertEqual(str(b.cget("state")), "disabled")
-        self.app.run("learn")
-        self.assertFalse(self.app.busy, "Learn writes the standards: not offered")
-        self.assertEqual(self.run_and_wait("list"), 0)
-        self.assertEqual(str(self.app.learn_button.cget("state")), "disabled", "still locked after a command")
-        self.assertEqual(str(self.app.scan_button.cget("state")), "normal")
+    def test_every_pc_can_edit_and_learn_but_publish_needs_github(self):
+        self.app.set_can_publish(False, "installed from a download")
+        self.assertIn("GitHub sign-in", self.app.access_var.get())
+        self.assertEqual(str(self.app.publish_button.cget("state")), "disabled")
         tab = self.app.dmx
-        self.assertFalse(tab.editable)
-        self.assertEqual(str(tab.add_file_button.cget("state")), "disabled")
-        self.assertEqual(str(tab.remove_button.cget("state")), "disabled")
+        for b in [self.app.save_button, self.app.remove_button, self.app.learn_button, self.app.relearn_button,
+                  tab.add_file_button, tab.add_ofl_button, tab.remove_button]:
+            self.assertEqual(str(b.cget("state")), "normal")
+        self.assertEqual(self.run_and_wait("learn"), 0)
+        self.assertTrue(self.app.modes, "learned without access to GitHub")
+        self.assertTrue(self.app.save())
+        self.assertEqual(str(self.app.publish_button.cget("state")), "disabled", "still off after a command")
+        self.app.set_can_publish(True)
+        self.assertEqual(str(self.app.publish_button.cget("state")), "normal")
+
+    def test_updating_the_standards_saves_your_edits_first(self):
+        import standards
+        self.run_and_wait("learn")
+        self.app._set_dirty(True)
+        self.app.update_data = standards.DataUpdate(added=["library/x.json"])
         from tkinter import messagebox
-        saved, messagebox.showinfo = messagebox.showinfo, lambda *a, **k: None
-        try:
-            self.assertIsNone(tab.edit_channel(tab.profile.channel(1)))
-            tab.save_profile()
-        finally:
-            messagebox.showinfo = saved
-        self.app.set_editor(True, "test")
-        self.assertEqual(str(self.app.save_button.cget("state")), "normal")
-        self.assertTrue(tab.editable)
+        messagebox.askyesno = lambda *a, **k: self.assertFalse(self.app.dirty, "saved before asking") or False
+        self.app.on_update_button()
+        self.assertFalse(self.app.updating)
 
     def test_rename_setting_and_options(self):
         self.run_and_wait("learn")

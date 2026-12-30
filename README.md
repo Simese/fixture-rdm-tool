@@ -25,27 +25,25 @@ Then do the network setup below once per PC.
 
 ## Standards and fixture library
 
-The standards (`personalities.csv`, `settings.csv`) and the fixture library (`library\`) live in this GitHub
-repository. Every PC uses the same ones:
+Every PC can change the standards (`personalities.csv`, `settings.csv`) and the fixture library (`library\`):
+Learn models, edit settings and modes, and add, edit or remove library fixtures. The changes are saved on that PC.
 
-- **On a PC installed from the download**, they are read-only. Settings and the DMX view show them
-  but offer no editing, Learn is greyed out, and the files are marked read-only. To change them, change the
-  repository (see below); the PCs get the change with their next update.
-- **Editing** is switched on only where the app folder is a `git clone` and the GitHub CLI is signed in to an
-  account that can change the repository (`gh auth login`). Settings > Standards says which one applies and why.
-  There you can Learn models, edit settings and modes, and add, edit or remove library fixtures. Then:
-  1. **Save** in Settings > Standards (library edits are saved as you make them),
-  2. **Publish...**, with a line on what changed. It commits only the standards and library files
-     and pushes them. No new version is needed.
+The shared copy lives in this GitHub repository. **Update standards** merges its changes into the PC's own copy.
+Whatever was changed or learned on the PC stays. If a model or fixture was changed in both places, the PC's version
+stays. To go back to GitHub's copy, close the app, delete `.standards_base.json`, start the app and click
+**Update standards**; this PC's own changes are then replaced (the old files go to `backup\`).
 
-  To let someone else edit, add them as a collaborator on the GitHub repository.
+**Publish...** (Settings > Standards) sends a PC's copy to GitHub, so every other PC gets it at its next update.
+GitHub only accepts that from an account that can change the repository: the app folder must be a `git clone`,
+with the GitHub CLI signed in (`gh auth login`). To let someone else publish, add them as a collaborator on the
+GitHub repository. No new version is needed.
 
 ## Updates
 
 The app checks GitHub each time it starts (a quick request; nothing happens if the PC is offline). If there
 is something new, a key appears in the top bar:
 - **Update to vX.Y.Z**: a new version of the app,
-- **Update standards**: newer standards or library fixtures (or this PC's copies were changed by hand),
+- **Update standards**: newer standards or library fixtures,
 - **Update to vX.Y.Z + standards**: both.
 
 Click it, read what changes, and click **Yes**. New standards load straight away; a new app version
@@ -112,8 +110,7 @@ key at the bottom is the next thing to do.
 - **Standards**: pick a model, choose its standard mode, and for each setting choose **Apply on reset** and the
   **standard value** (it starts out equal to the factory value; values you changed are blue). **Save**, then
   **Publish...**. **Learn new models** factory-resets one fixture of each unknown model (after you confirm), then
-  records its modes and settings. Editing is only offered where the standards may be changed (see
-  [Standards and fixture library](#standards-and-fixture-library)).
+  records its modes and settings. See [Standards and fixture library](#standards-and-fixture-library).
 - **Fixture library**: the fixtures the DMX view knows.
 - **Updates**: a key also appears in the top bar when there is one.
 - **Log**: everything the tool did, and **Preview reset**.
@@ -130,7 +127,7 @@ The standards live in `personalities.csv` (modes) and `settings.csv` (settings),
 | `list.bat` | Shows every fixture: where it is, its mode, its address, and whether it needs a reset. Changes nothing. |
 | `reset_dry_run.bat` | Shows exactly what `reset` would change. Changes nothing. |
 | `reset.bat` | Shows the plan, asks you to type `YES`, then sets each fixture to its default mode and address 1, and checks the result. |
-| `learn.bat` | Adds fixture models it doesn't know yet to `personalities.csv` (only where the standards may be edited). |
+| `learn.bat` | Adds fixture models it doesn't know yet to `personalities.csv`. |
 
 A fixture is only touched if its model is in `personalities.csv` with exactly one `ship_default=Y`.
 Everything else is listed as SKIP. The mode is changed first and the address second, because some
@@ -221,7 +218,7 @@ Check a fixture after its reset, with ONYX closed.
 
 ### Fixture library
 
-`library/` comes from GitHub with the standards (read-only unless this PC may edit them). It holds the truss fixtures, with every mode their manuals list:
+`library/` comes from GitHub with the standards. It holds the truss fixtures, with every mode their manuals list:
 
 | Fixture | Modes | Channel chart from |
 |---|---|---|
@@ -242,9 +239,9 @@ Modes other than the one in the show get the show's cues carried across by chann
 
 The DMX view lists one mode per fixture: the mode it ships in (Pixel Line IP: 15CH; iForte: Mode 1; Rayzor Blade L: Standard 28CH, all from the manuals) or, where the manual marks none, the mode the show uses (MagicPanel FX: Standard 22CH; WW4: 9CH; MegaPointe: Mode 1). A fixture a scan finds is listed in whatever mode it is set to. To pick any mode, tick **List every mode** in Settings > Fixture library (remembered).
 
-Where the library may be edited: to fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Changes are saved to its file in `library/`; **Remove this fixture...** (Settings > Fixture library) deletes it. **Publish...** in Settings > Standards sends the changes to every PC.
+To fill in a fixture's full chart, double-click its channel names and type the ranges from the manual. Changes are saved to its file in `library/`; **Remove this fixture...** (Settings > Fixture library) deletes it. **Publish...** in Settings > Standards sends the changes to every PC (see above).
 
-To add a fixture that isn't in the library (also editors only):
+To add a fixture that isn't in the library:
 - **Add from Open Fixture Library...**: paste the fixture's page address (e.g. `https://open-fixture-library.org/robe/robin-t1-profile`) or type `robe/robin-t1-profile`.
 - **Add from a file...**: an OFL JSON download, or a profile saved by this app.
 

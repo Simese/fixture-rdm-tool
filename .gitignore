@@ -6,7 +6,8 @@ __pycache__/
 # Made on each PC: backups the updater keeps
 backup/
 
-# This PC's window settings
+# This PC's window settings, and what GitHub's standards were at its last update
+.standards_base.json
 gui_settings.json
 
 # Working design notes

@@ -1,15 +1,18 @@
-"""The standards (personalities.csv, settings.csv) and the fixture library (library/*.json) live on GitHub.
+"""The standards (personalities.csv, settings.csv) and the fixture library (library/*.json).
 
-Every copy of the app gets them from the repository's main branch when you update. On a PC that can't change
-the repository they are read-only: the app doesn't offer editing, and the files are marked read-only.
+Every PC can change its own copy: learn models, edit settings, add and edit fixtures. The shared copy lives on
+GitHub's main branch. An update merges GitHub's changes into this PC's copy: BASE_FILE remembers what GitHub had
+last time, so a change made here is kept and everything else follows GitHub.
 
-Editing is for people who can change the repository: the app folder is a git clone and the GitHub CLI (gh) is
-signed in to an account with write access. They edit, save, and Publish; that commits the data files and
-pushes them, and every other copy offers them at its next update check.
+Publish sends this PC's copy to GitHub. GitHub only accepts that from an account that can change the repository:
+the app folder is a git clone and the GitHub CLI (gh) is signed in to such an account.
 """
 
 from __future__ import annotations
 
+import csv
+import io
+import json
 import os
 import shutil
 import stat
@@ -18,12 +21,14 @@ import time
 import urllib.error
 from dataclasses import dataclass, field
 
+import rdm_reset
 import updater
 import version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FILES = ("personalities.csv", "settings.csv")
 LIBRARY = "library"
+BASE_FILE = ".standards_base.json"  # what GitHub had at the last update
 BRANCH = "main"
 ZIP = "https://api.github.com/repos/{repo}/zipball/{branch}"
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -52,9 +57,11 @@ def _same(a: bytes, b: bytes) -> bool:
 @dataclass
 class DataUpdate:
     files: dict = field(default_factory=dict)   # rel -> bytes, from GitHub
+    write: dict = field(default_factory=dict)   # rel -> bytes, what this PC gets (GitHub's changes merged in)
     changed: list = field(default_factory=list)
     added: list = field(default_factory=list)
     removed: list = field(default_factory=list)
+    kept: list = field(default_factory=list)    # changed both here and on GitHub: this PC's version stays
 
     def __bool__(self):
         return bool(self.changed or self.added or self.removed)
@@ -73,18 +80,121 @@ class DataUpdate:
         return ", ".join(parts)
 
 
-def compare(files: dict, app_dir: str = HERE) -> DataUpdate:
-    """What installing `files` (rel -> bytes) would change on this PC."""
-    upd = DataUpdate(files=files)
-    for rel, body in sorted(files.items()):
-        path = os.path.join(app_dir, *rel.split("/"))
-        if not os.path.exists(path):
-            upd.added.append(rel)
+# --- merging GitHub's changes with this PC's --------------------------------------------------
+
+def _read_base(app_dir):
+    """rel -> bytes as GitHub had them at the last update, or None if that isn't known."""
+    try:
+        with open(os.path.join(app_dir, BASE_FILE), encoding="utf-8") as f:
+            return {rel: text.encode("utf-8") for rel, text in json.load(f).items()}
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def _write_base(files, app_dir):
+    path = os.path.join(app_dir, BASE_FILE)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump({rel: body.decode("utf-8", "replace") for rel, body in files.items()}, f)
+    os.replace(path + ".tmp", path)
+
+
+def _read_local(app_dir):
+    found = {}
+    for rel in data_paths(app_dir):
+        with open(os.path.join(app_dir, *rel.split("/")), "rb") as f:
+            found[rel] = f.read()
+    return found
+
+
+def prepare(app_dir: str = HERE):
+    """Run at start: the files are writable, and what GitHub gave this PC is remembered before anyone edits it."""
+    protect(app_dir, read_only=False)  # versions up to 1.3.2 marked them read-only
+    if not updater.is_git_clone(app_dir) and not os.path.exists(os.path.join(app_dir, BASE_FILE)):
+        try:
+            _write_base(_read_local(app_dir), app_dir)
+        except OSError:
+            pass
+
+
+def _table(body: bytes):
+    """(columns, {model key: [row, ...]}) of a standards table. Empty cells are left out of the rows."""
+    reader = csv.DictReader(io.StringIO(body.decode("utf-8-sig"), newline=""))
+    if body.strip() and not {"manufacturer_id", "model_id"} <= set(reader.fieldnames or []):
+        raise ValueError("not a standards table")
+    models = {}
+    for rec in reader:
+        row = {k: v.strip() for k, v in rec.items() if k and isinstance(v, str) and v.strip()}
+        if row.get("manufacturer_id", "#").startswith("#"):
             continue
-        with open(path, "rb") as f:
-            if not _same(f.read(), body):
+        key = (rdm_reset._parse_hex(row["manufacturer_id"]), rdm_reset._parse_hex(row["model_id"]))
+        models.setdefault(key, []).append(row)
+    return list(reader.fieldnames or []), models
+
+
+def merge_table(base: bytes, ours: bytes, theirs: bytes):
+    """Merges a standards table model by model. Returns (bytes, or None if ours needs no change; names of the
+    models changed on both sides, where ours is kept)."""
+    _, was = _table(base)
+    our_columns, mine = _table(ours)
+    columns, github = _table(theirs)
+    result, kept = {}, []
+    for key in [*github, *(k for k in mine if k not in github)]:
+        if mine.get(key) == was.get(key):
+            rows = github.get(key)
+        else:
+            rows = mine.get(key)
+            if github.get(key) not in (was.get(key), rows):
+                row = (rows or github.get(key) or was[key])[0]
+                kept.append(row.get("model") or f"{key[0]:04X}:{key[1]:04X}")
+        if rows:
+            result[key] = rows
+    if result == mine:
+        return None, kept
+    out = io.StringIO(newline="")
+    writer = csv.DictWriter(out, columns + [c for c in our_columns if c not in columns], restval="")
+    writer.writeheader()
+    for rows in result.values():
+        writer.writerows(rows)
+    return out.getvalue().encode("utf-8-sig"), kept
+
+
+def compare(files: dict, app_dir: str = HERE) -> DataUpdate:
+    """What GitHub's `files` (rel -> bytes) change on this PC. Changes made here are kept."""
+    upd = DataUpdate(files=files)
+    local = _read_local(app_dir)
+    base = _read_base(app_dir)
+    if base is None:
+        base = local  # nothing known about changes made here: follow GitHub
+    for rel in sorted({*files, *local}):
+        ours, theirs, was = local.get(rel), files.get(rel), base.get(rel)
+        if theirs is None and rel in FILES:
+            continue
+        if ours is None:
+            if was is None or rel in FILES:
+                upd.added.append(rel)
+                upd.write[rel] = theirs
+            continue  # else: removed on this PC
+        if theirs is not None and _same(ours, theirs):
+            continue
+        if rel in FILES and was is not None:
+            try:
+                merged, kept = merge_table(was, ours, theirs)
+            except (KeyError, ValueError, csv.Error):
+                merged, kept = theirs, []  # not a readable table: take GitHub's (the old one goes to backup/)
+            upd.kept += [k for k in kept if k not in upd.kept]
+            if merged is not None:
                 upd.changed.append(rel)
-    upd.removed = [rel for rel in data_paths(app_dir) if rel not in files and "/" in rel]
+                upd.write[rel] = merged
+            continue
+        if was is None or not _same(ours, was):  # added or changed on this PC
+            if theirs is not None and (was is None or not _same(theirs, was)):
+                upd.kept.append(rel.split("/")[-1])
+            continue
+        if theirs is None:
+            upd.removed.append(rel)
+        else:
+            upd.changed.append(rel)
+            upd.write[rel] = theirs
     return upd
 
 
@@ -103,7 +213,13 @@ def check(app_dir: str = HERE, repo: str = None, fetch=updater._get) -> DataUpda
     files = {rel: zf.read(name) for rel, name in names.items() if is_data(rel)}
     if not any(rel in files for rel in FILES):
         raise updater.UpdateError("GitHub's copy has no standards; nothing was changed.")
-    return compare(files, app_dir)
+    upd = compare(files, app_dir)
+    if not upd:  # nothing to install, so this is what the next check compares with
+        try:
+            _write_base(files, app_dir)
+        except OSError:
+            pass
+    return upd
 
 
 def _writable(path):
@@ -112,8 +228,10 @@ def _writable(path):
 
 
 def install(update: DataUpdate, app_dir: str = HERE) -> str:
-    """Writes GitHub's standards and library over this PC's, keeping the old ones in backup/."""
+    """Merges GitHub's standards and library into this PC's, keeping the replaced files in backup/."""
+    update = compare(update.files, app_dir)  # something may have been learned or edited since the check
     if not update:
+        _write_base(update.files, app_dir)
         return "The standards and library are up to date."
     backup = os.path.join(app_dir, updater.BACKUP_DIR, f"standards-{time.strftime('%Y%m%d-%H%M%S')}")
     for rel in update.changed + update.removed:
@@ -128,17 +246,17 @@ def install(update: DataUpdate, app_dir: str = HERE) -> str:
         _writable(dest)
         tmp = dest + ".new"
         with open(tmp, "wb") as f:
-            f.write(update.files[rel])
+            f.write(update.write[rel])
         os.replace(tmp, dest)
     for rel in update.removed:
         path = os.path.join(app_dir, *rel.split("/"))
         _writable(path)
         os.remove(path)
-    if not updater.is_git_clone(app_dir):
-        protect(app_dir)
+    _write_base(update.files, app_dir)
     where = f" The old files are in {updater.BACKUP_DIR}\\{os.path.basename(backup)}." if (
         update.changed or update.removed) else ""
-    return f"Standards and library updated from GitHub: {update.describe()}.{where}"
+    kept = f" Also changed on this PC, so left as they are: {', '.join(update.kept)}." if update.kept else ""
+    return f"Standards and library updated from GitHub: {update.describe()}.{where}{kept}"
 
 
 def protect(app_dir: str = HERE, read_only: bool = True):
@@ -151,7 +269,7 @@ def protect(app_dir: str = HERE, read_only: bool = True):
             pass
 
 
-# --- who may edit -----------------------------------------------------------------------------
+# --- who may publish -----------------------------------------------------------------------------
 
 def find_gh():
     found = shutil.which("gh")
@@ -169,8 +287,8 @@ def _run(cmd, app_dir, timeout=60):
                           creationflags=NO_WINDOW)
 
 
-def can_edit(app_dir: str = HERE, repo: str = None, run=_run, gh=None):
-    """(True, why) if this PC may change the standards: a git clone, signed in to GitHub with write access."""
+def can_publish(app_dir: str = HERE, repo: str = None, run=_run, gh=None):
+    """(True, why) if this PC may publish to GitHub: a git clone, signed in to GitHub with write access."""
     repo = repo or version.REPO
     if not updater.is_git_clone(app_dir):
         return False, "installed from a download"

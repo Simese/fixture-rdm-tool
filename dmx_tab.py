@@ -1,9 +1,9 @@
 """DMX view of the desktop window: a vertical fader per channel of the fixture on the truss (drawn by faders.py), each
 showing what its values do, and a cue panel with the cues from the ONYX show. The fixture library's page in Settings is here too.
 
-Fixtures come from library/, which lives on GitHub with the standards (see standards.py). On most PCs it is
-read-only. Where the standards may be edited (editable), adding a fixture, editing its channels or its cue source,
-and removing it change the library files here; Publish (Settings > Standards) sends them to everyone.
+Fixtures come from library/, which is shared through GitHub with the standards (see standards.py). Adding a fixture,
+editing its channels or its cue source, and removing it change the library files on this PC; Publish (Settings >
+Standards) sends them to everyone.
 """
 
 from __future__ import annotations
@@ -61,11 +61,10 @@ def display_groups(profile: fp.Profile, grouped: bool):
 
 
 class DmxTab:
-    def __init__(self, app, view, library_page, library_dir=None, show_path=None, editable=False,
+    def __init__(self, app, view, library_page, library_dir=None, show_path=None,
                  every_mode=False, per_page=MOST):
         self.app = app
         self.root = app.root
-        self.editable = editable
         self.per_page = per_page
         self.library_dir = library_dir or os.path.join(HERE, "library")
         try:
@@ -93,7 +92,7 @@ class DmxTab:
         self.frame = view
         self._build()
         self._build_library(library_page)
-        self.set_editable(editable)  # also loads the fixtures
+        self.load_profiles()
 
     # --- layout ---------------------------------------------------------------
 
@@ -146,7 +145,7 @@ class DmxTab:
                                   activebackground=theme.SELECT)
         self.bank = FaderBank(body, self.scale, on_set=self._set_levels, value_of=self._value_of,
                               on_hint=self._hint, on_menu=self._fader_menu,
-                              on_edit=lambda f: self.editable and self.edit_channel(f.ch), per_page=self.per_page,
+                              on_edit=lambda f: self.edit_channel(f.ch), per_page=self.per_page,
                               on_drawn=self.show_legend)
         self.bank.frame.pack(side="left", fill="both", expand=True, padx=(12, 8), pady=(0, 4))
         self.show_route()
@@ -205,7 +204,7 @@ class DmxTab:
         ch = fader.ch
         text = f"{fader.title} · {fp.ROLES.get(ch.role, ('?',))[0]}"
         if value is None:
-            text += " · double-click to edit the channel" if self.editable else ""
+            text += " · double-click to edit the channel"
         else:
             r = ch.range_at(value)
             text += f": {value} = {r.label} ({r.start}-{r.end})" if r else f": {value} = {ch.describe(value)}"
@@ -227,8 +226,7 @@ class DmxTab:
             for v, name in ((255, "Full"), (128, "Half"), (0, "Zero")):
                 menu.add_command(label=f"{name} ({v})", command=lambda v=v: fader.set(v))
         menu.add_command(label=f"Home ({ch.default})", command=lambda: fader.set(ch.default))
-        if self.editable:
-            menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
+        menu.add_command(label="Edit this channel...", command=lambda: self.edit_channel(ch))
         menu.tk_popup(e.x_root, e.y_root)
 
     def _build_cues(self, body):
@@ -309,27 +307,13 @@ class DmxTab:
         self.add_ofl_button.pack(side="left", padx=8)
         self.remove_button = ttk.Button(tools, text="Remove this fixture...", command=self.remove_fixture)
         self.remove_button.pack(side="left")
-        self.library_access_var = tk.StringVar()
-        ttk.Label(page, textvariable=self.library_access_var, style="Muted.TLabel").pack(anchor="w", pady=(12, 0))
+        ttk.Label(page, text="To edit a channel, double-click its name in the DMX view.", style="Muted.TLabel").pack(
+            anchor="w", pady=(12, 0))
 
     # --- profiles ---------------------------------------------------------------
 
     def _filename(self, p):
         return fp.profile_filename(p)
-
-    def set_editable(self, editable: bool):
-        self.editable = editable
-        state = "normal" if editable else "disabled"
-        self.add_file_button.configure(state=state)
-        self.add_ofl_button.configure(state=state)
-        self.library_access_var.set(
-            "To edit a channel, double-click its name in the DMX view. Publish (Standards page) sends changes to "
-            "every PC." if editable else "Read-only on this PC: the fixture library comes from GitHub.")
-        self.load_profiles()
-
-    def _read_only(self):
-        messagebox.showinfo("Fixture library", "The fixture library comes from GitHub and is read-only on this "
-                                               "PC. Only someone who can change the repository can edit it.")
 
     def load_profiles(self, select=None):
         self.library = fp.load_profiles(self.library_dir, builtin=True)
@@ -377,7 +361,7 @@ class DmxTab:
         self.build_section_bar()
         self.build_strips()
         self.source_var.set(f"Channel chart: {profile.source or 'unknown'}" if profile else "")
-        self.remove_button.configure(state="normal" if profile is not None and self.editable else "disabled")
+        self.remove_button.configure(state="normal" if profile is not None else "disabled")
         self.update_macro_buttons()
         self.fill_targets()
         self.check_room()
@@ -427,12 +411,9 @@ class DmxTab:
         self.build_strips()
 
     def save_profile(self, profile=None):
-        """Writes the fixture to the library folder (only where the library may be edited)."""
+        """Writes the fixture to the library folder."""
         p = profile or self.profile
         if p is None:
-            return
-        if not self.editable:
-            self._read_only()
             return
         p.builtin = True
         fp.save_profile(self.library_dir, p)
@@ -445,11 +426,11 @@ class DmxTab:
 
     def remove_fixture(self):
         p = self.profile
-        if p is None or not self.editable:
+        if p is None:
             return
         path = os.path.join(self.library_dir, self._filename(p))
         if not messagebox.askyesno("Remove fixture", f"Remove {p.title} ({p.footprint} ch) from the library?\n\n"
-                                                     "Its file is deleted. Publish sends the change to everyone."):
+                                                     "Its file is deleted on this PC."):
             return
         try:
             os.remove(path)
@@ -491,7 +472,7 @@ class DmxTab:
             self.copy_combo.configure(state="disabled")
         else:
             self.copy_var.set(p.macros_from or NO_SOURCE)
-            self.copy_combo.configure(state="readonly" if self.show and self.editable else "disabled")
+            self.copy_combo.configure(state="readonly" if self.show else "disabled")
 
     def _macro_hint(self, number):
         m, source = self.macros.get(number, (None, ""))
@@ -699,9 +680,6 @@ class DmxTab:
     # --- adding fixtures -----------------------------------------------------------------
 
     def import_file(self):
-        if not self.editable:
-            self._read_only()
-            return
         path = filedialog.askopenfilename(
             title="Fixture file: Open Fixture Library JSON (open-fixture-library.org > fixture > Download > OFL), "
                   "or a profile saved by this app",
@@ -719,9 +697,6 @@ class DmxTab:
         self.open_import_dialog(profiles, os.path.basename(path))
 
     def import_from_ofl_site(self):
-        if not self.editable:
-            self._read_only()
-            return
         win = tk.Toplevel(self.root, bg=theme.BG)
         win.title("Add from Open Fixture Library")
         win.transient(self.root)
@@ -829,9 +804,6 @@ class DmxTab:
         return win, ok, mode_combo, copy_combo
 
     def edit_channel(self, ch: fp.Channel):
-        if not self.editable:
-            self._read_only()
-            return None
         win = tk.Toplevel(self.root, bg=theme.BG)
         win.title(f"Channel {ch.offset}")
         win.transient(self.root)

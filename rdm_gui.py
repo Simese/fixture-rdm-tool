@@ -5,8 +5,8 @@ FIXTURES  what's on the truss, what's off-standard, and the Reset key
 DMX       faders and cues for the connected fixture (dmx_tab.py)
 SETTINGS  everything that isn't day-to-day: network, standards, fixture library, updates, log
 
-The standards and the fixture library come from GitHub (standards.py): read-only unless this PC may change the
-repository, where they can be edited and published.
+The standards and the fixture library can be changed on every PC. They are shared through GitHub (standards.py):
+updates are merged in, and a PC that may change the repository can publish its copy.
 """
 
 from __future__ import annotations
@@ -128,13 +128,12 @@ def model_key_text(key):
 
 class App:
     def __init__(self, root: tk.Tk, csv_path: str, settings_path: str, extra_args=(), library_path=None,
-                 editor=False, prefs_path=None):
+                 prefs_path=None):
         self.root = root
         self.csv_path = csv_path
         self.settings_path = settings_path
         self.library_path = library_path or core.default_path("library")
-        self.editor = editor  # may change the standards and library (see standards.can_edit)
-        self.editor_reason = ""
+        self.can_publish = False  # until GitHub says so (see standards.can_publish)
         self.extra_args = list(extra_args)  # tests point the tool at a simulator
         self.events = queue.Queue()
         self.busy = False
@@ -201,7 +200,6 @@ class App:
     def _build(self):
         self.px = theme.scale_of(self.root)
         self.buttons = []       # off while a command runs
-        self.edit_buttons = []  # only where the standards may be edited
         self.bind_var = tk.StringVar(value=str(self.prefs.get("bind", "")))
         self.status_var = tk.StringVar(value="Ready")
 
@@ -241,7 +239,7 @@ class App:
         self._build_settings(self.views["settings"])
         self._build_fixtures(self.views["fixtures"])
         self.dmx = dmx_tab.DmxTab(self, self.views["dmx"], self.pages["library"], self.library_path,
-                                  editable=self.editor, every_mode=bool(self.prefs.get("every_mode")),
+                                  every_mode=bool(self.prefs.get("every_mode")),
                                   per_page=self.prefs.get("faders"))
         self._build_network(self.pages["network"])
         self.show_view("fixtures")
@@ -425,7 +423,6 @@ class App:
         model_keys.pack(side="bottom", fill="x", pady=(8, 0))
         self.learn_button.pack(side="bottom", fill="x", pady=(8, 0))
         self.buttons.append(self.learn_button)
-        self.edit_buttons.append(self.learn_button)
         frame, self.model_tree = self._tree(left, [("model", "Model"), ("id", "RDM ID")], [184, 78],
                                             selectmode="browse")
         frame.pack(fill="y", expand=True)
@@ -486,32 +483,26 @@ class App:
         self.relearn_button = ttk.Button(model_keys, text="Re-learn...", command=self.relearn_model)
         self.relearn_button.pack(side="left")
         self.buttons += [self.relearn_button, self.publish_button]
-        self.edit_buttons += [self.save_button, self.discard_button, self.publish_button, self.remove_button,
-                              self.relearn_button]
         self.dirty_var = tk.StringVar()
         ttk.Label(bottom, textvariable=self.dirty_var, style="Warn.TLabel").pack(side="left", padx=10)
-        self.set_editor(self.editor)
-
-    # --- who may edit ---------------------------------------------------------
-
-    def set_editor(self, editor: bool, reason: str = ""):
-        self.editor, self.editor_reason = editor, reason
-        for b in self.edit_buttons:
-            b.configure(state="normal" if editor and not self.busy else "disabled")
-        self.mode_combo.configure(state="readonly" if editor and self.model_modes() else "disabled")
-        if editor:
-            self.access_var.set("Save your changes, then Publish to send them to every PC.")
-        else:
-            self.access_var.set("Read-only on this PC: the standards come from GitHub"
-                                + (f" ({reason})" if reason else "") + ".")
-        if hasattr(self, "dmx") and self.dmx.editable != editor:
-            self.dmx.set_editable(editor)
+        self.set_can_publish(False)
         self._set_editor_enabled(False)
 
-    def start_editor_check(self):
-        """Asks GitHub (through gh) whether this PC may change the repository; locked until it answers."""
+    # --- who may publish ------------------------------------------------------
+
+    def set_can_publish(self, can_publish: bool, reason: str = ""):
+        self.can_publish = can_publish
+        self.publish_button.configure(state="normal" if can_publish and not self.busy else "disabled")
+        if can_publish:
+            self.access_var.set("Changes are saved on this PC. Publish sends them to every PC.")
+        else:
+            self.access_var.set("Changes are saved on this PC only. Publish needs a GitHub sign-in"
+                                + (f" ({reason})" if reason else "") + ".")
+
+    def start_publish_check(self):
+        """Asks GitHub (through gh) whether this PC may change the repository; no Publish until it answers."""
         def work():
-            self.events.put(("editor", *standards.can_edit()))
+            self.events.put(("can_publish", *standards.can_publish()))
         threading.Thread(target=work, daemon=True).start()
 
     # --- files ----------------------------------------------------------------
@@ -529,8 +520,6 @@ class App:
             self.dmx.load_profiles()
 
     def save(self):
-        if not self.editor:
-            return False
         try:
             core.save_table(self.csv_path, self.modes)
             core.save_settings(self.settings_path, self.settings)
@@ -606,7 +595,7 @@ class App:
         self.mode_combo["values"] = [self.mode_text(r) for r in modes]
         defaults = [r for r in modes if r.ship_default]
         self.mode_var.set(self.mode_text(defaults[0]) if len(defaults) == 1 else "")
-        self.mode_combo.configure(state="readonly" if modes and self.editor else "disabled")
+        self.mode_combo.configure(state="readonly" if modes else "disabled")
         self.setting_tree.delete(*self.setting_tree.get_children())
         for i, r in enumerate(self.model_settings()):
             if r.is_factory_reset:
@@ -622,8 +611,6 @@ class App:
         self._set_editor_enabled(False)
 
     def on_mode_chosen(self):
-        if not self.editor:
-            return
         text = self.mode_var.get()
         if not text:
             return
@@ -669,7 +656,7 @@ class App:
 
     def on_editor_changed(self):
         row = self.current_setting
-        if row is None or not self.editor:
+        if row is None:
             return
         changed = row.apply != self.apply_var.get()
         row.apply = self.apply_var.get()
@@ -703,7 +690,6 @@ class App:
         self.on_editor_changed()
 
     def _set_editor_enabled(self, enabled: bool, value: bool = True):
-        enabled = enabled and self.editor
         self.apply_check.configure(state="normal" if enabled else "disabled")
         self.value_combo.configure(state="normal" if enabled and value else "disabled")
         self.factory_button.configure(state="normal" if enabled and value else "disabled")
@@ -738,7 +724,7 @@ class App:
 
     def open_rename_dialog(self):
         row = self.current_setting
-        if row is None or row.is_factory_reset or not self.editor:
+        if row is None or row.is_factory_reset:
             return
         win = tk.Toplevel(self.root)
         win.title("Rename setting")
@@ -786,7 +772,7 @@ class App:
         win.grab_set()
 
     def relearn_model(self):
-        if self.current_model is None or self.busy or not self.editor:
+        if self.current_model is None or self.busy:
             return
         name = dict(self.models()).get(self.current_model, "")
         if not messagebox.askyesno(
@@ -798,7 +784,7 @@ class App:
         self.run("learn", "--relearn", model_key_text(self.current_model), "--yes")
 
     def remove_model(self):
-        if self.current_model is None or not self.editor:
+        if self.current_model is None:
             return
         name = dict(self.models()).get(self.current_model, "")
         if not messagebox.askyesno("Remove model", f"Remove {name} from both tables? Run Learn again to add "
@@ -813,7 +799,7 @@ class App:
     # --- running the tool -----------------------------------------------------
 
     def run(self, command: str, *extra):
-        if self.busy or (command == "learn" and not self.editor):
+        if self.busy:
             return
         if self.dirty:
             answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes to the standards first?")
@@ -854,7 +840,7 @@ class App:
         if not busy:
             self.closing_risk = ""
         for b in self.buttons:
-            b.configure(state="disabled" if busy or (b in self.edit_buttons and not self.editor) else "normal")
+            b.configure(state="disabled" if busy or (b is self.publish_button and not self.can_publish) else "normal")
         self.root.configure(cursor="watch" if busy else "")
         self.update_actions()
         if text:
@@ -880,8 +866,8 @@ class App:
             elif kind == "nodes":
                 self.known_nodes, self.known_bind = event[1], self.bind_var.get().strip()
                 self.update_summary()
-            elif kind == "editor":
-                self.set_editor(*event[1:])
+            elif kind == "can_publish":
+                self.set_can_publish(*event[1:])
             elif kind == "published":
                 self.published(*event[1:])
             elif kind == "update":
@@ -1094,6 +1080,10 @@ class App:
         if self.busy or self.updating:
             return
         rel, data = self.update_release, self.update_data
+        if self.dirty:  # the update reads and replaces the saved files
+            answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes to the standards first?")
+            if answer is None or (answer and not self.save()):
+                return
         parts = []
         if rel:
             notes = rel.notes if len(rel.notes) < 1500 else rel.notes[:1500] + "..."
@@ -1101,7 +1091,7 @@ class App:
                          "_config.bat is kept. The app restarts afterwards.")
         if data:
             parts.append(f"Get the standards and fixture library from GitHub: {data.describe()}. "
-                         "The files they replace are kept in the backup folder.")
+                         "What you changed or learned on this PC is kept.")
         if not messagebox.askyesno(self._update_text(), "\n\n".join(parts)):
             return
         self.updating = True
@@ -1152,7 +1142,7 @@ class App:
     # --- publishing the standards -------------------------------------------------
 
     def publish(self):
-        if not self.editor or self.busy:
+        if not self.can_publish or self.busy:
             return
         if self.dirty:
             answer = messagebox.askyesnocancel("Unsaved changes", "Save your changes before publishing?")
@@ -1238,14 +1228,11 @@ def main():
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
         except (AttributeError, OSError):
             pass
+    standards.prepare()
     root = tk.Tk()
     app = App(root, core.default_path("personalities.csv"), core.default_path("settings.csv"), sys.argv[1:],
               prefs_path=core.default_path(PREFS_FILE))
-    if updater.is_git_clone():
-        app.start_editor_check()
-    else:
-        standards.protect()  # a downloaded copy: the standards and library are read-only here
-        app.set_editor(False, "installed from a download")
+    app.start_publish_check()
     root.after(1500, app.start_update_check)
     if sys.platform == "win32":
         root.state("zoomed")  # the faders use all the room they get

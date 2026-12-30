@@ -1,4 +1,4 @@
-"""Standards and fixture library from GitHub: compare, install, read-only, who may edit, publish."""
+"""Standards and fixture library from GitHub: compare, install, merge with local changes, who may publish."""
 
 import os
 import shutil
@@ -71,7 +71,7 @@ class SyncTests(Folder):
         self.assertEqual(upd.describe(), "settings.csv changed, 1 fixture file(s) new, "
                                          "1 fixture file(s) changed, 1 fixture file(s) removed")
 
-    def test_install_replaces_backs_up_and_marks_read_only(self):
+    def test_install_replaces_and_backs_up(self):
         upd = standards.check(self.dir, repo="o/r", fetch=lambda url, **k: self.github)
         summary = standards.install(upd, self.dir)
         self.assertIn("backup", summary)
@@ -84,8 +84,8 @@ class SyncTests(Folder):
         with open(os.path.join(self.dir, "backup", backup, "settings.csv"), encoding="utf-8") as f:
             self.assertEqual(f.read(), "my local edit")
         for rel in ("settings.csv", "library/added.json"):
-            self.assertFalse(os.access(os.path.join(self.dir, *rel.split("/")), os.W_OK), rel)
-        # read-only files are still replaced by the next update
+            self.assertTrue(os.access(os.path.join(self.dir, *rel.split("/")), os.W_OK), rel)
+        standards.protect(self.dir)  # as versions up to 1.3.2 left them: still replaced by the next update
         again = make_zip({"personalities.csv": "modes v2", "settings.csv": "the standard"})
         upd = standards.check(self.dir, repo="o/r", fetch=lambda url, **k: again)
         standards.install(upd, self.dir)
@@ -106,17 +106,89 @@ class SyncTests(Folder):
         self.assertEqual(self.read("settings.csv"), "my local edit")
 
 
-class EditorTests(Folder):
+class MergeTests(Folder):
+    """A PC that learned models or edited fixtures keeps them when it gets GitHub's changes."""
+    HEAD = "manufacturer_id,model_id,model,personality,ship_default\n"
+
+    def modes(self, *models):
+        return self.HEAD + "".join(f"0x0001,0x{n:04X},Model {n},{mode},Y\n" for n, mode in models)
+
+    def setUp(self):
+        super().setUp()
+        self.start = {"personalities.csv": self.modes((1, 1), (2, 1), (3, 1)), "settings.csv": "",
+                      "library/a.json": "a", "library/b.json": "b", "library/c.json": "c"}
+        for rel, text in self.start.items():
+            self.write(rel, text)
+        standards.protect(self.dir)  # as version 1.3.2 left them
+        standards.prepare(self.dir)
+
+    def github(self, **changes):
+        files = {**self.start, **{k: v for k, v in changes.pop("files", {}).items()}}
+        data = make_zip({rel: text for rel, text in files.items() if text is not None})
+        return standards.check(self.dir, repo="o/r", fetch=lambda url, **k: data)
+
+    def defaults(self):
+        rows = rdm_reset.load_table(os.path.join(self.dir, "personalities.csv"))
+        return {r.model_id: r.personality for r in rows}
+
+    def test_prepare_makes_the_files_writable(self):
+        self.write("personalities.csv", self.start["personalities.csv"])  # raises if read-only
+
+    def test_local_changes_alone_are_not_an_update(self):
+        self.write("personalities.csv", self.modes((1, 1), (2, 9), (3, 1), (7, 1)))
+        self.write("library/a.json", "edited here")
+        self.write("library/mine.json", "added here")
+        os.remove(os.path.join(self.dir, "library", "b.json"))
+        self.assertFalse(self.github())
+
+    def test_both_sides_are_merged(self):
+        self.write("personalities.csv", self.modes((1, 1), (2, 9), (3, 1), (7, 1)))  # 2 changed, 7 learned
+        self.write("library/a.json", "edited here")
+        self.write("library/mine.json", "added here")
+        changes = {"personalities.csv": self.modes((1, 5), (2, 6), (8, 1)),  # 1, 2 changed, 3 removed, 8 new
+                   "library/a.json": "edited there", "library/b.json": "new b", "library/c.json": None}
+        summary = standards.install(self.github(files=changes), self.dir)
+        self.assertEqual(self.defaults(), {1: 5, 2: 9, 7: 1, 8: 1})
+        self.assertEqual([self.read(f"library/{n}.json") for n in ("a", "b", "mine")],
+                         ["edited here", "new b", "added here"])
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "library", "c.json")))
+        self.assertIn("left as they are: a.json, Model 2.", summary)
+        self.assertFalse(self.github(files=changes), "the same changes aren't offered again")
+
+    def test_learned_after_the_check_survives_the_install(self):
+        update = self.github(files={"personalities.csv": self.modes((1, 5), (2, 1), (3, 1))})
+        self.write("personalities.csv", self.modes((1, 1), (2, 1), (3, 1), (7, 1)))
+        standards.install(update, self.dir)
+        self.assertEqual(self.defaults(), {1: 5, 2: 1, 3: 1, 7: 1})
+
+    def test_shipped_tables_survive_a_merge(self):
+        repo = os.path.dirname(HERE)
+        for name, load in (("personalities.csv", rdm_reset.load_table), ("settings.csv", rdm_reset.load_settings)):
+            with open(os.path.join(repo, name), "rb") as f:
+                body = f.read()
+            merged, kept = standards.merge_table(b"", b"", body)
+            self.write("copy.csv", merged.decode("utf-8"))
+            self.assertEqual(load(os.path.join(self.dir, "copy.csv")), load(os.path.join(repo, name)))
+            self.assertEqual(kept, [])
+
+    def test_app_update_doesnt_bring_back_removed_fixtures(self):
+        os.remove(os.path.join(self.dir, "library", "b.json"))
+        updater.install_zip(make_zip({"rdm_gui.py": "app", **self.start}), self.dir)
+        self.assertFalse(os.path.exists(os.path.join(self.dir, "library", "b.json")))
+        self.assertEqual(self.read("rdm_gui.py"), "app")
+
+
+class PublisherTests(Folder):
     def answer(self, code, out=""):
         return lambda cmd, app_dir, **k: types.SimpleNamespace(returncode=code, stdout=out, stderr="")
 
-    def test_who_may_edit(self):
-        self.assertEqual(standards.can_edit(self.dir, "o/r")[0], False, "not a git clone")
+    def test_who_may_publish(self):
+        self.assertEqual(standards.can_publish(self.dir, "o/r")[0], False, "not a git clone")
         os.mkdir(os.path.join(self.dir, ".git"))
-        self.assertEqual(standards.can_edit(self.dir, "o/r", run=self.answer(0, "true\n"), gh="gh"),
+        self.assertEqual(standards.can_publish(self.dir, "o/r", run=self.answer(0, "true\n"), gh="gh"),
                          (True, "signed in with write access to o/r"))
-        self.assertFalse(standards.can_edit(self.dir, "o/r", run=self.answer(0, "false\n"), gh="gh")[0])
-        ok, why = standards.can_edit(self.dir, "o/r", run=self.answer(1), gh="gh")
+        self.assertFalse(standards.can_publish(self.dir, "o/r", run=self.answer(0, "false\n"), gh="gh")[0])
+        ok, why = standards.can_publish(self.dir, "o/r", run=self.answer(1), gh="gh")
         self.assertFalse(ok)
         self.assertIn("gh auth login", why)
 

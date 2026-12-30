@@ -130,6 +130,7 @@ def read_zip(data: bytes):
 
 def install_zip(data: bytes, app_dir: str = HERE, old_version: str = None) -> list:
     """Copies the release in `data` (a GitHub source zip) over app_dir. Returns the files written."""
+    import standards
     zf, files = read_zip(data)
     if MARKER not in files:
         raise UpdateError("The download doesn't contain the app; nothing was changed.")
@@ -137,10 +138,12 @@ def install_zip(data: bytes, app_dir: str = HERE, old_version: str = None) -> li
     stamp = time.strftime("%Y%m%d-%H%M%S")
     backup = os.path.join(app_dir, BACKUP_DIR, f"{old_version or version.VERSION}-{stamp}")
     written = []
+    # once the standards are synced, a data file that is missing here was removed on purpose
+    synced = os.path.exists(os.path.join(app_dir, standards.BASE_FILE))
     for rel, name in sorted(files.items()):
         dest = os.path.join(app_dir, *rel.split("/"))
         exists = os.path.exists(dest)
-        if exists and _is_kept(rel):
+        if _is_kept(rel) and (exists or (synced and standards.is_data(rel))):
             continue
         body = zf.read(name)
         if exists:
