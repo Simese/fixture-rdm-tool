@@ -599,7 +599,7 @@ class App:
     @staticmethod
     def mode_text(r: core.ModeRow):
         fp = f" ({r.footprint} ch)" if r.footprint is not None else ""
-        return f"{r.personality} - {r.description or '?'}{fp}"
+        return f"{r.personality} - {r.description}{fp}" if r.description else f"Mode {r.personality}{fp}"
 
     def show_model(self):
         modes = self.model_modes()

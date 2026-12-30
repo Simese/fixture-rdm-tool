@@ -1235,5 +1235,6 @@
  "match": [
   "axiom"
  ],
- "macros": {}
+ "macros": {},
+ "default_mode": true
 }

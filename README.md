@@ -154,9 +154,12 @@ fixtures move their address when the mode changes.
 | `manufacturer`, `model` | Names reported by the fixture (for reading only). |
 | `personality` | Mode number on the fixture (1 = first). |
 | `footprint` | DMX channels in that mode. |
-| `description` | Mode name reported by the fixture. |
+| `description` | Mode name reported by the fixture. Leave it empty to go by the mode number and `footprint` instead. |
 | `ship_default` | `Y` on the one mode to reset to. |
 | `notes` | Anything you like. `learn` records the date, the fixture's UID and its firmware. |
+
+Rows whose note says "default from ... manual" come from the maker's manual, not from a real fixture. To replace
+them with what a fixture reports, use **Re-learn...** on the Standards page (or `learn --relearn MMMM:DDDD`).
 
 If a firmware update renumbers the modes, `reset` finds the default mode by its **name** and uses the
 new number (it prints a note). If the name is gone too, that fixture is reported as FAILED and left alone.

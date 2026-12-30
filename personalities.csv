@@ -1,3 +1,12 @@
 ﻿manufacturer_id,model_id,manufacturer,model,personality,footprint,description,ship_default,notes
 0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,1,55,55CH,Y,learned 2026-12-09 from 3806:06A08E2E fw 0x07E60011
 0x3806,0x07E6,ACME EFFECTS LTD.,BLB 10 IP,2,14,14CH,,learned 2026-12-09 from 3806:06A08E2E fw 0x07E60011
+0x454C,0x06DC,Elation,Proteus Rayzor Blade L,1,28,,Y,2026-12-30 default from Elation user manual 2023-01-31
+0x454C,0x06DC,Elation,Proteus Rayzor Blade L,2,76,,,2026-12-30 default from Elation user manual 2023-01-31
+0x454C,0x06DC,Elation,Proteus Rayzor Blade L,3,140,,,2026-12-30 default from Elation user manual 2023-01-31
+0x454C,0x06DC,Elation,Proteus Rayzor Blade L,4,188,,,2026-12-30 default from Elation user manual 2023-01-31
+0x4D50,0x0003,Martin,MAC Quantum Wash,1,,Basic,,2026-12-30 default from Martin user manual rev C
+0x4D50,0x0003,Martin,MAC Quantum Wash,2,,Extended,Y,2026-12-30 default from Martin user manual rev C
+0x5253,0x0136,Robe,iForte LTX,1,54,,Y,2026-12-30 default from Robe user manual v2.2 (its only mode)
+0x5253,0x00E2,Robe,Robin MegaPointe,1,39,,Y,2026-12-30 default from Robe user manual v2.9
+0x5253,0x00E2,Robe,Robin MegaPointe,2,34,,,2026-12-30 default from Robe user manual v2.9

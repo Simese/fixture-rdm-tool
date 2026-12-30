@@ -7,6 +7,7 @@ import os
 import socket
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -371,6 +372,33 @@ def with_stdin(text, fn):
         return fn()
     finally:
         sys.stdin = old
+
+
+class ModeWithoutNameTests(unittest.TestCase):
+    """A CSV row with no mode name goes by number, but only if the mode has the right size."""
+
+    def resolve(self, sizes, footprint, number=1):
+        client = types.SimpleNamespace(get_personality_description=lambda fx, n: sizes[n - 1] and (sizes[n - 1], "X"))
+        fx = types.SimpleNamespace(info=types.SimpleNamespace(personality_count=len(sizes)))
+        row = rdm_reset.ModeRow(1, 2, "M", "L", number, footprint, "", True, "")
+        return rdm_reset.resolve_personality(client, fx, row)
+
+    def test_number_with_the_right_size(self):
+        self.assertEqual(self.resolve([28, 76], 28), (1, None))
+        self.assertEqual(self.resolve([28, 76], None), (1, None))
+
+    def test_moved_mode_is_found_by_size(self):
+        number, warning = self.resolve([76, 28], 28)
+        self.assertEqual(number, 2)
+        self.assertIn("28 ch", warning)
+
+    def test_wrong_or_ambiguous_size_is_left_alone(self):
+        for sizes in ([76, 140], [76, 28, 28]):
+            with self.assertRaises(rdm_reset.RdmError):
+                self.resolve(sizes, 28)
+
+    def test_fixture_that_cant_describe_modes(self):
+        self.assertEqual(self.resolve([None, None], 28)[0], 1)
 
 
 class DescriptionParsingTests(unittest.TestCase):

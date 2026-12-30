@@ -787,7 +787,7 @@ def resolve_personality(client: RdmClient, fx: Fixture, row: ModeRow):
         d = client.get_personality_description(fx, row.personality)
         if d is None:
             return row.personality, "fixture can't report mode names; going by mode number only"
-        if not want or _norm(d[1]) == want:
+        if _norm(d[1]) == want if want else row.footprint in (None, d[0]):
             return row.personality, None
     if want:
         for n in range(1, count + 1):
@@ -795,7 +795,14 @@ def resolve_personality(client: RdmClient, fx: Fixture, row: ModeRow):
             if d and _norm(d[1]) == want:
                 return n, (f"mode '{row.description}' is #{n} on this fixture "
                            f"(CSV says #{row.personality}, different firmware?) - using #{n}")
-    raise RdmError(f"default mode #{row.personality} '{row.description}' not found on this fixture "
+    elif row.footprint is not None:  # no name to go by: only accept a mode of the right size
+        same = [n for n in range(1, count + 1)
+                if (client.get_personality_description(fx, n) or (None,))[0] == row.footprint]
+        if len(same) == 1:
+            return same[0], (f"the {row.footprint} ch mode is #{same[0]} on this fixture "
+                             f"(CSV says #{row.personality}, different firmware?) - using #{same[0]}")
+    mode = f"'{row.description}'" if want else f"({row.footprint} ch)"
+    raise RdmError(f"default mode #{row.personality} {mode} not found on this fixture "
                    f"(it has {count} modes) - run learn on a fixture with this firmware")
 
 

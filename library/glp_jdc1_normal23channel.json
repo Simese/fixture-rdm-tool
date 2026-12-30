@@ -1545,5 +1545,6 @@
  "match": [
   "jdc1"
  ],
- "macros": {}
+ "macros": {},
+ "default_mode": true
 }

@@ -2577,5 +2577,6 @@
   "iforteltx",
   "forteltx",
   "iForte LTX"
- ]
+ ],
+ "default_mode": true
 }
