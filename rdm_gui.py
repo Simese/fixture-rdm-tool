@@ -189,7 +189,8 @@ class App:
             return
         hidden = {model: sorted(keys) for model, keys in sorted(self.dmx.hidden.items())}
         prefs = {"bind": self.bind_var.get().strip(), "every_mode": not self.dmx.default_only_var.get(),
-                 "faders": self.dmx.bank.per_page.get(), "hidden": hidden}
+                 "faders": self.dmx.bank.per_page.get(), "hidden": hidden,
+                 "cues": self.dmx.cues_var.get()}
         try:
             with open(self.prefs_path + ".tmp", "w", encoding="utf-8") as f:
                 json.dump(prefs, f, indent=2)
@@ -242,7 +243,8 @@ class App:
         self._build_fixtures(self.views["fixtures"])
         self.dmx = dmx_tab.DmxTab(self, self.views["dmx"], self.pages["library"], self.library_path,
                                   every_mode=bool(self.prefs.get("every_mode")),
-                                  per_page=self.prefs.get("faders"), hidden=self.prefs.get("hidden"))
+                                  per_page=self.prefs.get("faders"), hidden=self.prefs.get("hidden"),
+                                  cues=self.prefs.get("cues") is not False)
         self._build_network(self.pages["network"])
         self.show_view("fixtures")
 

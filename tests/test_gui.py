@@ -705,6 +705,62 @@ class GuiTests(unittest.TestCase):
             tab.fit_keys(round(width * tab.scale))
             self.assertEqual(tab.all_keys.pack_info()["in"] is tab.bank_side, own_row, width)
 
+    def test_cues_can_be_switched_off_on_this_pc(self):
+        import rdm_gui
+        tab = self.app.dmx
+        self.app.prefs_path = os.path.join(self.tmp.name, "gui_settings.json")
+        self.pick("MegaPointe", 1)
+        self.root.deiconify()
+        self.app.show_view("dmx")
+        self.root.geometry("{}x{}".format(*self.root.minsize()))
+        self.root.update()
+        narrow = tab.bank.frame.winfo_width()
+        self.assertTrue(tab.cue_box.winfo_ismapped() and tab.cues_key.winfo_ismapped(), "shown until switched off")
+        tab.start_macro(4)
+        tab.engine.start_macro(tab.macros[1][0])
+        tab.macro_buttons[4].focus_force()
+        self.root.update()
+        tab.cues_key.invoke()
+        for _ in range(3):
+            self.root.update()
+        self.assertFalse(tab.cue_box.winfo_ismapped())
+        self.assertEqual(str(self.root.tk.call("focus")), str(tab.cues_key), "Space can't start a cue out of sight")
+        self.assertTrue(tab.cues_key.winfo_ismapped(), "the way back")
+        self.assertGreater(tab.bank.frame.winfo_width(), narrow, "the faders get the room")
+        self.assertEqual([r.macro.number for r in tab.engine.runs], [1],
+                         "no cue runs on without its Release key; the lamp has its own keys and ends by itself")
+        self.pick("MegaPointe", 2)
+        self.root.update()
+        self.assertFalse(tab.cue_box.winfo_ismapped(), "for every fixture")
+        self.assertIs(self.app._load_prefs()["cues"], False)  # saved right away
+
+        again = rdm_gui.App(self.root, self.csv, self.settings, [], library_path=self.library,
+                            prefs_path=self.app.prefs_path)
+        self.assertEqual(again.dmx.cue_box.winfo_manager(), "", "still off the next time")
+
+        tab.cues_key.invoke()
+        for _ in range(3):
+            self.root.update()
+        self.assertTrue(tab.cue_box.winfo_ismapped())
+        self.assertGreater(tab.cue_box.winfo_rootx(), tab.bank.frame.winfo_rootx(), "back on the right")
+        self.assertIs(self.app._load_prefs()["cues"], True)
+        tab.bank.canvas.focus_force()
+        self.root.update()
+        tab.cues_key.invoke()
+        self.assertEqual(str(self.root.tk.call("focus")), str(tab.bank.canvas), "the arrow keys stay on the fader")
+
+    def test_a_stopped_reset_is_not_sent_by_the_next_start(self):
+        tab = self.app.dmx
+        self.pick("MegaPointe", 1)
+        tab.dmx_port = int(self.node.target.rsplit(":", 1)[1])
+        tab.targets_var.set("127.0.0.1 0:0:0")
+        tab.toggle_output()
+        self.assertIsNotNone(tab.sender)
+        tab.start_macro(3)
+        self.assertEqual([r.macro.number for r in tab.engine.runs], [3])
+        tab.stop_output()
+        self.assertEqual(tab.engine.runs, [])
+
     def test_wrong_address_is_refused_and_overrun_is_warned_about(self):
         tab = self.app.dmx
         tab.address_var.set("20")
@@ -853,7 +909,7 @@ class GuiTests(unittest.TestCase):
         self.app.dmx.default_only_var.set(False)
         self.app._save_prefs()
         self.assertEqual(self.app._load_prefs(), {"bind": "2.0.0.10", "every_mode": True, "faders": 24,
-                                                  "hidden": {}})
+                                                  "hidden": {}, "cues": True})
 
     def test_invalid_value_is_refused(self):
         self.run_and_wait("learn")

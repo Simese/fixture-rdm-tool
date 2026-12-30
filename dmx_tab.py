@@ -87,7 +87,7 @@ def read_hidden(saved):
 
 class DmxTab:
     def __init__(self, app, view, library_page, library_dir=None, show_path=None,
-                 every_mode=False, per_page=MOST, hidden=None):
+                 every_mode=False, per_page=MOST, hidden=None, cues=True):
         self.app = app
         self.root = app.root
         self.per_page = per_page
@@ -114,6 +114,7 @@ class DmxTab:
         self.section_vars: dict[str, tk.BooleanVar] = {}
         self.shown_sections = {name for name, _ in SECTIONS} | {OTHER_SECTION}
         self.all_choices: list[fp.Profile] = []
+        self.cues_var = tk.BooleanVar(value=cues)  # not everyone uses the cue panel
         self.scale = max(1.0, self.root.winfo_fpixels("1i") / 96)  # Windows display scaling
         self.frame = view
         self._build()
@@ -127,6 +128,11 @@ class DmxTab:
         top.pack(fill="x")
         self.output_button = ttk.Button(top, text="START OUTPUT", style="Primary.TButton", command=self.toggle_output)
         self.output_button.pack(side="right")
+        self.cues_key = ttk.Checkbutton(top, text="Cues", variable=self.cues_var, style="Section.Toolbutton",
+                                        command=self.on_cues_toggled)
+        self.cues_key.pack(side="right", padx=8)
+        self.cues_key.bind("<Enter>", lambda e: self.hint_var.set("Show or hide the cue panel on this PC"))
+        self.cues_key.bind("<Leave>", lambda e: self.hint_var.set(""))
         ttk.Label(top, text="Fixture", style="Muted.TLabel").pack(side="left")
         self.fixture_var = tk.StringVar()
         self.fixture_combo = ttk.Combobox(top, textvariable=self.fixture_var, state="readonly", width=42)
@@ -191,6 +197,7 @@ class DmxTab:
                               on_edit=lambda f: self.edit_channel(f.ch), per_page=self.per_page,
                               on_drawn=self.show_legend)
         self.bank.frame.pack(side="bottom", fill="both", expand=True, pady=(0, 4))
+        self.show_cues()
         self.show_route()
 
     def show_route(self):
@@ -419,8 +426,7 @@ class DmxTab:
         menu.tk_popup(e.x_root, e.y_root)
 
     def _build_cues(self, body):
-        box = ttk.Frame(body, style="Panel.TFrame", padding=12)
-        box.pack(side="right", fill="y")
+        box = ttk.Frame(body, style="Panel.TFrame", padding=12)  # placed by show_cues
         head = ttk.Frame(box, style="Panel.TFrame")
         head.pack(fill="x", pady=(0, 8))
         ttk.Label(head, text="CUES", style="PanelHead.TLabel").pack(side="left")
@@ -468,6 +474,22 @@ class DmxTab:
         self.cue_box = box
         self.cues_small = False
         box.bind("<Configure>", lambda e: self.fit_cues(e.height))
+
+    def show_cues(self):
+        if self.cues_var.get():
+            self.cue_box.pack(side="right", fill="y", before=self.bank_side)
+        else:
+            self.cue_box.pack_forget()
+
+    def on_cues_toggled(self):
+        self.show_cues()
+        if not self.cues_var.get():  # a cue must not run on without its Release key; a lamp command ends by itself
+            for run in list(self.engine.runs):
+                if run.macro.number not in onyx_macros.LAMP_MACROS:
+                    self.engine.release(run.macro.number)
+            if str(self.root.tk.call("focus")).startswith(f"{self.cue_box}."):
+                self.cues_key.focus_set()  # or Space would still press the hidden key
+        self.app._save_prefs()
 
     def _cues_cut_off(self):
         return bool(self.cue_view.winfo_manager()) and self.cue_view.winfo_height() < self.cue_grid.winfo_reqheight()
@@ -865,7 +887,7 @@ class DmxTab:
             return
         sender, self.sender = self.sender, None
         sender.stop(blackout=True)
-        for number in onyx_macros.LAMP_MACROS:  # never sent again by the next start
+        for number in (*onyx_macros.LAMP_MACROS, onyx_macros.RESET_MACRO):  # never sent again by the next start
             self.engine.release(number)
         self.output_button.configure(text="START OUTPUT", style="Primary.TButton")
         self.show_route()
@@ -922,7 +944,7 @@ class DmxTab:
         entry = self.macros.get(number)
         if self.profile is None or entry is None or not entry[0].available(self.profile)[0]:
             return
-        if number == 3:
+        if number == onyx_macros.RESET_MACRO:
             self.engine.release()  # reset releases everything else, as in ONYX
         self.engine.start_macro(entry[0])
         if self.sender is None:
