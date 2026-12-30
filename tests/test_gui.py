@@ -744,6 +744,10 @@ class GuiTests(unittest.TestCase):
         self.assertTrue(tab.cue_box.winfo_ismapped())
         self.assertGreater(tab.cue_box.winfo_rootx(), tab.bank.frame.winfo_rootx(), "back on the right")
         self.assertIs(self.app._load_prefs()["cues"], True)
+        tab.bank.canvas.focus_force()
+        self.root.update()
+        tab.cues_key.invoke()
+        self.assertEqual(str(self.root.tk.call("focus")), str(tab.bank.canvas), "the arrow keys stay on the fader")
 
     def test_a_stopped_reset_is_not_sent_by_the_next_start(self):
         tab = self.app.dmx

@@ -487,7 +487,7 @@ class DmxTab:
             for run in list(self.engine.runs):
                 if run.macro.number not in onyx_macros.LAMP_MACROS:
                     self.engine.release(run.macro.number)
-            if str(self.root.tk.call("focus")).startswith(str(self.cue_box)):
+            if str(self.root.tk.call("focus")).startswith(f"{self.cue_box}."):
                 self.cues_key.focus_set()  # or Space would still press the hidden key
         self.app._save_prefs()
 
