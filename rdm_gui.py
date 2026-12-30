@@ -1191,6 +1191,8 @@ class App:
 
     def published(self, summary, error, merged=False):
         if merged:  # publishing merges what other PCs published
+            if self.dirty:
+                self.write_log("What was edited while publishing isn't kept: other PCs' changes were loaded.")
             self.load_files()
             self.forget_scan()
         self._set_busy(False, "Published." if summary else "Publish failed - see log.")

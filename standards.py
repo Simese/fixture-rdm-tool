@@ -104,7 +104,11 @@ def _write_base(files, app_dir):
 
 def _remember(files, app_dir):
     """GitHub's files are the base from now on. A table that can't be read there keeps its old one."""
-    base = _read_base(app_dir) or {}
+    base = _read_base(app_dir)
+    if base is None:
+        base = _first_base(app_dir)
+        if base is None:
+            return  # a clone where git doesn't work: what was changed here isn't known until it does
     new = dict(files)
     for rel in FILES:
         if rel not in new or not _readable(new[rel]):
@@ -467,6 +471,9 @@ def publish(message: str, app_dir: str = HERE, run=_run) -> str:
             git("reset", "-q", "--soft", "HEAD~1")
             git("reset", "-q", "--", *paths)
         raise
-    _remember(_git_files(app_dir, "HEAD"), app_dir)  # GitHub has this PC's changes now
+    try:
+        _remember(_git_files(app_dir, "HEAD"), app_dir)  # GitHub has this PC's changes now
+    except (updater.UpdateError, OSError):
+        pass  # it is published all the same; the next check finds out
     kept = f" Also changed on GitHub; this PC's version replaced it: {', '.join(merged.kept)}." if merged.kept else ""
     return f"Published to GitHub ({ahead} commit(s)). Other PCs get it with their next update.{kept}"

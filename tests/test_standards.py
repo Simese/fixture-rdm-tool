@@ -367,6 +367,8 @@ class PublishTests(Folder):
             files = {"personalities.csv": MergeTests.modes(MergeTests, (1, 1), (2, 1)), "library/x.json": "{}"}
             standards.install(standards.check(self.clone, repo="o/r", fetch=lambda url, **k: make_zip(files)),
                               self.clone)
+            self.assertFalse(os.path.exists(os.path.join(self.clone, standards.BASE_FILE)),
+                             "or the old standards would look like changes made here once git works")
         finally:
             standards._git_files = real
         self.assertEqual(self.models(self.clone), {1: 1, 2: 9, 7: 1})

@@ -429,6 +429,7 @@ class DmxTab:
         p.builtin = True
         fp.save_profile(self.library_dir, p)
         levels = dict(self.engine.levels)
+        self.engine.release()  # running cues were made for the channels as they were
         self.load_profiles(select=self._filename(p))
         for offset, v in levels.items():   # keep the faders where they were
             if offset in self.engine.levels:
